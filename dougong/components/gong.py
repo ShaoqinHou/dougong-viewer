@@ -63,6 +63,11 @@ class Gong(Component):
     # This is used by the documented 八铺作第四抄内华栱 whose outer portion
     # follows the underside of the first ang for a 78-fen sloping length.
     fit_top_controls: list[tuple[float, float]] = field(default_factory=list)
+    # Face-bounded upper worked intervals, analogous to
+    # ``fit_bottom_spans``.  They let the inner half of a split shuaitou stay
+    # below a rising ang without extending that cut through otherwise full
+    # stock at either end.
+    fit_top_spans: list[tuple[float, float, float, float]] = field(default_factory=list)
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -83,6 +88,7 @@ class Gong(Component):
             "fit_bottom_controls": self.fit_bottom_controls,
             "fit_bottom_spans": self.fit_bottom_spans,
             "fit_top_controls": self.fit_top_controls,
+            "fit_top_spans": self.fit_top_spans,
             "petal_sides": self.petal_sides,
             "vertical_channels": self.vertical_channels,
             "beak": self.beak,
@@ -187,10 +193,16 @@ class Gong(Component):
         return max(values, default=0.0)
 
     def _fit_top(self, x: float) -> float:
+        values: list[float] = []
         controls = sorted(self.fit_top_controls)
-        if not controls or x < controls[0][0] or x > controls[-1][0]:
-            return self.height
-        return self._linear(controls, x)
+        if controls and controls[0][0] <= x <= controls[-1][0]:
+            values.append(self._linear(controls, x))
+        for x0, x1, z0, z1 in self.fit_top_spans:
+            if x0 - 1e-9 <= x <= x1 + 1e-9:
+                q = 0.0 if abs(x1 - x0) < 1e-12 else \
+                    max(0.0, min(1.0, (x - x0) / (x1 - x0)))
+                values.append(z0 + (z1 - z0) * q)
+        return min(values, default=self.height)
 
     @staticmethod
     def _add_slab(mesh: Mesh, x0: float, x1: float, y0: float, y1: float,
@@ -262,6 +274,8 @@ class Gong(Component):
         for x0, x1, _z0, _z1 in self.fit_bottom_spans:
             pts |= {x0, x1}
         pts |= {x for x, _z in self.fit_top_controls}
+        for x0, x1, _z0, _z1 in self.fit_top_spans:
+            pts |= {x0, x1}
         if self.beak:
             pts.add(self.beak[0])
 

@@ -167,6 +167,41 @@ def part_prims(part: PartInstance) -> list[PRIM]:
     return out
 
 
+def solid_component_count(part: PartInstance, tol: float = 1e-6) -> int:
+    """Count area-connected islands in one generated component solid.
+
+    The mesh intentionally stores adjacent analytic primitives without
+    welding their render vertices.  Index connectivity is therefore not a
+    manufacturability test.  Two primitives belong to one timber only when
+    they overlap by volume or share a positive-area face; line/point contact
+    cannot join pieces of wood and remains disconnected.
+    """
+
+    prims = part_prims(part)
+    if not prims:
+        return 0
+    parent = list(range(len(prims)))
+
+    def root(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    def join(a: int, b: int) -> None:
+        ra, rb = root(a), root(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    for i, a in enumerate(prims):
+        for j, b in enumerate(prims[i + 1:], i + 1):
+            volume, _exact = _overlap(a, b)
+            if volume > tol or any(
+                    area > tol for area in _prim_contacts(a, b, tol).values()):
+                join(i, j)
+    return len({root(index) for index in range(len(prims))})
+
+
 # ---------------------------------------------------------------------------
 # Exact overlap volumes
 # ---------------------------------------------------------------------------
@@ -1187,6 +1222,25 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
     parts = bracket_set.parts
     by_id = {p.instance_id: p for p in parts}
     prims = {p.instance_id: part_prims(p) for p in parts}
+
+    # A named component must remain one manufacturable timber/block after
+    # every procedural mouth, mortise and passage is applied.  Clean
+    # assembly-level overlap alone cannot reveal a member that a full-depth
+    # cut silently divided into anonymous islands.
+    for part in parts:
+        islands = solid_component_count(part)
+        if islands == 0:
+            report.issues.append(ValidationIssue(
+                "empty-component-solid", "error",
+                f"{part.instance_id} generated no solid material",
+                (part.instance_id,), metric=0.0,
+            ))
+        elif islands > 1:
+            report.issues.append(ValidationIssue(
+                "disconnected-component-solid", "error",
+                f"{part.instance_id} generated {islands} area-disconnected solid islands",
+                (part.instance_id,), metric=float(islands),
+            ))
 
     # Final solid fit, preserving proof status for conservative cases.
     for i, a in enumerate(parts):

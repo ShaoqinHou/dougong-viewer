@@ -31,6 +31,8 @@ class AnQi(Component):
     width: float = 4.0
     end_engagement: float = 2.0
     pin_positions: tuple[float, float] | None = None
+    pin_size_x: float = 4.0
+    pin_size_y: float = 2.0
     slots: list = field(default_factory=list)  # (x, width, local-z0, local-z1)
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
 
@@ -47,6 +49,7 @@ class AnQi(Component):
             "width": self.width,
             "end_engagement_each": self.end_engagement,
             "pin_positions": list(self.pin_positions),
+            "pin_section_local": [self.pin_size_x, self.pin_size_y],
             "slots": self.slots,
             "vertical_channels": self.vertical_channels,
         }
@@ -79,7 +82,10 @@ class AnQi(Component):
         # Split the central core around the two concealed pin voids.
         cuts = {-inner, inner}
         for x in self.pin_positions:
-            cuts |= {max(-inner, x - 1.0), min(inner, x + 1.0)}
+            cuts |= {
+                max(-inner, x - self.pin_size_x / 2),
+                min(inner, x + self.pin_size_x / 2),
+            }
         for x, width, _z0, _z1 in self.slots:
             cuts |= {max(-inner, x - width / 2), min(inner, x + width / 2)}
         for x, _y, sx, _sy in self.vertical_channels:
@@ -87,12 +93,16 @@ class AnQi(Component):
         xs = sorted(cuts)
         for a, b in zip(xs, xs[1:]):
             mid = (a + b) / 2
-            if b > a and not any(abs(mid - x) < 1.0 for x in self.pin_positions):
+            if b > a:
                 active = [(z0, z1) for x, width, z0, z1 in self.slots
                           if abs(mid - x) < width / 2]
                 holes_y = [(y - sy / 2, y + sy / 2)
                            for x, y, sx, sy in self.vertical_channels
                            if abs(mid - x) < sx / 2]
+                if any(abs(mid - x) < self.pin_size_x / 2
+                       for x in self.pin_positions):
+                    holes_y.append((-self.pin_size_y / 2,
+                                    self.pin_size_y / 2))
                 cuts_z = {0.0, self.height}
                 for z0, z1 in active:
                     cuts_z |= {max(0.0, z0), min(self.height, z1)}
@@ -112,11 +122,16 @@ class AnQi(Component):
 
 @dataclass
 class AnQiPin(Component):
-    """闇栔暗销 — concealed 2×4×14 registration pin (plate 14-2)."""
+    """闇栔暗销 — concealed 4×2×14 registration pin (plate 14-2).
+
+    Plate 14-2 establishes the 2×4 section.  The 2-fen side crosses the
+    four-fen qi thickness, retaining one-fen wood cheeks on both sides;
+    rotating it the other way would sever the qi at every pin.
+    """
 
     length: float = 14.0
-    size_x: float = 2.0
-    size_y: float = 4.0
+    size_x: float = 4.0
+    size_y: float = 2.0
     embed_below: float = 4.0
 
     def __post_init__(self) -> None:

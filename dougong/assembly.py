@@ -206,7 +206,7 @@ class _Builder:
         outgoing: dict[str, set[str]] = {pid: set() for pid in by_id}
         incoming: dict[str, int] = {pid: 0 for pid in by_id}
         ordered_nonload = {
-            "pin", "pin-channel", "ang-passage", "crossing-registration",
+            "pin", "pin-channel",
         }
         for joint in self.joints:
             if not joint.load_bearing and joint.kind not in ordered_nonload:
@@ -240,110 +240,249 @@ class _Builder:
         return []
 
     def plan_paths(self) -> list[str]:
-        """Solve and continuously validate reversible removal paths."""
+        """Schedule and prove reversible removal paths from the real geometry.
+
+        Load and pin contracts define hard precedence.  Fitted mouths and
+        clearances do *not*: among mechanically eligible parts, the first one
+        with a continuously collision-free prescribed withdrawal is removed.
+        Reversing that schedule is the generated installation order.
+        """
 
         if not self.parts:
             return []
-        from .explode import ordered
-        from .verify import _shift, part_prims, segment_collision
+        from .verify import part_prims, segment_collision
 
-        home = {p.instance_id: part_prims(p) for p in self.parts}
-        bounds = {p.instance_id: p.mesh().bounds() for p in self.parts}
-        all_lo = tuple(min(bounds[p.instance_id][0][i] for p in parts)
-                       for i in range(3)) if (parts := self.parts) else (0, 0, 0)
-        all_hi = tuple(max(bounds[p.instance_id][1][i] for p in self.parts)
-                       for i in range(3))
+        by_id = {part.instance_id: part for part in self.parts}
+        old_step = {part.instance_id: part.step for part in self.parts}
+        home = {pid: part_prims(part) for pid, part in by_id.items()}
+        bounds = {pid: part.mesh().bounds() for pid, part in by_id.items()}
+        all_lo = tuple(min(lo[i] for lo, _hi in bounds.values()) for i in range(3))
+        all_hi = tuple(max(hi[i] for _lo, hi in bounds.values()) for i in range(3))
 
-        # A member that would be struck by another member's prescribed
-        # withdrawal must be installed later (and therefore removed first).
-        # These precedence edges are derived from the continuous swept proof,
-        # not from hand-authored animation indices.
-        path_edges: set[tuple[str, str]] = set()
-        origin = (0.0, 0.0, 0.0)
-        for moving in self.parts:
-            lo, hi = bounds[moving.instance_id]
-            if moving.motion_kind == "ang-slide":
-                slope = float(getattr(moving.component, "slope", 0.0))
-                dx = all_lo[0] - 30.0 - hi[0]
-                first = (dx, 0.0, -slope * dx)
-            else:
-                first = (0.0, 0.0, all_hi[2] + 30.0 - lo[2])
-            for other in self.parts:
-                if other is moving:
-                    continue
-                if segment_collision(home[moving.instance_id],
-                                     home[other.instance_id], origin, first):
-                    path_edges.add((moving.instance_id, other.instance_id))
+        # These are true assembly constraints.  Registration/relief contacts
+        # describe a fitted interface but leave their reversible order to the
+        # swept motion proof below.
+        ordered_nonload = {"pin", "pin-channel"}
+        outgoing: dict[str, set[str]] = {pid: set() for pid in by_id}
+        incoming: dict[str, int] = {pid: 0 for pid in by_id}
+        for joint in self.joints:
+            if not joint.load_bearing and joint.kind not in ordered_nonload:
+                continue
+            before, after = joint.mate_id, joint.part_id
+            if before == after or after in outgoing[before]:
+                continue
+            outgoing[before].add(after)
+            incoming[after] += 1
 
-        cyclic = self._topological_steps(path_edges)
-        if cyclic:
-            return ["assembly/path dependency cycle: " + ", ".join(cyclic)]
+        # Prove the hard graph itself is acyclic before motion scheduling.
+        queue = sorted((pid for pid, count in incoming.items() if count == 0),
+                       key=lambda pid: (old_step[pid], pid))
+        seen: list[str] = []
+        counts = dict(incoming)
+        while queue:
+            pid = queue.pop(0)
+            seen.append(pid)
+            for after in outgoing[pid]:
+                counts[after] -= 1
+                if counts[after] == 0:
+                    queue.append(after)
+                    queue.sort(key=lambda q: (old_step[q], q))
+        if len(seen) != len(by_id):
+            cyclic = sorted(pid for pid, count in counts.items() if count > 0)
+            return ["mechanical dependency cycle: " + ", ".join(cyclic)]
 
-        parts = ordered(self.parts)
-        span = max(all_hi[i] - all_lo[i] for i in (0, 1))
+        margin = 30.0
         max_h = max(hi[2] - lo[2] for lo, hi in bounds.values())
-        margin, z_lane = 30.0, max_h + 20.0
-        park_world_y = all_hi[1] + span + 60.0
-        parked: dict[str, list] = {}
-        issues: list[str] = []
+        max_y = max(hi[1] - lo[1] for lo, hi in bounds.values())
+        z_lane = max_h + margin
+        park_stride = max_y + margin
+        remaining = set(by_id)
+        removal_order: list[str] = []
+        chosen_paths: dict[str, tuple[Vec, ...]] = {}
 
-        def clear(points, obstacles) -> bool:
-            for a, b in zip(points, points[1:]):
-                for prims in obstacles:
-                    if segment_collision(home[part.instance_id], prims, a, b):
-                        return False
-            return True
+        def finish_path(part: PartInstance, escape: tuple[Vec, ...], lane: int):
+            """Route an already-cleared member to a disjoint parking lane."""
 
-        for k in range(len(parts) - 1, -1, -1):
-            part = parts[k]
             lo, hi = bounds[part.instance_id]
-            # Earlier dependencies remain home; later members have already
-            # taken their own proven path to a parked pose.
-            obstacles = [home[other.instance_id] for other in parts[:k]]
-            obstacles += [parked[other.instance_id] for other in parts[k + 1:]]
-            dz = all_hi[2] + margin + (k + 1) * z_lane - lo[2]
+            lane_bottom = all_hi[2] + margin + (lane + 1) * z_lane
+            dz = lane_bottom - lo[2]
             centre_y = (lo[1] + hi[1]) / 2
-            dy = park_world_y - centre_y
-            target = (0.0, dy, dz)
-            candidates: list[tuple[Vec, ...]] = []
+            park_y = all_hi[1] + margin + (lane + 1) * park_stride
+            dy = park_y - centre_y
+            points = list(escape)
+            ex, ey, _ez = points[-1]
+            for point in ((ex, ey, dz), (ex, dy, dz), (0.0, dy, dz)):
+                if math.dist(points[-1], point) > 1e-9:
+                    points.append(point)
+            return path_points(*points)
+
+        def raw_candidates(part: PartInstance, lane: int):
+            """Prescribed home-to-clearance motions, before gallery parking."""
+
+            lo, hi = bounds[part.instance_id]
+            origin = (0.0, 0.0, 0.0)
+            up = (0.0, 0.0, all_hi[2] + margin - lo[2])
+            result: list[tuple[Vec, ...]] = []
+            ctype = part.component.type_name
+
+            if part.motion_kind == "pin-slide":
+                return [finish_path(part, (origin, up), lane)]
 
             if part.motion_kind == "ang-slide":
                 slope = float(getattr(part.component, "slope", 0.0))
-                dx = all_lo[0] - margin - hi[0]
-                first = (dx, 0.0, -slope * dx)
-                candidates.append(path_points(
-                    (0.0, 0.0, 0.0), first,
-                    (dx, 0.0, dz), (dx, dy, dz), target,
-                ))
-            else:
-                # Preferred Song assembly motion for stacked members and
-                # vertical pins: withdraw upward through the fitted mouths.
-                candidates.append(path_points(
-                    (0.0, 0.0, 0.0), (0.0, 0.0, dz), target,
-                ))
-                if part.motion_kind != "pin-slide":
-                    escape_vectors = (
-                        (all_hi[0] + margin - lo[0], 0.0, 0.0),
-                        (all_lo[0] - margin - hi[0], 0.0, 0.0),
-                        (0.0, all_hi[1] + margin - lo[1], 0.0),
-                        (0.0, all_lo[1] - margin - hi[1], 0.0),
-                    )
-                    for escape in escape_vectors:
-                        ex, ey, _ = escape
-                        candidates.append(path_points(
-                            (0.0, 0.0, 0.0), escape,
-                            (ex, ey, dz), (ex, dy, dz), target,
-                        ))
+                # 下昂 is lowered from above (自上一材下出); where the
+                # receiver has an open-top 随所用 mouth, vertical hoisting is
+                # the exact reverse and preserves the worked contact faces.
+                result.append(finish_path(part, (origin, up), lane))
+                # Both senses stay exactly on the ang's worked inclination.
+                # Exterior/down is preferred for an inserted ang; rear/up is
+                # retained for longer lever arms when their inner tail clears.
+                for dx in (all_hi[0] + margin - lo[0],
+                           all_lo[0] - margin - hi[0]):
+                    escape = (dx, 0.0, -slope * dx)
+                    result.append(finish_path(part, (origin, escape), lane))
+                return result
 
-            chosen = next((candidate for candidate in candidates
-                           if clear(candidate, obstacles)), None)
-            if chosen is None:
-                issues.append(f"no collision-free prescribed path for {part.instance_id}")
-                # Preserve a visible failed proposal for diagnostics.
-                chosen = candidates[0]
-            part.assembly_path = chosen
-            parked[part.instance_id] = _shift(home[part.instance_id], chosen[-1])
-        return issues
+            # 耍头/衬方头 can have a worked face that is explicitly cut
+            # ``随昂势`` / ``放过昂身``.  A generic vertical unseat is not
+            # reversible for that geometry: after a few fen it runs into the
+            # rising ang tail.  Derive the guide vector from the generated
+            # face itself, so every permitted parameter variant follows its
+            # own fitted incline rather than a preset-specific animation.
+            spans = getattr(part.component, "fit_bottom_spans", ())
+            if ctype in {"shuaitou", "chenfangtou"} and spans:
+                gradients = sorted(
+                    (z1 - z0) / (x1 - x0)
+                    for x0, x1, z0, z1 in spans
+                    if x1 > x0 + 1e-9 and abs(z1 - z0) > 1e-6
+                )
+                if gradients:
+                    gradient = gradients[len(gradients) // 2]
+                    theta = math.radians(part.transform.rz)
+                    ux, uy = math.cos(theta), math.sin(theta)
+                    for local_sign in (1.0, -1.0):
+                        dxu, dyu = ux * local_sign, uy * local_sign
+                        if abs(dxu) >= abs(dyu):
+                            distance = (all_hi[0] + margin - lo[0]) if dxu > 0 \
+                                else (hi[0] - all_lo[0] + margin)
+                        else:
+                            distance = (all_hi[1] + margin - lo[1]) if dyu > 0 \
+                                else (hi[1] - all_lo[1] + margin)
+                        guided = (
+                            dxu * distance,
+                            dyu * distance,
+                            gradient * local_sign * distance,
+                        )
+                        result.append(finish_path(part, (origin, guided), lane))
+
+            # Dous and small bearing blocks are lifted from their mouths.
+            result.append(finish_path(part, (origin, up), lane))
+            if hasattr(part.component, "face_l"):
+                return result
+
+            # Long ties may instead withdraw along their own grain.  This is
+            # essential for anqi end engagements and for a lower member in a
+            # reciprocal half-lap whose upper crossing remains seated.
+            theta = math.radians(part.transform.rz)
+            ux, uy = math.cos(theta), math.sin(theta)
+            directions = ((ux, uy), (-ux, -uy))
+            for dxu, dyu in directions:
+                if abs(dxu) >= abs(dyu):
+                    distance = (all_hi[0] + margin - lo[0]) if dxu > 0 \
+                        else (hi[0] - all_lo[0] + margin)
+                else:
+                    distance = (all_hi[1] + margin - lo[1]) if dyu > 0 \
+                        else (hi[1] - all_lo[1] + margin)
+                lateral = (dxu * distance, dyu * distance, 0.0)
+                result.append(finish_path(part, (origin, lateral), lane))
+                # A five/ten-fen unseat matches the documented reciprocal
+                # mouth depths before the same grain-wise withdrawal.
+                for lift in (5.0, 10.0):
+                    if lift >= up[2] - 1e-9:
+                        continue
+                    raised = (0.0, 0.0, lift)
+                    shifted = (lateral[0], lateral[1], lift)
+                    result.append(finish_path(
+                        part, (origin, raised, shifted), lane,
+                    ))
+            # Anqi is a concealed longitudinal tie; prefer its grain-wise
+            # route over a display-friendly lift whenever both are valid.
+            if ctype == "anqi":
+                result = result[1:] + result[:1]
+            return result
+
+        collision_cache: dict[tuple, tuple[float, float] | None] = {}
+
+        def first_collision(part: PartInstance, path, obstacles):
+            for segment, (a, b) in enumerate(zip(path, path[1:])):
+                for other_id in sorted(obstacles):
+                    # A pair's fixed-orientation swept result is independent
+                    # of which other parts have already been removed.  Cache
+                    # it across scheduler rounds; this preserves the exact
+                    # continuous SAT proof while making large sets usable by
+                    # an interactive parametric frontend.
+                    key = (part.instance_id, other_id, a, b)
+                    if key not in collision_cache:
+                        collision_cache[key] = segment_collision(
+                            home[part.instance_id], home[other_id], a, b,
+                        )
+                    hit = collision_cache[key]
+                    if hit is not None:
+                        return other_id, segment, hit[0]
+            return None
+
+        while remaining:
+            # Diagnostics describe this exact seated configuration.  Keeping
+            # failures from earlier rounds both obscures the live blockers
+            # and turns large sets into an accidental quadratic log sink.
+            diagnostics: dict[str, list[str]] = defaultdict(list)
+            # In disassembly, no still-seated dependent may remain above the
+            # candidate.  Among eligible parts, actual motion decides order.
+            eligible = [
+                pid for pid in remaining
+                if not (outgoing[pid] & remaining)
+            ]
+            eligible.sort(key=lambda pid: (-old_step[pid], pid))
+            selected = None
+            lane = len(removal_order)
+            for pid in eligible:
+                part = by_id[pid]
+                obstacles = remaining - {pid}
+                for candidate_index, path in enumerate(raw_candidates(part, lane)):
+                    collision = first_collision(part, path, obstacles)
+                    if collision is None:
+                        selected = pid, path
+                        break
+                    other_id, segment, at = collision
+                    diagnostics[pid].append(
+                        f"c{candidate_index}/s{segment}@{at:.3f}:{other_id}"
+                    )
+                if selected is not None:
+                    break
+            if selected is None:
+                detail = "; ".join(
+                    f"{pid} attempts [{', '.join(diagnostics[pid])}]"
+                    for pid in eligible
+                )
+                residue = ", ".join(
+                    f"{pid}[{by_id[pid].component.type_name}]"
+                    for pid in sorted(remaining, key=lambda q: (old_step[q], q))
+                )
+                return [
+                    f"procedural disassembly deadlock after "
+                    f"{len(removal_order)}/{len(by_id)} removals; "
+                    f"remaining: {residue}; eligible: {detail}"
+                ]
+            pid, path = selected
+            chosen_paths[pid] = path
+            removal_order.append(pid)
+            remaining.remove(pid)
+
+        install_order = list(reversed(removal_order))
+        for step, pid in enumerate(install_order):
+            by_id[pid].step = step
+            by_id[pid].assembly_path = chosen_paths[pid]
+        return []
 
 
 def _fit_baoer(member: PartInstance, dou: PartInstance) -> None:
@@ -506,8 +645,17 @@ def _compile_orthogonal_timber_fits(B: _Builder) -> None:
             lc.__post_init__()
             pair = frozenset((transverse.instance_id, longitudinal.instance_id))
             if pair not in existing:
+                # The member cut from its underside is physically above the
+                # member cut from its top.  Installation and disassembly
+                # therefore follow the solved faces, not an arbitrary X/Y
+                # preference: lower stock first, upper stock second.
+                carried, mate = (
+                    (transverse, longitudinal)
+                    if trow[1] == "bottom"
+                    else (longitudinal, transverse)
+                )
                 B.joint(
-                    transverse, longitudinal, "crossing-registration",
+                    carried, mate, "crossing-registration",
                     min_area=0.0, axis=None, dimension=0, load=False,
                     evidence="mechanical",
                     sources=("YZF-J4-JOINERY",),
@@ -610,12 +758,28 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
                         oc.slots.append(row)
                         oc.__post_init__()
                     if pair not in existing:
+                        receiver_height = float(getattr(
+                            oc, "height", obounds[1][2] - obounds[0][2],
+                        ))
+                        # An open-top mouth permits the ang to be lowered
+                        # after the receiver and hoisted out first.  An
+                        # open-bottom mouth instead belongs to a later upper
+                        # member, which must be removed before the ang.  This
+                        # face-derived order avoids treating a fitted notch as
+                        # a fictitious through-tunnel.
+                        if z1 >= receiver_height - 1e-6:
+                            carried, mate = ang, other
+                            sequence = "open-top receiver; ang lowered/hoisted"
+                        else:
+                            carried, mate = other, ang
+                            sequence = "open-bottom receiver; upper member removed first"
                         B.joint(
-                            other, ang, "ang-passage", min_area=0.0,
+                            carried, mate, "ang-passage", min_area=0.0,
                             axis=None, dimension=0, load=False,
                             evidence="prescribed",
                             sources=("YZF-J4-ANG", "YZF-J4-JOINERY"),
-                            note="vertical passage compiled from the placed ang envelope",
+                            note=("face-bounded ang mouth compiled from the placed "
+                                  f"envelope; {sequence}"),
                         )
                         existing.add(pair)
                 continue
@@ -662,6 +826,8 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
         receiver = by_id[pid]
         rb = receiver.mesh().bounds()
         cuts = {rb[0][0], rb[1][0]}
+        if rb[0][0] < 0.0 < rb[1][0]:
+            cuts.add(0.0)
         obstacle_prims = []
         for obstacle in obstacles:
             prims = part_prims(obstacle)
@@ -673,6 +839,7 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
                     cuts |= {max(rb[0][0], prim[0]), min(rb[1][0], prim[1])}
         xs = sorted(x for x in cuts if rb[0][0] <= x <= rb[1][0])
         bottom_spans: list[tuple[float, float, float, float]] = []
+        top_spans: list[tuple[float, float, float, float]] = []
         for a, b in zip(xs, xs[1:]):
             if b <= a + 1e-9:
                 continue
@@ -687,6 +854,13 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
                     active.append(prims)
             if not active:
                 continue
+            # The split inner shuaitou remains below the rising ang tail;
+            # the outer half and chenfangtou remain above it.  This is a
+            # stock-side decision, not a "widest leftover" heuristic: the
+            # latter can jump sides and silently split one timber into two.
+            preserve_below = (
+                receiver.component.type_name == "shuaitou" and mid < 0.0
+            )
             values = []
             for x in (a, b):
                 local = _local_length_coordinate(receiver, (x, 0.0, 0.0))
@@ -703,44 +877,41 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
                     break
                 base = receiver.transform.offset[2]
                 height = float(receiver.component.height)
-                # Both split stocks remain the connected material above the
-                # ang envelope.  Crucially, only angs that actually enter
-                # this receiver's 21-fen band participate; an ang tail wholly
-                # above it must not erase the inner shuaitou.  This produces
-                # the documented sloping underside and a single manufacturable
-                # solid instead of jumping between disconnected free bands.
-                floor = max(0.0, min(
-                    height,
-                    max(hi for _lo, hi in envelopes) - base,
-                ))
-                values.append((local, floor))
+                if preserve_below:
+                    worked = max(0.0, min(
+                        height,
+                        min(lo for lo, _hi in envelopes) - base,
+                    ))
+                else:
+                    worked = max(0.0, min(
+                        height,
+                        max(hi for _lo, hi in envelopes) - base,
+                    ))
+                values.append((local, worked))
             if len(values) == 2:
                 (x0, z0), (x1, z1) = sorted(values)
-                bottom_spans.append((x0, x1, z0, z1))
-        if bottom_spans:
+                target = top_spans if preserve_below else bottom_spans
+                target.append((x0, x1, z0, z1))
+        if bottom_spans or top_spans:
             receiver.component.fit_bottom_controls = []
             receiver.component.fit_bottom_spans = bottom_spans
+            if hasattr(receiver.component, "fit_top_spans"):
+                receiver.component.fit_top_spans = top_spans
             receiver.component.__post_init__()
             from .verify import pair_contact_axes
             for obstacle in obstacles:
                 pair = frozenset((receiver.instance_id, obstacle.instance_id))
                 if pair not in existing:
                     slope_area = pair_contact_axes(receiver, obstacle).get(3, 0.0)
-                    if receiver.component.type_name == "shuaitou" and slope_area >= 20.0:
-                        B.joint(
-                            receiver, obstacle, "slope-bearing", min_area=20.0,
-                            axis=3, dimension=2, load=True,
-                            evidence="prescribed",
-                            sources=("YZF-J4-SHUAITOU", "YZF-J17-INVENTORY"),
-                            note="split shuaitou underside follows and bears on the ang face",
-                        )
-                    else:
-                        B.joint(
-                            receiver, obstacle, "slope-clearance", min_area=0.0,
-                            axis=None, dimension=0, load=False,
-                            evidence="prescribed", sources=("YZF-J4-SHUAITOU",),
-                            note="underside cut follows the computed ang envelope",
-                        )
+                    B.joint(
+                        receiver, obstacle, "slope-clearance", min_area=0.0,
+                        axis=3 if slope_area > 0.0 else None,
+                        dimension=2 if slope_area > 0.0 else 0,
+                        load=False, evidence="prescribed",
+                        sources=("YZF-J4-SHUAITOU",),
+                        note=("worked face follows the ang envelope to 放过昂身; "
+                              "the text does not make this a gravity support"),
+                    )
                     existing.add(pair)
 
 
@@ -899,10 +1070,21 @@ def _compile_pin_channels(B: _Builder) -> list[str]:
         for member in B.parts:
             if member is pin or member.component.type_name == "angshuan":
                 continue
-            volume, _exact = _pair_overlap(part_prims(pin), part_prims(member))
-            if volume <= 1e-4:
-                continue
             mc = member.component
+            mb = member.mesh().bounds()
+            envelope_crossing = all(
+                min(pb[1][axis], mb[1][axis]) >
+                max(pb[0][axis], mb[0][axis]) + 1e-6
+                for axis in range(3)
+            )
+            volume, _exact = _pair_overlap(part_prims(pin), part_prims(member))
+            # Another fitted void (notably an ang passage through an anqi)
+            # can hide this pin/member crossing from a final solid-overlap
+            # query.  The pin still needs its own full-height withdrawal
+            # channel through every generator envelope it penetrates.
+            if volume <= 1e-4 and not (
+                    envelope_crossing and hasattr(mc, "vertical_channels")):
+                continue
             if not hasattr(mc, "vertical_channels"):
                 issues.append(
                     f"{pin.instance_id} crosses {member.instance_id}, whose generator "
@@ -998,7 +1180,17 @@ def _declare_closed_final_contacts(B: _Builder) -> None:
 
         # For gravity contacts, the higher stock is the installed/carried
         # member.  Registrations keep deterministic creation order.
-        if load:
+        type_pair = frozenset((a.component.type_name, b.component.type_name))
+        if mode == "slope" and type_pair == frozenset((
+                "fourth_inner_huagong", "xiaang")):
+            # 八铺作第四抄内华栱 is the unique rule whose worked *upper*
+            # outer face follows the first ang.  Therefore the ang is the
+            # carried member even though the long ang's bounding box begins
+            # lower at its exterior tip; bounding-box bottoms cannot express
+            # support direction on an inclined interface.
+            carried = a if a.component.type_name == "xiaang" else b
+            mate = b if carried is a else a
+        elif load:
             ab, bb = a.mesh().bounds(), b.mesh().bounds()
             carried, mate = (a, b) if ab[0][2] >= bb[0][2] else (b, a)
         else:
@@ -1044,7 +1236,10 @@ def _pin_set(B: _Builder, tag: str, x: float, z: float,
                 evidence="plate-derived", sources=("YZF-PLATE-14-2",))
         B.joint(pin, lower, "pin", min_area=4, axis=None, load=False,
                 evidence="plate-derived", sources=("YZF-PLATE-14-2",))
-        B.joint(pin, upper, "pin", min_area=4, axis=None, load=False,
+        # The pin is driven into the lower stack first; the upper gong is
+        # then lowered over its exposed tenon.  Reversing this edge would
+        # require the pin to pass through an already seated upper member.
+        B.joint(upper, pin, "pin", min_area=4, axis=None, load=False,
                 evidence="plate-derived", sources=("YZF-PLATE-14-2",))
 
 
@@ -1063,10 +1258,10 @@ def _gong_stack(B: _Builder, lower: PartInstance, x: float, lower_z: float,
     upper_comp = create("mangong")
     short_anqi = None
     if central:
-        lower.component.mortises += [(-10.0, "top", 2.0, 4.0, 4.0),
-                                     (10.0, "top", 2.0, 4.0, 4.0)]
-        upper_comp.mortises += [(-10.0, "bottom", 2.0, 4.0, 4.0),
-                                (10.0, "bottom", 2.0, 4.0, 4.0)]
+        lower.component.mortises += [(-10.0, "top", 4.0, 2.0, 4.0),
+                                     (10.0, "top", 4.0, 2.0, 4.0)]
+        upper_comp.mortises += [(-10.0, "bottom", 4.0, 2.0, 4.0),
+                                (10.0, "bottom", 4.0, 2.0, 4.0)]
         short_anqi = B.add(
             create("anqi", length=46.0, exposed_length=42.0,
                    pin_positions=(-10.0, 10.0)),
@@ -1104,8 +1299,8 @@ def _gong_stack(B: _Builder, lower: PartInstance, x: float, lower_z: float,
         B.joint(qixin, upper, "bearing", min_area=16, axis=2,
                 sources=("YZF-J4-DOU", "YZF-J17-INVENTORY"))
     else:
-        upper.component.mortises += [(-20.0, "top", 2.0, 4.0, 4.0),
-                                     (20.0, "top", 2.0, 4.0, 4.0)]
+        upper.component.mortises += [(-20.0, "top", 4.0, 2.0, 4.0),
+                                     (20.0, "top", 4.0, 2.0, 4.0)]
         long_anqi = B.add(
             create("anqi", length=76.0, exposed_length=72.0,
                    pin_positions=(-20.0, 20.0)),
@@ -1119,8 +1314,8 @@ def _gong_stack(B: _Builder, lower: PartInstance, x: float, lower_z: float,
     if make_fang:
         fang_comp = create(fang_type, length=fang_length)
         if central:
-            fang_comp.mortises += [(-20.0, "bottom", 2.0, 4.0, 4.0),
-                                   (20.0, "bottom", 2.0, 4.0, 4.0)]
+            fang_comp.mortises += [(-20.0, "bottom", 4.0, 2.0, 4.0),
+                                   (20.0, "bottom", 4.0, 2.0, 4.0)]
         fang = B.add(fang_comp, f"{fang_type}_{tag}",
                      (x, 0.0, lower_z + 2 * ZUCAI), rz=90)
         for dou in upper_dous:
