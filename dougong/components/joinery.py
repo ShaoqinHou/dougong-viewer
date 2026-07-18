@@ -1,0 +1,199 @@
+"""First-class joinery members recorded by the Song inventory.
+
+These are not metadata decorations.  闇栔 fills the prescribed gong-eye
+bands; 昂栓 is a removable timber restraint with its own receiving path.
+Both appear as counted members in *Yingzao Fashi* juan 17.
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+from ..component import Component
+from ..mesh import Mesh, solid_intervals
+
+
+@dataclass
+class AnQi(Component):
+    """闇栔 — independent qi strip joining two single-cai gongs.
+
+    Juan 17 records stock lengths 46/76 fen.  Plate 14-2 shows the installed
+    clear spans as 42/72 fen between the dou seats, with two concealed fen at
+    each end.  ``length`` is the counted stock length; the rendered beam is
+    the exposed span and its end engagement remains explicit in ``dims_fen``.
+    The two 2×4×14 hidden pins shown in the plate are interfaces, not merged
+    into this timber: they are generated as first-class ``anqi_pin`` parts.
+    """
+
+    length: float = 46.0
+    exposed_length: float | None = None
+    height: float = 6.0
+    width: float = 4.0
+    end_engagement: float = 2.0
+    pin_positions: tuple[float, float] | None = None
+    slots: list = field(default_factory=list)  # (x, width, local-z0, local-z1)
+    vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.exposed_length is None:
+            self.exposed_length = self.length - 2 * self.end_engagement
+        if self.pin_positions is None:
+            half_spacing = 10.0 if self.length <= 46.0 else 20.0
+            self.pin_positions = (-half_spacing, half_spacing)
+        self.dims_fen = {
+            "stock_length": self.length,
+            "exposed_length": self.exposed_length,
+            "height": self.height,
+            "width": self.width,
+            "end_engagement_each": self.end_engagement,
+            "pin_positions": list(self.pin_positions),
+            "slots": self.slots,
+            "vertical_channels": self.vertical_channels,
+        }
+
+    def build(self) -> Mesh:
+        mesh = Mesh(self.type_name)
+        L = float(self.exposed_length)
+        inner = L / 2 - self.end_engagement
+
+        # Plate 14-2's worked ends occupy the space left by the concave dou
+        # qi: full 42/72-fen span at the bottom, withdrawing to the 38/68-fen
+        # clear span at the top of the four-fen qi.  The controls deliberately
+        # use the same three-segment 曲欹 rule as Dou.build, so the surfaces
+        # mate instead of crossing.  Above the qi, only the clear-span core
+        # remains.
+        # Match the documented half-fen 欹𥘅 concavity of the receiving
+        # small dous.  Both profiles use the same three analytic segments,
+        # making this a coincident worked interface rather than a visually
+        # approximate end hidden inside the dou.
+        qh, bow, segments = 4.0, 0.5, 3
+        edge = []
+        for i in range(segments + 1):
+            t = i / segments
+            # Inner face of a 14-fen sandou whose bottom is 10 fen wide.
+            retreat = 2.0 * t - bow * math.sin(math.pi * t)
+            edge.append((L / 2 - retreat, qh * t))
+        right = [(inner, 0.0), *edge[:-1], (inner, qh)]
+        left = [(-x, z) for x, z in reversed(right)]
+
+        # Split the central core around the two concealed pin voids.
+        cuts = {-inner, inner}
+        for x in self.pin_positions:
+            cuts |= {max(-inner, x - 1.0), min(inner, x + 1.0)}
+        for x, width, _z0, _z1 in self.slots:
+            cuts |= {max(-inner, x - width / 2), min(inner, x + width / 2)}
+        for x, _y, sx, _sy in self.vertical_channels:
+            cuts |= {max(-inner, x - sx / 2), min(inner, x + sx / 2)}
+        xs = sorted(cuts)
+        for a, b in zip(xs, xs[1:]):
+            mid = (a + b) / 2
+            if b > a and not any(abs(mid - x) < 1.0 for x in self.pin_positions):
+                active = [(z0, z1) for x, width, z0, z1 in self.slots
+                          if abs(mid - x) < width / 2]
+                holes_y = [(y - sy / 2, y + sy / 2)
+                           for x, y, sx, sy in self.vertical_channels
+                           if abs(mid - x) < sx / 2]
+                cuts_z = {0.0, self.height}
+                for z0, z1 in active:
+                    cuts_z |= {max(0.0, z0), min(self.height, z1)}
+                zs = sorted(cuts_z)
+                for z0, z1 in zip(zs, zs[1:]):
+                    if z1 <= z0 + 1e-9 or any(
+                            a0 < (z0 + z1) / 2 < a1 for a0, a1 in active):
+                        continue
+                    for y0, y1 in solid_intervals(
+                            -self.width / 2, self.width / 2, holes_y):
+                        mesh.add_box((b - a, y1 - y0, z1 - z0),
+                                     (a, y0, z0))
+        mesh.add_prism_xz(right, -self.width / 2, self.width / 2)
+        mesh.add_prism_xz(left, -self.width / 2, self.width / 2)
+        return mesh
+
+
+@dataclass
+class AnQiPin(Component):
+    """闇栔暗销 — concealed 2×4×14 registration pin (plate 14-2)."""
+
+    length: float = 14.0
+    size_x: float = 2.0
+    size_y: float = 4.0
+    embed_below: float = 4.0
+
+    def __post_init__(self) -> None:
+        self.dims_fen = {
+            "section": [self.size_x, self.size_y],
+            "length": self.length,
+            "embed_below_anqi": self.embed_below,
+        }
+
+    def build(self) -> Mesh:
+        mesh = Mesh(self.type_name)
+        mesh.add_box(
+            (self.size_x, self.size_y, self.length),
+            (-self.size_x / 2, -self.size_y / 2, -self.embed_below),
+        )
+        return mesh
+
+
+@dataclass
+class AngShuan(Component):
+    """昂栓 — long removable pin restraining one-to-three ang bodies."""
+
+    length: float = 80.0
+    width: float = 4.0
+    thickness: float = 2.0
+
+    def __post_init__(self) -> None:
+        self.dims_fen = {
+            "length": self.length,
+            "width": self.width,
+            "thickness": self.thickness,
+            "axis": "vertical",
+        }
+
+    def build(self) -> Mesh:
+        mesh = Mesh(self.type_name)
+        mesh.add_box((self.width, self.thickness, self.length),
+                     (-self.width / 2, -self.thickness / 2, 0.0))
+        return mesh
+
+
+def anqi() -> AnQi:
+    return AnQi(
+        "anqi",
+        "闇栔",
+        "Hidden qi filler in a gong eye. YZF j.4: qi section 6×4; "
+        "j.17 counts stock lengths 46 and 76 fen; plate 14-2 resolves "
+        "installed spans 42/72 and concealed pins. [ref §1/§8]",
+        source_ids=("YZF-J4-CAI", "YZF-J17-INVENTORY", "YZF-PLATE-14-2"),
+    )
+
+
+def anqi_pin() -> AnQiPin:
+    return AnQiPin(
+        "anqi_pin", "暗销",
+        "Concealed registration pin fixing an 闇栔 to the gongs above and "
+        "below; plate 14-2 reconstruction measures 2×4×14 fen. [ref §8]",
+        source_ids=("YZF-PLATE-14-2",),
+        evidence="plate-derived",
+        inventory_units=0.0,
+    )
+
+
+def angshuan() -> AngShuan:
+    return AngShuan(
+        "angshuan",
+        "昂栓",
+        "Removable restraint pin through the ang stack. YZF j.4: width 4–5, "
+        "thickness 2, penetrating upward through the ang backs and downward "
+        "into a gong body; j.17 prescribes two pins and puzuo-specific lengths. "
+        "[ref §4/§8]",
+        source_ids=("YZF-J4-ANG", "YZF-J17-INVENTORY"),
+    )
+
+
+JOINERY_TYPES = {
+    "anqi": anqi,
+    "anqi_pin": anqi_pin,
+    "angshuan": angshuan,
+}

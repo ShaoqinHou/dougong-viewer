@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斗拱 Dougong — exploded assembly viewer</title>
+<style>
+  :root { --panel: rgba(14,14,18,.78); --accent: #7a4a12; --line: #333;
+          --hud-h: 46px; }   /* measured from #hud at runtime (main.js) */
+  html, body { margin: 0; height: 100%; overflow: hidden;
+               font-family: system-ui, "Segoe UI", sans-serif;
+               background: #1a1a1a; color: #eee; }
+  canvas { position: fixed; inset: 0; z-index: 0; display: block; }
+
+  #hud { position: fixed; top: 0; left: 0; right: 0; padding: 8px 12px;
+         background: rgba(10,10,14,.88); border-bottom: 1px solid #2a2a2a;
+         display: flex; gap: 10px; align-items: center; z-index: 4; flex-wrap: wrap; }
+  #hud strong { white-space: nowrap; }
+  #hud select, #hud button { background: #2a2a2a; color: #eee; border: 1px solid #555;
+         padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  #hud button.on { background: var(--accent); border-color: #c8a25a; }
+  #hud input[type=range] { flex: 1; min-width: 120px; }
+  #setSel { max-width: 215px; text-overflow: ellipsis; }
+  #tval { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 5.5em; }
+  #listToggle { display: none; }
+
+  /* verification chip (dataset fit/paths/contacts state) */
+  #vchip { font-size: 12px; padding: 3px 9px; border-radius: 10px; white-space: nowrap;
+           border: 1px solid #555; background: #2a2a2a; color: #aaa; cursor: default; }
+  #vchip[data-state=clean] { border-color: #4a7c3f; color: #9fe6a0; }
+  #vchip[data-state=warnings] { border-color: #c8a25a; color: #ffd27a; }
+
+  /* 内→外 orientation cue (model-space: exterior is +X per AGENTS.md) */
+  #dirChip { position: fixed; left: 50%; top: calc(var(--hud-h) + 6px);
+             transform: translateX(-50%);
+             z-index: 2; pointer-events: none; font-size: 11.5px; color: #cfd8e0;
+             background: rgba(10,10,14,.6); border: 1px solid #2e3440;
+             border-radius: 10px; padding: 2px 10px; white-space: nowrap; }
+  #dirChip b { color: #ffd27a; font-weight: 600; }
+
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line);
+           border-radius: 8px; padding: 10px 14px; z-index: 2;
+           font-size: 13px; line-height: 1.55; backdrop-filter: blur(3px); }
+
+  #legend { left: 14px; top: calc(var(--hud-h) + 12px); }
+  #legend:empty { display: none; }
+  #partlist:has(#listRows:empty) { display: none; }
+  #legend .legend-title { font-weight: 600; margin-bottom: 4px; }
+  #legend .row { white-space: nowrap; }
+  #legend .row.zero { opacity: .45; }
+  #legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+                margin-right: 6px; vertical-align: -1px; }
+
+  #about { left: 50%; top: calc(var(--hud-h) + 12px); transform: translateX(-50%);
+           max-width: 520px; display: none; z-index: 3; }
+  #about h3 { margin: 0 0 6px; }
+  #about a, #info a { color: #8ec4ff; }
+
+  #info { left: 14px; bottom: 14px; max-width: 400px; max-height: 44vh; overflow-y: auto; }
+  #info h3 { margin: 0 0 4px; }
+  #info h3 .en { font-weight: 400; font-size: 12px; color: #bbb; }
+  #info table { border-collapse: collapse; margin: 6px 0; }
+  #info td, #info th { border: 1px solid #444; padding: 2px 8px; font-size: 12px; }
+  #info th { font-size: 11px; color: #bbb; font-weight: 600; }
+  #info .info-head { display: flex; align-items: flex-start; gap: 8px; }
+  #info .info-head h3 { flex: 1; }
+  #info button.mini { background: #2a2a2a; color: #eee; border: 1px solid #555;
+                      padding: 2px 7px; border-radius: 4px; cursor: pointer;
+                      font-size: 11px; white-space: nowrap; }
+  #info button.mini.on { background: var(--accent); border-color: #c8a25a; }
+  /* display-only mm column (fen authoritative), hidden until 分°⇄mm */
+  #info td.mm, #info th.mm { display: none; color: #cfe8d2; }
+  #info.mm-on td.mm, #info.mm-on th.mm { display: table-cell; }
+  #info .mm-note { display: none; }
+  #info.mm-on .mm-note { display: inline; }
+  /* support-path list: solid = recorded contact, dashed/muted = inferred */
+  #info .spath-title { margin-top: 8px; font-weight: 600; font-size: 12px; color: #ffd27a; }
+  #info .spath { max-height: 9.5em; overflow-y: auto; margin-top: 2px; padding-right: 4px; }
+  #info .sp-node { font-size: 12px; }
+  #info .sp-node.ctx { color: #aab4c0; }
+  #info .sp-link { font-size: 10.5px; color: #8ec4ff; margin-left: 10px;
+                   border-left: 2px solid #ffc107; padding-left: 6px; }
+  #info .sp-link.inf { border-left-style: dashed; border-color: rgba(255,225,130,.55);
+                       color: #999; }
+
+  /* edu declutter: while the chain step-through runs, legend collapses away
+     and the edu note morphs into a floating "?" toggle; .peek reopens both */
+  body.declutter #legend { display: none; }
+  body.declutter #eduNote { left: 14px; right: auto; top: calc(var(--hud-h) + 12px);
+                            width: 30px; height: 30px;
+                            max-width: none; padding: 0; border-radius: 50%; overflow: hidden;
+                            cursor: pointer; font-size: 0; text-align: center; }
+  body.declutter #eduNote::before { content: '?'; font-size: 15px; line-height: 30px;
+                                    color: #ffd27a; }
+  body.declutter.peek #legend { display: block; }
+  body.declutter.peek #eduNote { left: auto; right: 254px; top: calc(var(--hud-h) + 40px);
+                                 width: auto;
+                                 height: auto; max-width: 300px; padding: 10px 14px;
+                                 border-radius: 8px; overflow: visible; cursor: default;
+                                 font-size: 13px; text-align: left; }
+  body.declutter.peek #eduNote::before { content: none; }
+
+  #partlist { position: fixed; right: 0; top: calc(var(--hud-h) + 8px); bottom: 0; width: 240px;
+              overflow-y: auto; background: rgba(10,10,14,.72); z-index: 3;
+              padding: 8px; font-size: 13px; border-left: 1px solid #2a2a2a; }
+  #sheetHandle { display: none; }
+  #listHead { position: sticky; top: -8px; margin: -8px -8px 4px; padding: 8px 8px 6px;
+              display: flex; gap: 6px; align-items: center;
+              background: rgba(10,10,14,.95); z-index: 1; }
+  #partsearch { flex: 1; min-width: 0; background: #222; color: #eee;
+                border: 1px solid #555; border-radius: 4px; padding: 3px 8px; font-size: 12px; }
+  #partcount { font-size: 11px; color: #999; white-space: nowrap;
+               font-variant-numeric: tabular-nums; }
+  #listRows div { padding: 3px 6px; cursor: pointer; border-radius: 4px; }
+  #listRows div:hover { background: rgba(255,255,255,.12); }
+  #listRows .pending { color: #888; }
+  #listRows .sel { background: var(--accent); color: #fff; }
+  #listRows .nomatch, #listRows .nomatch:hover { color: #888; cursor: default;
+              background: none; padding: 6px; }
+
+  #eduNote { right: 254px; top: calc(var(--hud-h) + 12px); max-width: 300px;
+             display: none; z-index: 3; }
+
+  #chainBar, #guideBar { left: 50%; bottom: 14px; transform: translateX(-50%);
+           width: min(620px, 72vw); display: none; z-index: 3; text-align: center; }
+  #chainBar .bar-row, #guideBar .bar-row { display: flex; gap: 8px; align-items: center;
+           justify-content: center; margin-bottom: 4px; }
+  #chainBar button, #guideBar button { background: #2a2a2a; color: #eee;
+           border: 1px solid #555; padding: 3px 10px; border-radius: 4px;
+           cursor: pointer; font-size: 13px; }
+  #chainBar button:hover, #guideBar button:hover { border-color: #c8a25a; }
+  #chainProg, #guideProg { font-variant-numeric: tabular-nums; font-size: 13px;
+           color: #ffd27a; min-width: 12em; }
+  #chainCap, #guideCap { font-size: 12.5px; line-height: 1.45; color: #eee; }
+  #chainCap small, #guideCap small { color: #aaa; }
+
+  /* bilingual 3D part labels (CSS2D overlay, #labelLayer container) */
+  #labelLayer { pointer-events: none; }
+  .lbl { background: rgba(10,10,14,.72); border: 1px solid rgba(200,162,90,.55);
+         border-radius: 4px; padding: 1px 6px 2px; font-size: 12px; line-height: 1.3;
+         color: #ffe9b0; text-align: center; white-space: nowrap; }
+  .lbl b { font-size: 13px; }
+  .lbl span { display: block; font-size: 10.5px; color: #bbb; }
+  .lbl.ctx { border-style: dashed; border-color: rgba(150,170,190,.6); color: #cfd8e0; }
+
+  #param { right: 254px; top: calc(var(--hud-h) + 12px); width: 312px; display: none; z-index: 3;
+           max-height: calc(100vh - var(--hud-h) - 84px); overflow-y: auto; }
+  #param h3 { margin: 0 0 8px; }
+  #param .presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  #param .presets button { background: #2a2a2a; color: #eee; border: 1px solid #555;
+           padding: 2px 7px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  #param .presets button:hover { border-color: #c8a25a; }
+  #param .frow { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+  #param .frow label { flex: 1; }
+  #param input[type=number], #param input[type=text], #param select {
+           background: #222; color: #eee; border: 1px solid #555; border-radius: 4px;
+           padding: 2px 6px; font-size: 12px; width: 110px; }
+  #param input[type=text] { width: 130px; }
+  #param .hint { color: #999; font-size: 11px; }
+  #pBuild { background: var(--accent); color: #fff; border: 1px solid #c8a25a;
+           border-radius: 4px; padding: 4px 14px; cursor: pointer; font-size: 13px;
+           margin-top: 6px; width: 100%; }
+  #pStatus { margin-top: 8px; font-size: 12px; }
+  #pStatus:empty { display: none; }
+  #pStatus[data-kind=err] { color: #ff9a85; }
+  #pStatus[data-kind=warn] { color: #ffd27a; }
+  #pStatus[data-kind=ok] { color: #9fe6a0; }
+  #pStatus .p-rep-head { font-weight: 600; margin-bottom: 3px; }
+  #pStatus .p-rule { margin-top: 3px; }
+  #pStatus .p-item { margin-left: 14px; color: inherit; opacity: .85;
+           word-break: break-all; }
+  #pStatus .p-ok { color: #9fe6a0; }
+  #pStatus .p-bad { color: #ff9a85; }
+  #pStatus code { background: #000; padding: 1px 5px; border-radius: 4px; }
+
+  #loading { position: fixed; inset: 0; z-index: 10; display: none;
+             align-items: center; justify-content: center; flex-direction: column;
+             gap: 12px; background: rgba(10,10,12,.55); }
+  #loading .spin { width: 34px; height: 34px; border: 4px solid #444;
+                   border-top-color: #c8a25a; border-radius: 50%;
+                   animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #error { position: fixed; z-index: 11; left: 50%; top: 34%;
+           transform: translate(-50%, -50%); display: none;
+           border: 2px solid #c0392b; background: #2a1414; border-radius: 10px;
+           padding: 18px 22px; max-width: 540px; font-size: 14px; line-height: 1.6; }
+  #error h3 { margin: 0 0 8px; color: #ff8a75; }
+  #error code { background: #000; padding: 1px 6px; border-radius: 4px; }
+
+  @media (max-width: 1100px) {
+    #listToggle { display: inline-block; }
+    #partlist { transform: translateX(105%);
+                transition: transform .2s ease; box-shadow: -8px 0 24px rgba(0,0,0,.5); }
+    #partlist.open { transform: none; }
+    #eduNote { right: 12px; }
+    body.declutter #eduNote { left: 14px; right: auto; }
+    body.declutter.peek #eduNote { right: 12px; left: auto; }
+    #param { right: 12px; width: min(312px, 80vw); }
+    #info { max-width: min(400px, 72vw); }
+    #dirChip { left: auto; right: 12px; transform: none; }
+  }
+
+  /* ≤760 px: compact single-row HUD, part list as a bottom sheet, param
+     panel docked as a sheet, caption bars kept off the canvas centre */
+  @media (max-width: 760px) {
+    #hud { flex-wrap: nowrap; overflow-x: auto; padding: 6px 8px; gap: 6px; }
+    #hud select, #hud button { font-size: 12px; padding: 3px 7px; white-space: nowrap; }
+    #hud input[type=range] { min-width: 90px; }
+    #tval { min-width: 4.6em; font-size: 12px; }
+    #vchip { font-size: 11px; padding: 2px 7px; }
+    #dirChip { right: 8px; font-size: 10.5px; }
+    #legend { left: 8px; font-size: 12px; }
+    #partlist { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55vh;
+                border-left: none; border-top: 1px solid #2a2a2a;
+                border-radius: 12px 12px 0 0; padding: 4px 10px 12px;
+                background: rgba(10,10,14,.98);
+                transform: translateY(105%); transition: transform .2s ease;
+                box-shadow: 0 -10px 28px rgba(0,0,0,.55); }
+    #partlist.open { transform: none; }
+    #partlist.dragging { transition: none; }
+    #sheetHandle { display: block; width: 44px; height: 5px; border-radius: 3px;
+                   background: #555; margin: 2px auto 6px; cursor: grab;
+                   touch-action: none; }
+    #listHead { top: -4px; margin: -4px -10px 4px; padding: 4px 10px 6px; }
+    #param { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto;
+             max-height: 48vh; }
+    #about { max-width: calc(100vw - 28px); }
+    #chainBar, #guideBar { left: 8px; right: 8px; transform: none; width: auto;
+             bottom: 8px; padding: 7px 10px; }
+    #chainBar .bar-row, #guideBar .bar-row { flex-wrap: wrap; gap: 6px; }
+    #chainProg, #guideProg { min-width: 0; font-size: 12px; }
+    #chainCap, #guideCap { font-size: 12px; }
+    #info { left: 8px; bottom: 8px; max-width: calc(100vw - 16px); max-height: 38vh; }
+    body.declutter.peek #eduNote { left: 8px; right: 8px; top: auto; bottom: 108px;
+                                   max-width: none; max-height: 32vh; overflow-y: auto; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="hud">
+  <strong>斗拱</strong>
+  <select id="setSel" title="数据集 dataset"></select>
+  <button id="reframe" title="重新取景 frame model">取景 frame</button>
+  <button id="gridBtn" title="跳档格网 jump-lattice floor grid">格网 grid</button>
+  <button id="edu">教育模式 load path</button>
+  <button id="labels" title="3D 标注开关 toggle 3D labels">标注 labels</button>
+  <button id="guide" title="逐件导览 step-through assembly">导览 guide</button>
+  <button id="aboutBtn">关于 about</button>
+  <button id="paramBtn">参数 param</button>
+  <button id="play">▶ 组装 assemble</button>
+  <input id="t" type="range" min="0" max="1" step="0.001" value="1">
+  <span id="tval">t = 1.00</span>
+  <span id="vchip" data-state="unverified" title="无校验信息 no verification data">未校验 unverified</span>
+  <button id="listToggle">☰ 构件 parts</button>
+</div>
+<div id="dirChip"><b>内 interior</b> −X&ensp;◀━━▶&ensp;+X <b>外 eave</b></div>
+<div id="legend" class="panel"></div>
+<div id="about" class="panel"></div>
+<div id="eduNote" class="panel" title="点击收起/展开 click to collapse/expand">
+  <b>教育模式 · 主传力链 Load path</b><br>
+  ◀ ▶（或 ← →）沿主链逐步走：屋面 → 撩檐方 → 替木 → 令栱 → 交互斗 → 昂/华栱 → … → 栌斗 → 柱。
+  点击任意构件可追踪它到柱的传力路径；再点一次或点空白处返回主链。
+  实线=实测接触，虚线=结构推断（支撑图较稀疏）。柱与屋面为示意（非制度构件）。
+  教育与导览互斥——开启一个会退出另一个。<br>
+  <small>Step the primary chain with ◀ ▶ (or ← →). Click any part to trace its
+  load path to the column; click again / empty space to return. Solid = recorded
+  contact, dashed = inferred. Column &amp; roof are context, not YZF members.
+  Edu and guide modes are mutually exclusive — entering one exits the other.</small>
+</div>
+<div id="chainBar" class="panel">
+  <div class="bar-row">
+    <button id="chainPrev" title="上一步 previous">◀</button>
+    <span id="chainProg"></span>
+    <button id="chainNext" title="下一步 next">▶</button>
+  </div>
+  <div id="chainCap"></div>
+</div>
+<div id="guideBar" class="panel">
+  <div class="bar-row">
+    <button id="guidePrev" title="上一件 previous">◀</button>
+    <button id="guidePlay" title="播放/暂停 play/pause">▶ 播放 play</button>
+    <button id="guideNext" title="下一件 next">▶</button>
+    <span id="guideProg"></span>
+    <button id="guideFollow" class="on" title="镜头跟随当前构件 camera follows the active part">跟随 follow</button>
+    <button id="guideExit" title="退出导览 exit guide">✕ 退出 exit</button>
+  </div>
+  <div id="guideCap"></div>
+</div>
+<div id="param" class="panel">
+  <h3>参数生成 parametric build</h3>
+  <div class="presets">
+    <button data-preset="4">四铺作</button>
+    <button data-preset="5">五铺作</button>
+    <button data-preset="6">六铺作</button>
+    <button data-preset="7">七铺作</button>
+    <button data-preset="8">八铺作</button>
+    <button data-preset="touxin">偷心</button>
+  </div>
+  <div class="frow"><label>杪 hua-gong jumps (0–2)</label>
+    <input id="pMiao" type="number" min="0" max="2" step="1" value="1"></div>
+  <div class="frow"><label>昂 ang count (0–3)</label>
+    <input id="pAng" type="number" min="0" max="3" step="1" value="1"></div>
+  <div class="frow"><label>每跳距离 runs (分°, 逗号 comma list)</label>
+    <input id="pRuns" type="text" value="30,30"></div>
+  <div class="frow"><label>造式 gong on every jump</label>
+    <select id="pJixin">
+      <option value="1">计心造 jixin</option>
+      <option value="0">偷心造 touxin</option>
+    </select></div>
+  <div class="frow"><label>昂斜率 ang slope <span class="hint">理想 ideal 3/11≈0.2727</span></label>
+    <input id="pSlope" type="number" min="0.01" max="1" step="0.0001" value="0.2727"></div>
+  <div class="frow"><label>材等 cai grade</label>
+    <select id="pGrade">
+      <option value="1">一等材 1</option>
+      <option value="2">二等材 2</option>
+      <option value="3" selected>三等材 3 (default)</option>
+      <option value="4">四等材 4</option>
+      <option value="5">五等材 5</option>
+      <option value="6">六等材 6</option>
+      <option value="7">七等材 7</option>
+      <option value="8">八等材 8</option>
+    </select></div>
+  <div class="frow"><label>方长 fang length (分°)</label>
+    <input id="pFang" type="number" min="1" max="1000" step="1" value="150"></div>
+  <div class="frow"><label>专家: 允许非法 allow illegal</label>
+    <input id="pAllow" type="checkbox"></div>
+  <button id="pBuild">生成 build</button>
+  <div id="pStatus"></div>
+</div>
+<div id="info" class="panel" data-state="empty"></div>
+<div id="partlist">
+  <div id="sheetHandle" title="拖下关闭 drag down to close"></div>
+  <div id="listHead">
+    <input id="partsearch" type="search" autocomplete="off"
+           placeholder="搜索 search 构件 parts…" title="按汉字/拼音/英文/类型/id 过滤 filter by hanzi, pinyin, EN gloss, type, id">
+    <span id="partcount"></span>
+  </div>
+  <div id="listRows"></div>
+</div>
+<div id="loading"><div class="spin"></div><div class="msg">加载中 loading …</div></div>
+<div id="error"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
