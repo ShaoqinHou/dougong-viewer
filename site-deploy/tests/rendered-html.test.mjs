@@ -41,10 +41,16 @@ test("static hosting advertises the custom generator as offline", async () => {
 });
 
 test("audited viewer assets are staged", async () => {
-  const index = await readFile(new URL("../public/viewer/index.html", import.meta.url), "utf8");
+  const [index, main] = await Promise.all([
+    readFile(new URL("../public/viewer/index.html", import.meta.url), "utf8"),
+    readFile(new URL("../public/viewer/src/main.js", import.meta.url), "utf8"),
+  ]);
   assert.match(index, /宋式斗栱构造实验室/);
-  assert.match(index, /20260719-fitaudit1/);
+  assert.match(index, /20260719-fitux2/);
   assert.match(index, /贴合 Fit/);
+  assert.match(index, /#listRows button\[hidden\] \{ display: none; \}/);
+  assert.match(main, /eduReturnState = \{ labelsOn, gridOn \}/);
+  assert.match(main, /setLabels\(restore\.labelsOn\)/);
   assert.match(index, /property="og:image" content="\/viewer\/og\.png"/);
   await Promise.all([
     access(new URL("../public/og.png", import.meta.url)),

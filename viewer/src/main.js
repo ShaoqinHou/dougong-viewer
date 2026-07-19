@@ -1,12 +1,12 @@
 // main.js — bootstrap & wiring: dataset loading (plain script include so the
 // viewer also works from file://), selection sync, HUD controls, edu-mode
 // chain step-through + follow-load, labels toggle, guide mode, __viewer hook.
-import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260719-fitaudit1';
-import { familyCounts, glossOf } from './glossary.js?v=20260719-fitaudit1';
-import { Scene3D } from './scene3d.js?v=20260719-fitaudit1';
-import { CTX, followLoad, oneLine } from './educhain.js?v=20260719-fitaudit1';
-import * as panels from './panels.js?v=20260719-fitaudit1';
-import { initParamPanel } from './param.js?v=20260719-fitaudit1';
+import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260719-fitux2';
+import { familyCounts, glossOf } from './glossary.js?v=20260719-fitux2';
+import { Scene3D } from './scene3d.js?v=20260719-fitux2';
+import { CTX, followLoad, oneLine } from './educhain.js?v=20260719-fitux2';
+import * as panels from './panels.js?v=20260719-fitux2';
+import { initParamPanel } from './param.js?v=20260719-fitux2';
 
 const $ = id => document.getElementById(id);
 
@@ -22,6 +22,7 @@ let eduOn = false;
 let labelsOn = false;
 let gridOn = false;         // jump-lattice floor grid
 let inspectionOn = true;
+let eduReturnState = null;  // restore the user's labels/grid after Load mode
 let chainStep = 0;          // node index into the primary chain
 let follow = null;          // { sourceId, route } while a follow-load route is shown
 let guide = null;           // { step, playing, acc, follow } while guide mode is on
@@ -153,22 +154,31 @@ function exitFollow() {
 }
 
 function setEdu(on) {
-  if (on && guide) exitGuide({ reframe: false });  // edu ↔ guide mutually exclusive
-  eduOn = on;
+  const next = !!on;
+  const entering = next && !eduOn;
+  const leaving = !next && eduOn;
+  if (next && guide) exitGuide({ reframe: false });  // edu ↔ guide mutually exclusive
+  if (entering) eduReturnState = { labelsOn, gridOn };
+  eduOn = next;
   follow = null;
-  view.setEduMode(on);
-  $('edu').classList.toggle('on', on);
-  $('eduNote').style.display = on ? 'block' : 'none';
-  $('chainBar').style.display = on ? 'block' : 'none';
+  view.setEduMode(next);
+  $('edu').classList.toggle('on', next);
+  $('eduNote').style.display = next ? 'block' : 'none';
+  $('chainBar').style.display = next ? 'block' : 'none';
   // declutter: legend + eduNote collapse into a floating "?" while the chain
   // step-through runs; clicking the "?" (body.peek) reopens them
-  document.body.classList.toggle('declutter', on);
+  document.body.classList.toggle('declutter', next);
   document.body.classList.remove('peek');
-  setGrid(on);                           // lattice grid defaults ON in edu
-  if (on) {
+  if (next) {
+    setGrid(true);                           // lattice grid defaults ON in edu
     chainStep = Math.min(1, view.chain.nodes.length - 1);
     setLabels(true);                         // labels on by default in edu mode
     renderChainStep();
+  } else if (leaving && eduReturnState) {
+    const restore = eduReturnState;
+    eduReturnState = null;
+    setGrid(restore.gridOn);
+    setLabels(restore.labelsOn);
   }
   view.frame();                              // re-frame to include/exclude context
 }
@@ -258,7 +268,7 @@ function loadDataset(key) {
   }
   panels.showLoading(label);
   const s = document.createElement('script');
-  s.src = `${src}?v=20260719-fitaudit1`;
+  s.src = `${src}?v=20260719-fitux2`;
   s.onload = () => {
     if (token !== loadToken) return;
     if (!window.ASSEMBLY || !window.ASSEMBLY.parts) {

@@ -1,7 +1,7 @@
 // Evidence-oriented DOM panels. Geometry and motion stay in scene3d/state;
 // this module renders identity, joint contracts, provenance and strict proof.
-import { FAMILIES, glossOf, fenToMm } from './glossary.js?v=20260719-fitaudit1';
-import { followLoad } from './educhain.js?v=20260719-fitaudit1';
+import { FAMILIES, glossOf, fenToMm } from './glossary.js?v=20260719-fitux2';
+import { followLoad } from './educhain.js?v=20260719-fitux2';
 
 export const INFO_PROMPT =
   '<div class="eyebrow">selected timber</div><h3>选择一个构件</h3>' +
