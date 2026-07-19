@@ -494,11 +494,16 @@ async function main() {
       const visibleLabels = () => page.$$eval('#labelLayer .lbl',
         els => els.filter(e => e.offsetParent !== null).length);
       assert((await visibleLabels()) === 0, 'labels visible before any toggle');
-      // edu mode turns labels on by default (8 chain parts + 2 context)
+      // edu mode: labels on by default, but only the ACTIVE step's part (and
+      // the 2 context labels) — the all-labels sub-state reveals the chain
       await page.click('#edu');
       await page.waitForTimeout(250);
+      assert((await visibleLabels()) === 3,
+        `edu default should label only the active part + 2 context, got ${await visibleLabels()}`);
+      await page.evaluate(() => window.__viewer.setAllLabels(true));
+      await page.waitForTimeout(250);
       const inEdu = await visibleLabels();
-      assert(inEdu >= 8, `expected >=8 visible labels in edu mode, got ${inEdu}`);
+      assert(inEdu >= 8, `expected >=8 visible labels with 全部标注 on, got ${inEdu}`);
       await page.screenshot({ path: path.join(SHOTS, 'edu-labels-on.png') });
       await page.click('#labels');            // independent toggle off
       await page.waitForTimeout(200);
@@ -628,8 +633,8 @@ async function main() {
       await page.close();
     });
 
-    // ---- (u) context labels mark column & roof in edu mode -----------------
-    await test('u: column and roof carry bilingual 示意 context labels', async () => {
+    // ---- (u) context labels explain column & roof in edu mode --------------
+    await test('u: column and roof carry bilingual schematic role labels', async () => {
       const page = await newPage(browser);
       await page.goto(BASE, { waitUntil: 'load' });
       await waitDataset(page, 39);
@@ -641,8 +646,12 @@ async function main() {
       const joined = ctx.join(' | ');
       assert(joined.includes('柱') && joined.includes('column'), 'column label missing');
       assert(joined.includes('屋面') && joined.includes('roof'), 'roof label missing');
-      assert(joined.includes('示意 context') && joined.includes('not a YZF member'),
-        'context marking missing');
+      assert(joined.includes('示意') && joined.includes('not a YZF member'),
+        'schematic marking missing');
+      assert(joined.includes('承重') && joined.includes('supporting'),
+        'column role (supporting) missing');
+      assert(joined.includes('荷载来源') && joined.includes('load source'),
+        'roof role (load source) missing');
       await page.screenshot({ path: path.join(SHOTS, 'edu-overview.png') });
       await page.close();
     });
@@ -1004,6 +1013,133 @@ async function main() {
       const neutral = await page.evaluate(() => window.__viewer.verifyState(null, null));
       assert(neutral.status === 'unverified' && neutral.text.includes('未校验'),
         `legacy payload should be neutral: ${JSON.stringify(neutral)}`);
+      await page.close();
+    });
+
+    // ---- (ad) edu progressive disclosure: active-part labeling --------------
+    await test('ad: edu labels only the active step; all-labels toggle reveals chain', async () => {
+      const page = await newPage(browser);
+      await page.goto(BASE, { waitUntil: 'load' });
+      await waitDataset(page, 39);
+      await page.click('#edu');
+      await page.waitForFunction(() => window.__viewer.eduMode, null, { timeout: 3000 });
+      const visiblePartLabels = () => page.$$eval('#labelLayer .lbl:not(.ctx)',
+        els => els.filter(e => e.offsetParent !== null).map(e => e.dataset.partId));
+      // default: only the active chain step's part (hard limit ~3 incl. selection)
+      let ids = await visiblePartLabels();
+      assert(ids.length <= 3 && ids.length >= 1,
+        `edu default must show ~1 active part label, got ${ids.length}`);
+      assert((await page.evaluate(() => window.__viewer.allLabelsOn)) === false,
+        'all-labels must default to off');
+      // advancing the chain moves the label to the next part
+      await page.click('#chainNext');
+      await page.waitForTimeout(300);
+      const ids2 = await visiblePartLabels();
+      assert(ids2.length === ids.length && ids2[0] !== ids[0],
+        `label did not follow the chain step: ${ids} -> ${ids2}`);
+      // 全部标注 reveals the whole chain, and hides again
+      await page.click('#chainAllLbl');
+      await page.waitForTimeout(300);
+      const all = await visiblePartLabels();
+      assert(all.length === 8, `全部标注 should label all 8 chain parts, got ${all.length}`);
+      assert((await page.evaluate(() => window.__viewer.allLabelsOn)) === true,
+        'allLabelsOn flag not set');
+      await page.screenshot({ path: path.join(SHOTS, 'edu-labels-all.png') });
+      await page.click('#chainAllLbl');
+      await page.waitForTimeout(300);
+      assert((await visiblePartLabels()).length === ids.length,
+        'all-labels did not collapse back to the active part');
+      // follow-load labels the route nodes only
+      const gz = await page.evaluate(() =>
+        window.ASSEMBLY.parts.find(p => p.type === 'guazigong').id);
+      await page.evaluate(i => window.__viewer.followPart(i), gz);
+      await page.waitForTimeout(300);
+      const routeIds = await page.evaluate(() =>
+        window.__viewer.followRoute().nodes.filter(i => !i.startsWith('ctx:')));
+      const lblIds = await visiblePartLabels();
+      assert(lblIds.length === routeIds.length &&
+             lblIds.every(i => routeIds.includes(i)),
+        `follow labels must be exactly the route nodes: ${lblIds} vs ${routeIds}`);
+      await page.close();
+    });
+
+    // ---- (ae) leader lines + anchor dots ------------------------------------
+    await test('ae: every visible part label has a leader line and anchor dot', async () => {
+      const page = await newPage(browser);
+      await page.goto(BASE, { waitUntil: 'load' });
+      await waitDataset(page, 39);
+      await page.click('#edu');
+      await page.waitForFunction(() => window.__viewer.eduMode, null, { timeout: 3000 });
+      await page.evaluate(() => window.__viewer.setAllLabels(true));
+      await page.waitForTimeout(400);          // frames update the SVG lines
+      const viz = await page.evaluate(() => window.__viewer.labelViz());
+      assert(viz.parts.length >= 8, `expected >=8 labeled parts, got ${viz.parts.length}`);
+      for (const p of viz.parts) {
+        assert(p.dotVisible, `anchor dot not visible for ${p.id}`);
+        assert(p.line, `leader line missing for ${p.id}`);
+        const len = Math.hypot(p.line.x2 - p.line.x1, p.line.y2 - p.line.y1);
+        assert(len > 3, `leader line degenerate for ${p.id}`);
+        for (const [x, y] of [[p.line.x1, p.line.y1], [p.line.x2, p.line.y2]]) {
+          assert(x >= -4 && x <= viz.w + 4 && y >= -4 && y <= viz.h + 4,
+            `leader endpoint off-viewport for ${p.id}: ${x},${y}`);
+        }
+      }
+      assert(viz.ctxLines === 2, `expected 2 context leader lines, got ${viz.ctxLines}`);
+      // leaders hide with their labels
+      await page.click('#labels');
+      await page.waitForTimeout(300);
+      const off = await page.evaluate(() => window.__viewer.labelViz());
+      assert(off.parts.length === 0 && off.ctxLines === 0,
+        'leader lines/dots did not hide with the labels');
+      await page.close();
+    });
+
+    // ---- (af) roof/column context: flush contact + load-entry + facts --------
+    await test('af: roof bears on 撩檐方, column meets 栌斗, entry arrow + facts', async () => {
+      const page = await newPage(browser);
+      await page.goto(BASE, { waitUntil: 'load' });
+      await waitDataset(page, 39);
+      await page.click('#edu');
+      await page.waitForFunction(() => window.__viewer.eduMode, null, { timeout: 3000 });
+      const g = await page.evaluate(() => window.__viewer.ctxGeometry());
+      assert(Math.abs(g.roofBottom - g.tieTop) <= 0.5,
+        `slab underside ${g.roofBottom} must sit on the tie top ${g.tieTop}`);
+      assert(Math.abs(g.columnTop - g.ludouBottom) <= 0.5,
+        `column top ${g.columnTop} must meet the 栌斗 bottom ${g.ludouBottom}`);
+      assert(g.entryArrow, 'load-entry arrow missing');
+      assert(g.roofSpan && g.roofSpan[2] === 4 && g.roofSpan[0] > 0 && g.roofSpan[1] > 0,
+        `schematic slab size missing: ${g.roofSpan}`);
+      // context labels are two-liners with role + schematic marking
+      const ctx = await page.$$eval('#labelLayer .lbl.ctx',
+        els => els.filter(e => e.offsetParent !== null).map(e => e.innerText));
+      const roof = ctx.find(t => t.includes('roof')) || '';
+      assert(roof.includes('示意') && /荷载来源|load source/.test(roof),
+        `roof label wrong: ${roof}`);
+      const col = ctx.find(t => t.includes('column')) || '';
+      assert(col.includes('示意') && /承重|supporting/.test(col),
+        `column label wrong: ${col}`);
+      // roof caption: what it is, how big in fen, where it connects
+      await page.evaluate(() => window.__viewer.setChainStep(0));
+      const cap = await page.innerText('#chainCap');
+      assert(/≈?\d+×\d+×\d+ 分 fen/.test(cap), `roof caption missing fen size: ${cap}`);
+      assert(cap.includes('撩檐方') && /bears flush/.test(cap),
+        `roof caption missing connection: ${cap}`);
+      assert(/arrow|箭头/.test(cap), `roof caption missing load entry: ${cap}`);
+      // column caption: role + connection
+      await page.evaluate(() => window.__viewer.setChainStep(window.__viewer.chainLength - 1));
+      const cap2 = await page.innerText('#chainCap');
+      assert(cap2.includes('栌斗') && /承|support/.test(cap2),
+        `column caption wrong: ${cap2}`);
+      // closeup: slab flush on the tie + entry arrow (front, near tie level)
+      await page.evaluate(() => window.__viewer.setChainStep(0));
+      await page.evaluate(() => {
+        const v = window.__viewer._view;
+        v.camera.position.set(10, -240, 155);
+        v.controls.target.set(30, -5, 108);
+        v.controls.update();
+      });
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: path.join(SHOTS, 'edu-roof-closeup.png') });
       await page.close();
     });
   } finally {

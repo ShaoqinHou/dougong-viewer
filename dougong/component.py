@@ -20,7 +20,7 @@ from .mesh import Mesh, Transform, Vec, UP
 class Component:
     """A parametric dougong component type.
 
-    Subclasses implement `build()` returning the part mesh in local
+    Subclasses implement `_build()` returning the part mesh in local
     coordinates (length along +X, width +Y, height +Z; see mesh.py).
     """
 
@@ -46,6 +46,15 @@ class Component:
         return self.inventory_type or self.type_name
 
     def build(self) -> Mesh:
+        """Final part mesh in local coordinates: subclass geometry, with
+        face winding unified outward (see Mesh.unify_winding).  This is the
+        single choke point every consumer goes through — viewer payloads,
+        OBJ export, verify — so all of them get consistent solids."""
+        mesh = self._build()
+        mesh.unify_winding()
+        return mesh
+
+    def _build(self) -> Mesh:
         raise NotImplementedError
 
 

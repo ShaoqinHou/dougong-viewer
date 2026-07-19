@@ -94,23 +94,37 @@ Edu and guide modes are **mutually exclusive** — entering one exits the other.
 - **Step-through** — ◀ ▶ buttons or ← → keys walk the chain link by link:
   the current part glows, the edge into it pulses, and a bilingual caption
   (name + EN gloss + one-line role) shows with a `n / N` progress readout.
+  By default only the ACTIVE step's part is labeled (never more than ~3 part
+  labels at once); the **全部标注 all** toggle in the chain bar labels the
+  whole chain, and a follow-load route labels exactly its route nodes.
+- **Label anchors** — every label carries a small anchor dot ON its part plus
+  a thin leader line from the dot to the label chip, so the label↔part
+  association is unambiguous (SVG overlay, never intercepts clicks).
 - **Declutter** — while the chain step-through runs, the legend and the edu
   note collapse into a small floating **?** toggle (top-left); one click
   reopens them, another collapses them again.
 - **Follow load** — click any part to trace its own path down to the column
   (animated sweeping route); click it again or empty space to return to the
   primary chain.
-- **Context** — a square schematic column directly under the 栌斗 and a small
-  translucent roof slab above the eave tie, both dashed-outlined and labelled
-  示意 context (not YZF members); non-chain parts desaturate to grey. The
-  jump-lattice grid （格网 grid) is ON by default in edu mode.
+- **Context** — a schematic column whose top face meets the 栌斗's bottom
+  exactly, and a schematic roof slab (≈1.2× the set's span × 4 fen) whose
+  underside bears flush on the 撩檐方's top face, with a short vertical
+  **load-entry arrow** from the slab's centre into the tie (the chain's
+  zeroth link). Their two-line labels state the role (荷载来源 load source /
+  承重 supporting); their chain captions say what each is, its size in fen,
+  and where it connects; the same facts live in the edu note. Non-chain parts
+  desaturate to grey. The jump-lattice grid （格网 grid) is ON by default in
+  edu mode.
 
 ## 标注 labels
 
 Bilingual (中文 + pinyin + EN gloss) 3D labels anchored to parts, toggleable
-independently of edu mode (on by default in edu mode). Edu mode labels the
-chain parts; otherwise only the major type representatives
-(栌斗/华栱/昂/令栱/替木/撩檐方/耍头) and the selected part are labelled.
+independently of edu mode (on by default in edu mode). Every label has an
+anchor dot on its part and a leader line to the chip. In edu mode the default
+is the active chain step's part only （全部标注 all in the chain bar reveals
+the whole chain; a follow-load route labels its route nodes); outside edu
+mode only the major type representatives （栌斗/华栱/昂/令栱/替木/撩檐方/耍头）
+and the selected part are labelled.
 
 ## 导览 guide
 

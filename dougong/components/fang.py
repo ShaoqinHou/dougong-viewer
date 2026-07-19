@@ -74,7 +74,7 @@ class Fang(Component):
                 values.append(z0 + (z1 - z0) * q)
         return max(values, default=0.0)
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         m = Mesh(self.type_name)
         L, H, W = self.length, self.height, self.width
         pts = {-L / 2, L / 2}

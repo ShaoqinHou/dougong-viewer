@@ -10,9 +10,11 @@ docs/VIEWER.md and references/REFERENCES.md (every dimension has a source link).
 ```
 dougong/            core package (no dependencies)
   units.py          cai-fen 材分: fen/cun conversion, eight grades (八等材)
-  mesh.py           mesh toolkit: boxes/frustums/prisms, Transform, ear-clip caps
+  mesh.py           mesh toolkit: boxes/frustums/prisms, Transform, ear-clip caps,
+                    unify_winding (edge-consistent outward faces, applied at build)
   component.py      Component (type) + PartInstance (placed identity, step,
-                    explode_dir, clearance)
+                    explode_dir, clearance); Component.build() = _build() +
+                    unify_winding — the choke point all exporters go through
   components/       dou.py gong.py fang.py ang.py — TYPES registry; create(name, **overrides)
   assembly.py       PuzuoParams -> BracketSet; PUZUO_PRESETS 4..8; build_preset/build_puzuo
   explode.py        progress-parameter placements (lift clearance then slide)

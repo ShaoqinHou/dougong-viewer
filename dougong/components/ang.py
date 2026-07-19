@@ -118,7 +118,7 @@ class XiaAng(Component):
         """Top edge height at x (axis through local origin, ±7.5 vertical)."""
         return -self.slope * x + HALF
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         s = self.slope
         xf, xr = self.front_x, -self.effective_rear
         xh = self.head_x
@@ -216,7 +216,7 @@ class HuaTouZi(Component):
             "protrude": self.protrude, "stub": self.stub,
         }
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         m = Mesh(self.type_name)
         L = self.protrude + self.stub
         h_base = min(self.h_base, self.top_b)   # 偷心造: ang sits low, thin wedge
@@ -302,7 +302,7 @@ class HuaTouZiHuaGong(Component):
             return fallback
         return min(fallback, axis_local - slope * x - HALF)
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         m = Mesh(self.type_name)
         x0, x1 = -self.inner_reach - self.tail, self.wedge_front
         pts = {x0, x0 + 1.6, x0 + 4.8, x0 + 9.6, x0 + 16.0,

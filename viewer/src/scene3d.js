@@ -43,6 +43,16 @@ export class Scene3D {
     Object.assign(this.labelRenderer.domElement.style,
       { position: 'fixed', inset: '0', zIndex: 1, pointerEvents: 'none' });
     document.body.appendChild(this.labelRenderer.domElement);
+    // leader lines: full-viewport SVG overlay (pointer-events none), updated
+    // each frame from each visible label's 3D anchor to its chip's edge
+    this.leaderSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    this.leaderSvg.id = 'leaderLayer';
+    Object.assign(this.leaderSvg.style,
+      { position: 'fixed', inset: '0', width: '100%', height: '100%',
+        zIndex: 1, pointerEvents: 'none' });
+    document.body.insertBefore(this.leaderSvg, this.labelRenderer.domElement);
+    this._leaderLines = new Map();   // label key -> SVGLineElement
+    this.partLabelDots = new Map();  // part id -> 3D anchor dot mesh
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x333344, 1.1));
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -64,7 +74,10 @@ export class Scene3D {
     this.partLabels = new Map();   // part id -> CSS2DObject
     this.majorReps = new Set();    // representative part ids for non-edu labels
     this.ctxLabelObjs = [];
+    this.roofInfo = null;          // schematic roof slab dims/position (edu)
+    this.columnInfo = null;        // schematic column dims (edu)
     this.eduMode = false;
+    this.eduAllLabels = false;     // chain-bar 全部标注 toggle (default off)
     this.labelsOn = false;
     this.selectedId = null;
     this.t = 1;
@@ -127,7 +140,10 @@ export class Scene3D {
     if (this.ctxGroup) { this.scene.remove(this.ctxGroup); this.ctxGroup = null; }
     for (const o of this.partLabels.values()) o.element.remove();
     this.partLabels.clear();
+    this.partLabelDots.clear();
     this.ctxLabelObjs = [];
+    this.roofInfo = null;
+    this.columnInfo = null;
     this.data = data;
     this.gap = data.meta.gap;
     this.selectedId = null;
@@ -153,7 +169,7 @@ export class Scene3D {
       g.computeVertexNormals();
       const base = colorOf(p.type);
       const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-        color: base, roughness: 0.85, metalness: 0.0,
+        color: base, roughness: 0.85, metalness: 0.0, flatShading: true,
         polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 1 }));
       const grp = new THREE.Group();
       grp.add(mesh);
@@ -204,13 +220,24 @@ export class Scene3D {
     obj.visible = false;
     grp.add(obj);
     this.partLabels.set(p.id, obj);
+    // anchor dot ON the part at the label's 3D anchor — with the leader line
+    // it makes the label↔part association unambiguous
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(1.4, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffd27a }));
+    dot.position.copy(obj.position);
+    dot.visible = false;
+    grp.add(dot);
+    this.partLabelDots.set(p.id, dot);
   }
 
   _makeCtxLabel(html, pos) {
-    const div = document.createElement('div');
-    div.className = 'lbl ctx';
-    div.innerHTML = html;
-    const obj = new CSS2DObject(div);
+    const inner = document.createElement('div');
+    inner.className = 'lbl ctx';
+    inner.innerHTML = html;
+    const outer = document.createElement('div');
+    outer.appendChild(inner);
+    const obj = new CSS2DObject(outer);
     obj.position.set(...pos);
     obj.visible = false;
     this.ctxGroup.add(obj);
@@ -234,14 +261,23 @@ export class Scene3D {
     return reps;
   }
 
-  // Which labels are visible right now. Visible labels fan out alternating
-  // right/left of their anchors (inner-div translate; the renderer owns the
-  // outer element's transform) so stacked parts' labels never pile up.
+  // Which labels are visible right now — progressive disclosure: in edu chain
+  // mode only the ACTIVE step's part is labeled (plus the roof/column context
+  // labels and the selected part); the chain-bar 全部标注 toggle or an active
+  // follow route labels the whole route. Outside edu, the major type reps.
+  // Visible labels fan out alternating right/left of their anchors (inner-div
+  // translate; the renderer owns the outer element's transform) so stacked
+  // parts' labels never pile up.
   refreshLabels() {
     const order = [];
     if (this.labelsOn) {
       if (this.eduMode && this.route) {
-        for (const n of this.route.nodes) if (!n.ctx) order.push(n.id);
+        if (this.routeMode === 'follow' || this.eduAllLabels) {
+          for (const n of this.route.nodes) if (!n.ctx) order.push(n.id);
+        } else {
+          const n = this.route.nodes[this.activeStep];
+          if (n && !n.ctx) order.push(n.id);
+        }
       } else {
         for (const id of this.majorReps) order.push(id);
       }
@@ -251,12 +287,16 @@ export class Scene3D {
     for (const [id, obj] of this.partLabels) {
       const on = show.has(id) && obj.parent.visible !== false;   // hidden in guide focus
       obj.visible = on;
+      const dot = this.partLabelDots.get(id);
+      if (dot) dot.visible = on;
       if (on) {
         const i = order.indexOf(id);
         const left = obj.userData.tail || i % 2 === 1;
+        // fan out right/left of the anchor, clearing the chip's own half-width
+        // so the leader line anchor->chip edge can never be degenerate
         obj.element.firstChild.style.transform = left
           ? 'translate(calc(-100% - 40px), -50%)'
-          : 'translate(40px, -50%)';
+          : 'translate(calc(50% + 40px), -50%)';
       }
     }
     for (const o of this.ctxLabelObjs) o.visible = this.labelsOn && this.eduMode;
@@ -267,18 +307,106 @@ export class Scene3D {
     this.refreshLabels();
   }
 
+  // Chain-bar 全部标注 toggle: label the whole route vs only the active step.
+  setEduAllLabels(on) {
+    this.eduAllLabels = !!on;
+    this.refreshLabels();
+  }
+
+  // ---- leader lines (SVG overlay, updated per frame) ------------------------
+
+  // For every visible label (part + context), draw a thin line from the 3D
+  // anchor's projected screen position to the label chip's edge. Lines are
+  // pooled, removed when their label hides, and never intercept clicks.
+  _updateLeaders() {
+    const v = this._lv || (this._lv = new THREE.Vector3());
+    const seen = new Set();
+    const draw = (key, obj, anchorObj) => {
+      (anchorObj || obj).getWorldPosition(v);
+      v.project(this.camera);
+      if (v.z > 1) return;                          // behind the camera
+      // part labels wrap the chip in an outer div; ctx labels ARE the chip
+      const chip = obj.element.classList.contains('lbl')
+        ? obj.element : obj.element.firstChild;
+      const rect = chip.getBoundingClientRect();
+      if (!rect.width) return;
+      const ax = (v.x + 1) / 2 * innerWidth, ay = (1 - v.y) / 2 * innerHeight;
+      const lx = Math.max(rect.left, Math.min(rect.right, ax));
+      const ly = Math.max(rect.top, Math.min(rect.bottom, ay));
+      let line = this._leaderLines.get(key);
+      if (!line) {
+        line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('class', 'leader');
+        this._leaderLines.set(key, line);
+        this.leaderSvg.appendChild(line);
+      }
+      line.setAttribute('x1', ax.toFixed(1));
+      line.setAttribute('y1', ay.toFixed(1));
+      line.setAttribute('x2', lx.toFixed(1));
+      line.setAttribute('y2', ly.toFixed(1));
+      seen.add(key);
+    };
+    for (const [id, obj] of this.partLabels) {
+      if (obj.visible) draw(id, obj, this.partLabelDots.get(id));
+    }
+    this.ctxLabelObjs.forEach((o, i) => {
+      if (o.visible) draw('ctx:' + i, o);
+    });
+    for (const [key, line] of this._leaderLines) {
+      if (!seen.has(key)) { line.remove(); this._leaderLines.delete(key); }
+    }
+  }
+
+  // Test hook: visibility of dots + leader lines per visible part label.
+  labelViz() {
+    const parts = [];
+    for (const [id, obj] of this.partLabels) {
+      if (!obj.visible) continue;
+      const dot = this.partLabelDots.get(id);
+      const line = this._leaderLines.get(id);
+      parts.push({
+        id,
+        dotVisible: !!(dot && dot.visible),
+        line: line ? {
+          x1: +line.getAttribute('x1'), y1: +line.getAttribute('y1'),
+          x2: +line.getAttribute('x2'), y2: +line.getAttribute('y2'),
+        } : null,
+      });
+    }
+    return {
+      parts,
+      ctxLines: [...this._leaderLines.keys()].filter(k => String(k).startsWith('ctx:')).length,
+      w: innerWidth, h: innerHeight,
+    };
+  }
+
+  // Test hook: roof/column contact geometry + load-entry arrow presence.
+  ctxGeometry() {
+    const ludou = this.data && this.data.parts.find(p => p.type === 'ludou');
+    const ly = this.data && this.data.parts.find(p => p.type === 'liaoyanfang');
+    return {
+      roofBottom: this.roofInfo ? this.roofInfo.z - this.roofInfo.sz / 2 : null,
+      tieTop: ly ? this.boxes.get(ly.id).max[2] : null,
+      roofSpan: this.roofInfo ? [this.roofInfo.sx, this.roofInfo.sy, this.roofInfo.sz] : null,
+      columnTop: this.columnInfo ? this.columnInfo.top : null,
+      ludouBottom: ludou ? this.boxes.get(ludou.id).min[2] : null,
+      entryArrow: !!(this.roofAnchor && this.roofEntry &&
+                     this.roofAnchor.z > this.roofEntry.z),
+    };
+  }
+
   // ---- educational mode: routes, context, schematic styling ----------------
 
   _buildContext(data) {
     this.ctxGroup = new THREE.Group();
     this.ctxFrameObjs = [];
-    // column (示意 context, not a YZF member): a square post standing directly
-    // UNDER the 栌斗 (its bottom face is at world z=0): flat desaturated
-    // material + dashed 12-edge outline — a schematic, not a timber part
+    // column (示意 schematic, not a YZF member): a square post standing
+    // directly UNDER the 栌斗 — its top face meets the 栌斗's bottom exactly
     const ludou = data.parts.find(p => p.type === 'ludou');
     const zBase = ludou ? this.boxes.get(ludou.id).min[2] : 0;
     const colH = 100;
-    const colGeo = new THREE.BoxGeometry(26, 26, colH);
+    const colW = 26;
+    const colGeo = new THREE.BoxGeometry(colW, colW, colH);
     const col = new THREE.Mesh(colGeo, new THREE.MeshStandardMaterial({
       color: 0x5c6672, roughness: 0.95, flatShading: true, transparent: true, opacity: 0.55 }));
     col.position.set(0, 0, zBase - colH / 2);
@@ -290,34 +418,52 @@ export class Scene3D {
     colEdges.position.copy(col.position);
     this.ctxGroup.add(colEdges);
     this.ctxFrameObjs.push(col, colEdges);
-    this._makeCtxLabel('柱 column · 示意 context<br><span>非 YZF 构件 not a YZF member</span>',
-      [26, 0, zBase - colH * 0.55]);
+    this.columnInfo = { w: colW, h: colH, top: zBase };
+    this._makeCtxLabel(
+      '柱 column — 承重 supporting<br><span>示意 schematic · 非 YZF 构件 not a YZF member</span>',
+      [colW + 4, 0, zBase - colH * 0.55]);
 
-    // roof slab hint, held clearly above the eave tie (context)
+    // roof slab (示意 schematic): it must visibly BEAR on the 撩檐方 — its
+    // underside flush on the tie's top face, aligned with it. Schematic but
+    // defensible size: X span ≈ the set's X extent × 1.2 (covers the eave it
+    // represents), Y depth = the tie it bears on, 4 分 thick.
     const ly = data.parts.find(p => p.type === 'liaoyanfang');
     if (ly) {
       const b = this.boxes.get(ly.id);
-      const cx = (b.min[0] + b.max[0]) / 2;
-      const z = b.max[2] + 26;               // held clearly above the set
-      const roofGeo = new THREE.BoxGeometry(90, 75, 4);
+      let xLo = Infinity, xHi = -Infinity;
+      for (const bb of this.boxes.values()) {
+        xLo = Math.min(xLo, bb.min[0]);
+        xHi = Math.max(xHi, bb.max[0]);
+      }
+      const sx = Math.round((xHi - xLo) * 1.2);
+      const cx = (xLo + xHi) / 2;
+      const sy = Math.round(b.max[1] - b.min[1]);
+      const cy = (b.min[1] + b.max[1]) / 2;
+      const sz = 4;
+      const z = b.max[2] + sz / 2;        // underside flush on the tie's top
+      const roofGeo = new THREE.BoxGeometry(sx, sy, sz);
       const roof = new THREE.Mesh(roofGeo, new THREE.MeshStandardMaterial({
         color: 0x5f7a5a, transparent: true, opacity: 0.35, roughness: 1 }));
-      roof.position.set(cx + 10, 10, z);     // over the eave tip
-      roof.rotation.y = -0.08;
+      roof.position.set(cx, cy, z);
       this.ctxGroup.add(roof);
       const roofEdges = new THREE.LineSegments(
         new THREE.EdgesGeometry(roofGeo),
         new THREE.LineDashedMaterial({ color: 0x9fbc9f, dashSize: 5, gapSize: 4 }));
       roofEdges.computeLineDistances();
       roofEdges.position.copy(roof.position);
-      roofEdges.rotation.copy(roof.rotation);
       this.ctxGroup.add(roofEdges);
       this.ctxFrameObjs.push(roof, roofEdges);
-      this._makeCtxLabel('屋面 roof · 示意 context<br><span>非 YZF 构件 not a YZF member</span>',
-        [cx + 58, -12, z + 12]);
-      this.roofAnchor = new THREE.Vector3(cx + 20, -30, z - 3);
+      this.roofInfo = { sx, sy, sz, cx, cy, z, tieTop: b.max[2] };
+      this._makeCtxLabel(
+        '屋面 roof — 荷载来源 load source<br><span>示意 schematic · 非 YZF 构件 not a YZF member</span>',
+        [cx - sx / 2 + 30, cy - sy / 2, z + sz / 2 + 8]);
+      // load-entry arrow (the chain's zeroth link): from just above the slab's
+      // center straight down into the 撩檐方's top face
+      this.roofAnchor = new THREE.Vector3(cx, cy, z + sz / 2 + 22);
+      this.roofEntry = new THREE.Vector3(cx, cy, b.max[2]);
     } else {
       this.roofAnchor = null;
+      this.roofEntry = null;
     }
 
     // (the old subtle GridHelper floor was replaced by the toggleable
@@ -398,10 +544,15 @@ export class Scene3D {
   // to its supporter. Contact points come from the two parts' AABBs.
   _linkEnds(l) {
     if (l.from === CTX.roof) {
+      // the load-entry arrow: straight down from above the slab's centre
+      // into the 撩檐方's top face (the chain's zeroth link)
+      if (this.roofAnchor && this.roofEntry) {
+        return [this.roofAnchor.clone(), this.roofEntry.clone()];
+      }
       const b = this.boxes.get(l.to);
       const cx = (b.min[0] + b.max[0]) / 2;
-      const p0 = this.roofAnchor ? this.roofAnchor.clone() : new THREE.Vector3(cx, 0, b.max[2] + 14);
-      return [p0, new THREE.Vector3(cx, -40, b.max[2])];
+      const cy = (b.min[1] + b.max[1]) / 2;
+      return [new THREE.Vector3(cx, cy, b.max[2] + 24), new THREE.Vector3(cx, cy, b.max[2])];
     }
     if (l.to === CTX.column) {
       // from the 栌斗's underside, bulging out past the column's silhouette
@@ -421,14 +572,22 @@ export class Scene3D {
   _makeLink(l) {
     const [p0, p1] = this._linkEnds(l);
     const mid = p0.clone().add(p1).multiplyScalar(0.5);
-    const out = new THREE.Vector3(mid.x, mid.y, 0);
-    if (out.length() < 2) out.set(1, 0, 0);
-    out.normalize();
-    // arc height scales with the hop length (short seat hops get a standing
-    // curl that clears the neighbouring part faces, long hops a broad arc)
-    const dist = p0.distanceTo(p1);
-    const lift = Math.min(30, Math.max(18, dist * 0.6));
-    const ctrl = mid.clone().addScaledVector(out, lift).add(new THREE.Vector3(0, 0, lift * 0.55));
+    // the roof load-entry hop is a straight vertical drop; every other link
+    // is a raised arc OUTSIDE the solid geometry (quadratic bezier whose
+    // control point is pushed horizontally away from the model axis + lifted)
+    let ctrl;
+    if (l.from === CTX.roof) {
+      ctrl = mid.clone();
+    } else {
+      const out = new THREE.Vector3(mid.x, mid.y, 0);
+      if (out.length() < 2) out.set(1, 0, 0);
+      out.normalize();
+      // arc height scales with the hop length (short seat hops get a standing
+      // curl that clears the neighbouring part faces, long hops a broad arc)
+      const dist = p0.distanceTo(p1);
+      const lift = Math.min(30, Math.max(18, dist * 0.6));
+      ctrl = mid.clone().addScaledVector(out, lift).add(new THREE.Vector3(0, 0, lift * 0.55));
+    }
     const curve = new THREE.QuadraticBezierCurve3(p0, ctrl, p1);
     const group = new THREE.Group();
     const mats = [];
@@ -598,6 +757,21 @@ export class Scene3D {
     const shiftU = 25 * worldPerPx;
     this.camera.position.addScaledVector(right, shiftR).addScaledVector(up, shiftU);
     this.controls.target.addScaledVector(right, shiftR).addScaledVector(up, shiftU);
+    this._tween = null;
+    this.controls.update();
+  }
+
+  // Test hook (tools/e2e): place the camera on a sphere around the current
+  // target — azimuth around the model's Z-up axis, elevation above the
+  // horizon, distance scaled by distFactor.
+  setCam(azDeg, elDeg = 25, distFactor = 1) {
+    const t = this.controls.target.clone();
+    const dist = this.camera.position.distanceTo(t) * distFactor;
+    const az = THREE.MathUtils.degToRad(azDeg), el = THREE.MathUtils.degToRad(elDeg);
+    const off = new THREE.Vector3(
+      Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el));
+    this.camera.position.copy(t).addScaledVector(off, dist);
+    this.camera.lookAt(t);
     this._tween = null;
     this.controls.update();
   }
@@ -793,5 +967,6 @@ export class Scene3D {
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);
+    this._updateLeaders();
   }
 }

@@ -51,7 +51,7 @@ class AnQi(Component):
             "vertical_channels": self.vertical_channels,
         }
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         mesh = Mesh(self.type_name)
         L = float(self.exposed_length)
         inner = L / 2 - self.end_engagement
@@ -126,7 +126,7 @@ class AnQiPin(Component):
             "embed_below_anqi": self.embed_below,
         }
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         mesh = Mesh(self.type_name)
         mesh.add_box(
             (self.size_x, self.size_y, self.length),
@@ -151,7 +151,7 @@ class AngShuan(Component):
             "axis": "vertical",
         }
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         mesh = Mesh(self.type_name)
         mesh.add_box((self.width, self.thickness, self.length),
                      (-self.width / 2, -self.thickness / 2, 0.0))

@@ -141,7 +141,10 @@
          color: #ffe9b0; text-align: center; white-space: nowrap; }
   .lbl b { font-size: 13px; }
   .lbl span { display: block; font-size: 10.5px; color: #bbb; }
-  .lbl.ctx { border-style: dashed; border-color: rgba(150,170,190,.6); color: #cfd8e0; }
+  .lbl.ctx { border-style: dashed; border-color: rgba(150,170,190,.6); color: #cfd8e0;
+             transform: translate(calc(50% + 20px), -115%); }
+  /* leader lines: anchor dot -> label chip edge (SVG overlay, see scene3d) */
+  #leaderLayer .leader { stroke: rgba(255,210,122,.75); stroke-width: 1.2; }
 
   #param { right: 254px; top: calc(var(--hud-h) + 12px); width: 312px; display: none; z-index: 3;
            max-height: calc(100vh - var(--hud-h) - 84px); overflow-y: auto; }
@@ -267,12 +270,16 @@
   <b>教育模式 · 主传力链 Load path</b><br>
   ◀ ▶（或 ← →）沿主链逐步走：屋面 → 撩檐方 → 替木 → 令栱 → 交互斗 → 昂/华栱 → … → 栌斗 → 柱。
   点击任意构件可追踪它到柱的传力路径；再点一次或点空白处返回主链。
-  实线=实测接触，虚线=结构推断（斜昂/槽口无面接触）。柱与屋面为示意（非制度构件）。
+  实线=实测接触，虚线=结构推断（斜昂/槽口无面接触）。柱与屋面为示意（非制度构件）：
+  屋面示意板≈总跨×1.2、厚4分，平压于撩檐方顶面（檐部荷载来源，竖箭头=荷载入口）；柱在栌斗正下方，顶面承栌斗底。
   教育与导览互斥——开启一个会退出另一个。<br>
   <small>Step the primary chain with ◀ ▶ (or ← →). Click any part to trace its
   load path to the column; click again / empty space to return. Solid = recorded
   contact, dashed = inferred (sloping ang / slot seats register no face contact).
-  Column &amp; roof are context, not YZF members.
+  Column &amp; roof are schematic context, not YZF members: the roof slab
+  (≈1.2× the set's span × 4 fen) bears flush on the 撩檐方's top face (the
+  eave-load source — the vertical arrow is the load entry); the column stands
+  directly under the 栌斗, its top face carrying it.
   Edu and guide modes are mutually exclusive — entering one exits the other.</small>
 </div>
 <div id="chainBar" class="panel">
@@ -280,6 +287,7 @@
     <button id="chainPrev" title="上一步 previous">◀</button>
     <span id="chainProg"></span>
     <button id="chainNext" title="下一步 next">▶</button>
+    <button id="chainAllLbl" title="标注全链构件 label all chain parts (default: only the active step)">全部标注 all</button>
   </div>
   <div id="chainCap"></div>
 </div>

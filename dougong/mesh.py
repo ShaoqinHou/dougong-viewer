@@ -279,6 +279,82 @@ class Mesh:
         self.frustums += other.frustums
         return self
 
+    def _signed_volume(self, face_ids: list[int]) -> float:
+        """Signed volume enclosed by the given faces (divergence theorem).
+
+        Fan-triangulating each planar face from its first vertex is exact
+        for signed contributions, convex or not.
+        """
+        v = 0.0
+        for fi in face_ids:
+            f = self.faces[fi]
+            p0 = self.vertices[f[0]]
+            for k in range(1, len(f) - 1):
+                p1, p2 = self.vertices[f[k]], self.vertices[f[k + 1]]
+                v += (p0[0] * (p1[1] * p2[2] - p1[2] * p2[1])
+                      - p0[1] * (p1[0] * p2[2] - p1[2] * p2[0])
+                      + p0[2] * (p1[0] * p2[1] - p1[1] * p2[0]))
+        return v / 6.0
+
+    def unify_winding(self) -> None:
+        """Rewind every face so each shell winds consistently outward (CCW).
+
+        Two faces sharing an edge must traverse it in opposite directions:
+        a BFS over the shared-edge graph propagates that constraint from a
+        seed per connected shell, then the shell's signed volume fixes the
+        global sign (negative => flip the whole shell).  Only index ORDER
+        within faces changes — vertices are never reordered or welded, so
+        fan triangulation downstream is unaffected.  Non-manifold edges
+        (not shared by exactly two faces) carry no constraint and are
+        skipped; the solids built here are closed and manifold.
+        """
+        n = len(self.faces)
+        if n == 0:
+            return
+        edge_use: dict[tuple[int, int], list[tuple[int, int]]] = {}
+        for fi, face in enumerate(self.faces):
+            m = len(face)
+            for k in range(m):
+                a, b = face[k], face[(k + 1) % m]
+                if a == b:
+                    continue
+                key = (a, b) if a < b else (b, a)
+                edge_use.setdefault(key, []).append((fi, 1 if a < b else -1))
+        # keep[f] = +1 keeps a face's input order, -1 reverses it.
+        # Consistency across a shared edge: keep[f0]*d0 == -keep[f1]*d1.
+        adj: list[list[tuple[int, int]]] = [[] for _ in range(n)]
+        for uses in edge_use.values():
+            if len(uses) != 2:
+                continue
+            (f0, d0), (f1, d1) = uses
+            adj[f0].append((f1, -d0 * d1))
+            adj[f1].append((f0, -d0 * d1))
+        keep = [0] * n
+        comps: list[list[int]] = []
+        for seed in range(n):
+            if keep[seed]:
+                continue
+            keep[seed] = 1
+            comp = [seed]
+            stack = [seed]
+            while stack:
+                f0 = stack.pop()
+                for f1, rel in adj[f0]:
+                    if not keep[f1]:
+                        keep[f1] = keep[f0] * rel
+                        comp.append(f1)
+                        stack.append(f1)
+            comps.append(comp)
+        # Apply the consistency flips first; only then is each shell's
+        # signed volume meaningful (input winding can be mixed, and its
+        # volume sign says nothing about the unified orientation).
+        self.faces = [face if keep[fi] > 0 else tuple(reversed(face))
+                      for fi, face in enumerate(self.faces)]
+        for comp in comps:
+            if self._signed_volume(comp) < 0:
+                for fi in comp:
+                    self.faces[fi] = tuple(reversed(self.faces[fi]))
+
     def transformed(self, t: Transform) -> Mesh:
         return Mesh(self.name, [t.apply(p) for p in self.vertices], list(self.faces))
 

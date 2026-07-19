@@ -66,7 +66,7 @@ class Dou(Component):
     def seat_z(self) -> float:
         return self.qi_h + self.ping_h
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         m = Mesh(self.type_name)
         l, w = self.face_l, self.face_w
 

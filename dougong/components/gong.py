@@ -232,7 +232,7 @@ class Gong(Component):
                     max(b0, za), max(b1, za), min(t0, zb), min(t1, zb),
                 )
 
-    def build(self) -> Mesh:
+    def _build(self) -> Mesh:
         m = Mesh(self.type_name)
         L, H, W = self.length, self.height, self.width
         body_h = H if not self.eyes else min(H, CAI_H)

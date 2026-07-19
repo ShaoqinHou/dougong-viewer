@@ -80,9 +80,18 @@ function renderChainStep() {
   $('chainProg').textContent = `${chainStep + 1} / ${chain.nodes.length} · ${nodeName(node)}`;
   let cap;
   if (node.ctx === 'roof') {
-    cap = '屋面 roof · 示意 context — 檐部荷载从这里进入铺作 where the eave load enters the set';
+    const ri = view.roofInfo;
+    cap = ri
+      ? `屋面 roof · 示意 schematic — 檐部荷载来源 eave-load source; ` +
+        `板 slab ≈${ri.sx}×${ri.sy}×${ri.sz} 分 fen(示意), 压于撩檐方顶面 bears flush on 撩檐方's top face; ` +
+        `竖箭头=荷载入口 the vertical arrow is where the load enters`
+      : '屋面 roof · 示意 schematic — 檐部荷载从这里进入铺作 where the eave load enters the set';
   } else if (node.ctx === 'column') {
-    cap = '柱 column · 示意 context — 荷载经栌斗传入柱 load leaves the 栌斗 into the column';
+    const ci = view.columnInfo;
+    cap = ci
+      ? `柱 column · 示意 schematic — 承重 supporting; ${ci.w}×${ci.w} 分见方 fen square(示意), ` +
+        `顶面承栌斗底 the 栌斗 sits on its top face — 荷载经栌斗传入柱 load leaves the 栌斗 into the column`
+      : '柱 column · 示意 schematic — 荷载经栌斗传入柱 load leaves the 栌斗 into the column';
   } else {
     const p = partOf(node.id);
     cap = `${p.hanzi} ${p.type} · ${glossOf(p.type)} — ${oneLine(p.role)}`;
@@ -138,6 +147,7 @@ function setEdu(on) {
   if (on) {
     chainStep = Math.min(1, view.chain.nodes.length - 1);
     setLabels(true);                         // labels on by default in edu mode
+    setAllLabels(false);                     // but only the active step's part
     renderChainStep();
   }
   view.frame();                              // re-frame to include/exclude context
@@ -157,6 +167,13 @@ function setLabels(on) {
   labelsOn = on;
   view.setLabelsOn(on);
   $('labels').classList.toggle('on', on);
+}
+
+// ---- edu all-labels sub-state (chain-bar 全部标注) ------------------------------
+
+function setAllLabels(on) {
+  view.setEduAllLabels(on);
+  $('chainAllLbl').classList.toggle('on', view.eduAllLabels);
 }
 
 // ---- guide mode: quantized, captioned wrapper over applyT ----------------------
@@ -324,6 +341,7 @@ function initHud() {
   $('guide').addEventListener('click', () => (guide ? exitGuide() : enterGuide()));
   $('chainPrev').addEventListener('click', () => { exitFollow(); chainStep--; renderChainStep(); });
   $('chainNext').addEventListener('click', () => { exitFollow(); chainStep++; renderChainStep(); });
+  $('chainAllLbl').addEventListener('click', () => setAllLabels(!view.eduAllLabels));
   $('guidePrev').addEventListener('click', () => guide && guideTo(guide.step - 1));
   $('guideNext').addEventListener('click', () => guide && guideTo(guide.step + 1));
   $('guidePlay').addEventListener('click', () => {
@@ -463,6 +481,10 @@ window.__viewer = {
   followPart: id => followFlow(id),
   get labelsOn() { return labelsOn; },
   setLabels,
+  get allLabelsOn() { return view.eduAllLabels; },
+  setAllLabels,
+  labelViz: () => view.labelViz(),
+  ctxGeometry: () => view.ctxGeometry(),
   // guide mode
   get guideOn() { return !!guide; },
   get guideStep() { return guide ? guide.step : 0; },
@@ -492,5 +514,6 @@ window.__viewer = {
   screenBounds: () => view.screenBounds(),
   // visual assertions
   sampleActiveLink: () => view.sampleActiveLink(),
+  setCam: (az, el, df) => view.setCam(az, el, df),
   _view: view,   // raw scene access for diagnostics
 };
