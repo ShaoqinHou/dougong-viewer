@@ -8,10 +8,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dougong.components import TYPES, create
+from dougong.render_solid import canonical_mesh
 
 
-def assert_closed_outward_render_mesh(mesh, label):
-    """Prove that front-face rendering cannot expose a winding hole.
+def assert_closed_outward_analytic_cells(mesh, label):
+    """Prove that every analytic convex cell is closed and outward wound.
 
     Generating primitives retain separate vertex rings even when two solids
     meet geometrically, so every indexed surface edge must have exactly one
@@ -92,10 +93,10 @@ def test_every_registered_type_builds_a_valid_mesh():
         n = len(m.vertices)
         for f in m.faces:
             assert all(0 <= i < n for i in f), f"{name}: bad face index"
-        assert_closed_outward_render_mesh(m, name)
+        assert_closed_outward_analytic_cells(m, name)
 
 
-def test_every_canonical_part_has_closed_outward_render_topology(canonical_sets):
+def test_every_canonical_part_has_closed_outward_analytic_cells(canonical_sets):
     checked = set()
     for puzuo, bracket_set in canonical_sets.items():
         for part in bracket_set.parts:
@@ -103,9 +104,34 @@ def test_every_canonical_part_has_closed_outward_render_topology(canonical_sets)
             if signature in checked:
                 continue
             checked.add(signature)
-            assert_closed_outward_render_mesh(
+            assert_closed_outward_analytic_cells(
                 part.component.build(), f"{puzuo}-puzuo:{part.instance_id}"
             )
+
+
+def test_every_canonical_part_compiles_to_one_render_solid(canonical_sets):
+    """The renderer receives one Boolean boundary, never a primitive soup."""
+
+    checked = set()
+    for puzuo, bracket_set in canonical_sets.items():
+        for part in bracket_set.parts:
+            raw = part.component.build()
+            signature = (
+                part.component.type_name,
+                tuple(raw.vertices),
+                tuple(raw.faces),
+            )
+            if signature in checked:
+                continue
+            checked.add(signature)
+            solid = canonical_mesh(raw)
+            assert solid.vertices and solid.faces, (
+                f"{puzuo}-puzuo:{part.instance_id}: empty canonical solid"
+            )
+            # A canonical B-rep deliberately carries no analytic cell lists;
+            # re-union and single-shell predicates are independently exercised
+            # by scripts/verify_render_meshes.py on the serialized triangles.
+            assert not solid.boxes and not solid.prisms and not solid.frustums
 
 
 def test_part_identity_and_params():

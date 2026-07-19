@@ -1,7 +1,7 @@
 // Evidence-oriented DOM panels. Geometry and motion stay in scene3d/state;
 // this module renders identity, joint contracts, provenance and strict proof.
-import { FAMILIES, glossOf, fenToMm } from './glossary.js?v=20260719-fitux2';
-import { followLoad } from './educhain.js?v=20260719-fitux2';
+import { FAMILIES, glossOf, fenToMm } from './glossary.js?v=20260719-solid3';
+import { followLoad } from './educhain.js?v=20260719-solid3';
 
 export const INFO_PROMPT =
   '<div class="eyebrow">selected timber</div><h3>选择一个构件</h3>' +
@@ -141,11 +141,13 @@ function supportPathHtml(part) {
 }
 
 function axisLabel(joint) {
-  if (joint.contact_dimension === 0) return 'registered point / clearance';
-  if (joint.contact_dimension === 1) return 'line contact';
-  if (joint.axis === 2) return 'horizontal bearing face';
-  if (joint.axis === 3) return 'inclined worked face';
-  return joint.axis === 0 ? 'X-normal face' : 'Y-normal face';
+  const prefix = joint.relation === 'fitted-clearance' ? 'fitted clearance · ' : '';
+  if (joint.contact_dimension === -1) return `${prefix}clear gap`;
+  if (joint.contact_dimension === 0) return `${prefix}point / lower-dimensional boundary`;
+  if (joint.contact_dimension === 1) return `${prefix}line contact`;
+  if (joint.axis === 2) return `${prefix}${joint.load_bearing ? 'horizontal bearing face' : 'horizontal registration face'}`;
+  if (joint.axis === 3) return `${prefix}${joint.load_bearing ? 'inclined bearing face' : 'inclined worked face'}`;
+  return `${prefix}${joint.axis === 0 ? 'X-normal face' : 'Y-normal face'}`;
 }
 
 function jointsHtml(part) {
@@ -157,13 +159,19 @@ function jointsHtml(part) {
   const rows = joints.map(joint => {
     const mateId = joint.part === part.id ? joint.mate : joint.part;
     const mate = byId.get(mateId);
-    const measured = joint.contact_dimension === 0
-      ? axisLabel(joint)
-      : `${joint.measure} ${joint.unit} ≥ ${joint.minimum} ${joint.unit}`;
+    const measured = joint.contact_dimension === -1
+      ? 'measured: clear gap'
+      : `measured: ${joint.measure} ${joint.unit}`;
+    const required = joint.relation === 'fitted-clearance'
+      ? 'required: no material overlap'
+      : joint.required_contact_dimension === 0
+        ? 'required: declared boundary registration'
+        : `required: ≥ ${joint.minimum} ${joint.unit}`;
     return `<button type="button" class="joint-row" data-mate-id="${esc(mateId)}">` +
       `<b>${esc(joint.kind)} ↔ ${esc(mate ? partLabel(mate) : mateId)}</b>` +
       `<small><span class="${joint.ok ? 'pass' : 'fail'}">${joint.ok ? 'PASS' : 'FAIL'}</span> · ` +
-      `${esc(measured)} · ${esc(axisLabel(joint))}</small>` +
+      `${joint.load_bearing ? 'LOAD' : 'NON-LOAD'} · ${esc(measured)} · ${esc(required)}</small>` +
+      `<small>${esc(axisLabel(joint))}</small>` +
       `<small>${esc(joint.evidence)} · ${esc(joint.source_ids.join(', '))}</small></button>`;
   }).join('');
   return `<div class="joint-title">接口 · joints (${joints.length})</div>${rows}`;
@@ -309,7 +317,7 @@ export function renderProof(payload) {
   panel.innerHTML =
     `<h2>${audit.ok && !unsafe ? '严格审计通过 · Strict proof passes' : '审计阻止发布 · Proof blocks release'}</h2>` +
     `<p>${esc(inventory.scope || payload.meta.scope || '')}</p>` +
-    `<div class="proof-grid"><div><b>${proof.parts_checked || 0}</b><span>single-solid parts</span></div>` +
+    `<div class="proof-grid"><div><b>${proof.parts_checked || 0}</b><span>analytic component solids</span></div>` +
     `<div><b>${proof.joint_contracts_checked || 0}</b><span>measured joints</span></div>` +
     `<div><b>${proof.motion_paths_checked || 0}</b><span>continuous paths</span></div></div>` +
     issues +
@@ -317,7 +325,7 @@ export function renderProof(payload) {
     `<div class="proof-kernel"><b>Solid kernel</b><br>${esc(proof.solid_kernel)}<br>` +
     `<b>Release threshold</b><br>${esc(proof.volume_tolerance_fen3 ?? 0.01)} fen³ overlap; ${esc(proof.contact_tolerance_fen ?? 0.05)} fen contact tolerance<br>` +
     `<b>Contacts</b><br>${esc(proof.contacts)}<br><b>Motion</b><br>${esc(proof.paths)}<br>` +
-    `<b>Independent render-mesh cross-check</b><br><a href="../references/render_mesh_audit.json" target="_blank">Open checked CSG/sampled-motion report</a><br>` +
+    `<b>Independent render-mesh cross-check</b><br>One connected positive-volume watertight B-rep per part; final CSG and sampled exported motion.<br><a href="../references/render_mesh_audit.json" target="_blank">Open checked topology/CSG/motion report</a><br>` +
     `<b>Policy</b><br>${esc(proof.unsafe_policy)}</div>`;
 }
 
@@ -337,6 +345,7 @@ export function renderAbout(meta) {
     '<a href="../references/sources.json" target="_blank">Machine-readable source catalog</a><br>' +
     '<a href="../docs/COMPONENT_COMPARISON_MATRIX.md" target="_blank">Every-component source/comparison matrix</a><br>' +
     '<a href="../references/render_mesh_audit.json" target="_blank">Independent render-mesh collision report</a><br>' +
+    '<a href="../docs/PHYSICAL_VALIDATION.md" target="_blank">Physical-validation architecture and failure postmortem</a><br>' +
     '<a href="../docs/COMPETITOR_AUDIT.md" target="_blank">Independent implementation audit</a></p>';
 }
 

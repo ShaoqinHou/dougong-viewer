@@ -2,9 +2,11 @@
 
 The primary release proof operates on the generator's analytic primitives and
 checks motion continuously.  This second implementation deliberately starts
-from ``viewer/data_puzuo*.js`` instead: it verifies exported shell topology,
-runs Manifold CSG on every broad-phase final-state pair, and samples every
-interior assembly-path segment against the exact rendered triangles.
+from ``viewer/data_puzuo*.js`` instead: it proves every exported part is one
+positive-volume boundary representation (not merely a collection of closed
+primitive shells), runs Manifold CSG on every broad-phase final-state pair,
+and samples every interior assembly-path segment against the exact rendered
+triangles.
 
 The sampled stage is a renderer/regression cross-check, not a replacement for
 the continuous dynamic-SAT proof in :mod:`dougong.verify`.
@@ -134,11 +136,13 @@ def audit_set(puzuo: int, samples_per_segment: int) -> dict:
             "part": part["id"],
             "watertight": bool(mesh.is_watertight),
             "winding_consistent": bool(mesh.is_winding_consistent),
+            "positive_volume": bool(mesh.is_volume and mesh.volume > 0.0),
             "triangles": int(len(mesh.faces)),
             "shells": int(len(mesh.split(only_watertight=False))),
         }
         topology.append(row)
-        if not row["watertight"] or not row["winding_consistent"]:
+        if not row["watertight"] or not row["winding_consistent"] or \
+                not row["positive_volume"] or row["shells"] != 1:
             topology_errors.append(row)
 
     zero = (0.0, 0.0, 0.0)
@@ -222,6 +226,9 @@ def audit_set(puzuo: int, samples_per_segment: int) -> dict:
         "topology": {
             "watertight_parts": len(parts) - len(topology_errors),
             "winding_consistent_parts": sum(row["winding_consistent"] for row in topology),
+            "positive_volume_parts": sum(row["positive_volume"] for row in topology),
+            "single_solid_parts": sum(row["shells"] == 1 for row in topology),
+            "parts": topology,
             "errors": topology_errors,
         },
         "final": {
@@ -264,11 +271,14 @@ def main() -> None:
     all_final_hits = [hit for row in sets for hit in row["final"]["reported_epsilon_hits"]]
     all_motion_hits = [hit for row in sets for hit in row["motion"]["reported_epsilon_hits"]]
     report = {
-        "schema": "dougong.render-mesh-audit.v1",
+        "schema": "dougong.render-mesh-audit.v2",
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "method": {
             "input": "exact triangulated viewer payload meshes",
-            "topology": "trimesh watertight and winding-consistency predicates",
+            "topology": (
+                "per-part single connected shell, positive volume, watertight "
+                "boundary and consistent winding"
+            ),
             "final": "AABB broad phase followed by Manifold exact CSG intersection",
             "motion": (
                 "ten evenly spaced interior samples per exported path segment; "

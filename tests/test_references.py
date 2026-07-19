@@ -34,7 +34,7 @@ def test_independent_render_mesh_audit_is_a_clean_full_release_artifact():
     report = json.loads((
         ROOT / "references" / "render_mesh_audit.json"
     ).read_text(encoding="utf-8"))
-    assert report["schema"] == "dougong.render-mesh-audit.v1"
+    assert report["schema"] == "dougong.render-mesh-audit.v2"
     assert report["ok"] is True
     assert [row["puzuo"] for row in report["sets"]] == [4, 5, 6, 7, 8]
     assert report["totals"]["parts"] == 346
@@ -45,3 +45,7 @@ def test_independent_render_mesh_audit_is_a_clean_full_release_artifact():
     assert report["totals"]["boolean_errors"] == 0
     assert report["totals"]["material_overlap_errors"] == 0
     assert report["totals"]["max_motion_overlap_fen3"] < 0.01
+    for row in report["sets"]:
+        assert row["topology"]["single_solid_parts"] == row["parts"]
+        assert row["topology"]["positive_volume_parts"] == row["parts"]
+        assert all(part["shells"] == 1 for part in row["topology"]["parts"])

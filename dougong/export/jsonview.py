@@ -13,6 +13,7 @@ from pathlib import Path
 
 from ..component import PartInstance
 from ..explode import DEFAULT_GAP, disassembly_path, ordered
+from ..render_solid import canonical_mesh
 
 @lru_cache(maxsize=1)
 def source_catalog() -> dict[str, dict]:
@@ -77,7 +78,7 @@ def assembly_payload(
                 "assembly_path": [list(point) for point in
                                   disassembly_path(p, index, gap)],
                 "note": p.note,
-                "mesh": p.component.build().to_dict(),
+                "mesh": canonical_mesh(p.component.build()).to_dict(),
             }
             for index, p in enumerate(ps)
         ],

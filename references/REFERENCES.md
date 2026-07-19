@@ -164,10 +164,12 @@ Text/plate sources are attached to each joint, principally
 Every intended meeting is a `JointContract` naming both part IDs, interface
 kind, intended face axis/dimension, minimum area, load-bearing status, evidence
 grade, and source IDs. Release presets currently require a positive measured
-surface for every load path. A visual line or point is not silently accepted;
-lower-dimensional registration would need an explicit sourced, non-load
-contract. Generated channel-wall area is measured separately for a pin inside
-a subtracted channel.
+surface for every load path. A visual line or point is not silently accepted.
+Lower-dimensional registrations are measured from the finished solids and
+require an explicit sourced, non-load contract from the closed assembly
+grammar; an unknown edge or point meeting fails release. The report keeps
+required and measured dimensions separate. Generated channel-wall area is
+measured separately for a pin inside a subtracted channel.
 
 The final-fit audit also rejects positive-volume solid intersections,
 undeclared contacts, insufficient interface area, unsupported parts, missing
@@ -176,10 +178,17 @@ parts, unresolved evidence, and inventory mismatches.
 The material-overlap release threshold is `0.01 fen³`; contact-coordinate
 tolerance is `0.05 fen`. These are numerical tolerances, not intended gaps.
 Tiny CSG residues below the threshold remain disclosed. A second independent
-gate rebuilds the exact viewer triangles with Trimesh/Manifold, checks every
-shell for watertight consistent winding, performs final-state CSG, and samples
-every exported motion segment. Its checked artifact is
+gate rebuilds the exact viewer triangles with Trimesh/Manifold and requires
+exactly one connected positive-volume, watertight, consistently wound B-rep
+per physical part. It performs final-state CSG and samples every exported
+motion segment. Its checked artifact is
 [`render_mesh_audit.json`](render_mesh_audit.json).
+
+The render-solid failure postmortem, actual contact-dimension semantics,
+deterministic motion decision, fail-closed policy, and technical implementation
+references are recorded in
+[`PHYSICAL_VALIDATION.md`](../docs/PHYSICAL_VALIDATION.md). Those technical
+references do not replace the historical authorities above.
 
 ## §8 Closed inventory and plates
 

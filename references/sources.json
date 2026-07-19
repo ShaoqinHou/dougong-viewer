@@ -119,6 +119,24 @@
     "kind": "visual-reference",
     "location": "piece-by-piece animation; not a Song dimensional authority"
   },
+  "MANIFOLD-CAD-KERNEL": {
+    "title": "Manifold — geometry library and Boolean guarantees",
+    "url": "https://github.com/elalish/manifold/wiki/Manifold-Library",
+    "kind": "technical-implementation",
+    "location": "manifold input/output and Boolean-operation guarantees; not a historical authority"
+  },
+  "CCD-DYNAMIC-SAT": {
+    "title": "Continuous collision detection based on the dynamic separating axis theorem",
+    "url": "https://www.jcad.cn/en/article/doi/10.3724/SP.J.1089.2024.20070",
+    "kind": "technical-implementation",
+    "location": "continuous swept convex collision method; not a historical authority"
+  },
+  "OMPL-RRTCONNECT-EVALUATED": {
+    "title": "OMPL geometric::RRTConnect documentation",
+    "url": "https://docs.ros.org/en/rolling/p/ompl/generated/classompl_1_1geometric_1_1RRTConnect.html",
+    "kind": "technical-comparison",
+    "location": "generic bidirectional sampling planner evaluated but not selected; not a historical authority"
+  },
   "COMPARISON-LAB-2026-07": {
     "title": "Dougong Assembly Lab — independent comparison implementation",
     "url": "https://song-dougong-lab.houshaoqin.chatgpt.site/",

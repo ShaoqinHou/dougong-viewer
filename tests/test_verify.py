@@ -11,6 +11,11 @@ def test_every_canonical_set_passes_the_complete_release_audit(
         assert report.inventory["ok"]
         assert len(report.joints) == len(bs.joints)
         assert all(row["ok"] for row in report.joints)
+        assert all(row["contact_dimension"] in {-1, 0, 1, 2}
+                   for row in report.joints)
+        assert all(row["required_contact_dimension"] in {0, 1, 2}
+                   for row in report.joints)
+        assert all("load_bearing" in row for row in report.joints)
         assert report.paths == []
         assert report.proof["parts_checked"] == len(bs.parts)
         assert report.proof["motion_paths_checked"] == len(bs.parts)
@@ -46,6 +51,9 @@ def test_load_support_is_face_based_and_line_or_point_is_never_inferred(
                 f"{n}-puzuo {joint_id} would rely on a line/point support"
             )
             assert row["unit"] == "fen²"
+            assert row["contact_dimension"] == 2
+            assert row["required_contact_dimension"] == 2
+            assert row["load_bearing"] is True
             assert row["measure"] >= row["minimum"]
             assert row["source_ids"]
             assert row["part"] in by_id and row["mate"] in by_id

@@ -1,12 +1,12 @@
 // main.js — bootstrap & wiring: dataset loading (plain script include so the
 // viewer also works from file://), selection sync, HUD controls, edu-mode
 // chain step-through + follow-load, labels toggle, guide mode, __viewer hook.
-import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260719-fitux2';
-import { familyCounts, glossOf } from './glossary.js?v=20260719-fitux2';
-import { Scene3D } from './scene3d.js?v=20260719-fitux2';
-import { CTX, followLoad, oneLine } from './educhain.js?v=20260719-fitux2';
-import * as panels from './panels.js?v=20260719-fitux2';
-import { initParamPanel } from './param.js?v=20260719-fitux2';
+import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260719-solid3';
+import { familyCounts, glossOf } from './glossary.js?v=20260719-solid3';
+import { Scene3D } from './scene3d.js?v=20260719-solid3';
+import { CTX, followLoad, oneLine } from './educhain.js?v=20260719-solid3';
+import * as panels from './panels.js?v=20260719-solid3';
+import { initParamPanel } from './param.js?v=20260719-solid3';
 
 const $ = id => document.getElementById(id);
 
@@ -268,7 +268,7 @@ function loadDataset(key) {
   }
   panels.showLoading(label);
   const s = document.createElement('script');
-  s.src = `${src}?v=20260719-fitux2`;
+  s.src = `${src}?v=20260719-solid3`;
   s.onload = () => {
     if (token !== loadToken) return;
     if (!window.ASSEMBLY || !window.ASSEMBLY.parts) {

@@ -149,6 +149,13 @@ the model port and teaching geometry to a horizontal lan'e architrave.
 | visually dense contact inspection | selected solid stays opaque, direct joint mates become translucent, and unrelated parts are ghosted |
 | renderer could diverge from analytic proof | exact exported triangles receive a second Manifold CSG/topology/sampled-path release audit |
 
+The final row is also a correction to our own previous release claim. The old
+exporter concatenated individually closed analytic cells; “watertight” did not
+prove that a named part had one exterior shell, so coplanar/interior faces were
+visible as shadows and missing-looking surfaces. Export now Boolean-unions the
+cells into one canonical B-rep and rejects multiple positive-volume shells.
+See [the physical-validation postmortem](PHYSICAL_VALIDATION.md).
+
 ## Verdict
 
 The comparison project is a useful interaction and communication reference,

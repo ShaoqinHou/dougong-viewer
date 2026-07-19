@@ -46,7 +46,7 @@ test("audited viewer assets are staged", async () => {
     readFile(new URL("../public/viewer/src/main.js", import.meta.url), "utf8"),
   ]);
   assert.match(index, /宋式斗栱构造实验室/);
-  assert.match(index, /20260719-fitux2/);
+  assert.match(index, /20260719-solid3/);
   assert.match(index, /贴合 Fit/);
   assert.match(index, /#listRows button\[hidden\] \{ display: none; \}/);
   assert.match(main, /eduReturnState = \{ labelsOn, gridOn \}/);
@@ -61,5 +61,6 @@ test("audited viewer assets are staged", async () => {
     access(new URL("../public/references/REFERENCES.md", import.meta.url)),
     access(new URL("../public/references/render_mesh_audit.json", import.meta.url)),
     access(new URL("../public/docs/COMPONENT_COMPARISON_MATRIX.md", import.meta.url)),
+    access(new URL("../public/docs/PHYSICAL_VALIDATION.md", import.meta.url)),
   ]);
 });

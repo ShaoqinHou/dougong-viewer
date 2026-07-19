@@ -29,6 +29,7 @@ for (const name of [
   "COMPETITOR_AUDIT.md",
   "COMPONENT_COMPARISON_MATRIX.md",
   "EDU_REVIEW.md",
+  "PHYSICAL_VALIDATION.md",
   "VIEWER.md",
 ]) {
   await cp(resolve(docsSource, name), resolve(docsDestination, name));

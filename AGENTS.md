@@ -10,7 +10,8 @@ docs/VIEWER.md and references/REFERENCES.md (every dimension has a source link).
 ```
 dougong/            core package (no dependencies)
   units.py          cai-fen 材分: fen/cun conversion, eight grades (八等材)
-  mesh.py           mesh toolkit: boxes/frustums/prisms, Transform, ear-clip caps
+  mesh.py           analytic boxes/frustums/prisms and convex proof cells
+  render_solid.py   canonical single-solid Boolean B-rep for export/rendering
   component.py      Component (type) + PartInstance (placed identity, step,
                     explode_dir, clearance)
   components/       dou.py gong.py fang.py ang.py — TYPES registry; create(name, **overrides)
@@ -53,6 +54,9 @@ previews/           generated PNGs
 - Release after export also requires `python scripts/verify_render_meshes.py
   --write` with `requirements-audit.txt`; it independently tests the exact
   shipped triangles and updates `references/render_mesh_audit.json`.
+- Never serialize raw analytic cell soups as a display mesh. Every physical
+  part must pass `canonical_mesh`: one connected, positive-volume, consistently
+  wound, watertight B-rep. See `docs/PHYSICAL_VALIDATION.md`.
 
 ## Serve / view
 
@@ -68,7 +72,7 @@ All five closed 重栱计心 presets (四–八铺作) pass the strict release a
 zero material final overlaps/contacts above the declared 0.01-fen³ threshold,
 exact inventory, measured load faces, and collision-free continuous paths.
 The exhaustive suite is 29/29; the final independent report covers 346 named
-parts, 781 joints, 13,378 solid pairs, 1,731 motion segments, and 17,310
+parts, 793 joints, 13,378 solid pairs, 1,731 motion segments, and 17,310
 interior render-path samples. Noncanonical topology is never advertised as a release
 preset. The viewer exposes the same audit and paths, a searchable physical
 ledger, measured mate faces, limitations/source links, a strict/unsafe build

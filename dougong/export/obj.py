@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ..component import PartInstance
 from ..explode import DEFAULT_GAP, placed_parts
+from ..render_solid import canonical_mesh
 
 
 def write_obj(
@@ -21,7 +22,7 @@ def write_obj(
     lines = ["# dougong export — t=%.3f gap=%.1f fen" % (t, gap)]
     vbase = 0
     for part, tr in placed_parts(parts, t, gap):
-        m = part.component.build().transformed(tr)
+        m = canonical_mesh(part.component.build()).transformed(tr)
         lines.append(f"o {part.instance_id}")
         lines += [f"v {x:.6f} {y:.6f} {z:.6f}" for x, y, z in m.vertices]
         lines += ["f " + " ".join(str(i + 1 + vbase) for i in f) for f in m.faces]

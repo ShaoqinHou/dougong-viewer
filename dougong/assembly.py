@@ -3305,7 +3305,8 @@ def _declare_closed_final_contacts(B: _Builder) -> None:
     closed type-pair grammar: an unknown contact remains an audit error.
     """
 
-    from .verify import contact_pairs
+    from .verify import (pair_boundary_meeting, pair_contact_axes,
+                         pair_line_contact, part_prims)
 
     # mode, evidence sources.  ``stack`` becomes a gravity bearing only when
     # there is a real horizontal face; otherwise it is a side registration.
@@ -3318,74 +3319,161 @@ def _declare_closed_final_contacts(B: _Builder) -> None:
         frozenset(("angshuan", "qixindou")): ("pin-guide", ("YZF-PLATE-14-1",)),
         frozenset(("chenfangtou", "qixindou")): ("stack", ("YZF-J5-CHENFANGTOU", "YZF-J4-DOU")),
         frozenset(("huatouzi_huagong", "mangong")): ("stack", ("YZF-J4-SEQUENCE",)),
+        frozenset(("huatouzi_huagong", "zhutoufang")): ("registration", ("YZF-J4-SEQUENCE", "YZF-J4-JOINERY")),
         frozenset(("huatouzi_huagong", "shuaitou")): ("stack", ("YZF-J4-SHUAITOU",)),
         frozenset(("huagong", "huatouzi_huagong")): ("stack", ("YZF-J4-SEQUENCE",)),
         frozenset(("huagong", "mangong")): ("stack", ("YZF-J4-SEQUENCE",)),
+        frozenset(("huagong", "zhutoufang")): ("registration", ("YZF-J4-SEQUENCE", "YZF-J4-JOINERY")),
         frozenset(("huatouzi_huagong", "qixindou")): ("stack", ("YZF-J4-DOU",)),
         frozenset(("fourth_inner_huagong", "huatouzi_huagong")): ("stack", ("YZF-J17-INVENTORY", "YZF-PLATE-07-2")),
         frozenset(("fourth_inner_huagong", "xiaang")): ("slope", ("YZF-J17-INVENTORY", "YZF-PLATE-07-2")),
         frozenset(("jiaohudou", "xiaang")): ("registration", ("YZF-J4-ANG", "YZF-PLATE-07-2")),
         frozenset(("guazigong", "jiaohudou")): ("stack", ("YZF-J4-DOU", "YZF-PLATE-07-2")),
         frozenset(("guazigong", "shuaitou")): ("registration", ("YZF-J4-SHUAITOU", "YZF-PLATE-07-2")),
+        frozenset(("guazigong", "xiaang")): ("registration", ("YZF-J4-ANG", "YZF-J4-SEQUENCE")),
         frozenset(("luohanfang", "xiaang")): ("registration", ("YZF-J4-ANG",)),
         frozenset(("luohanfang", "shuaitou")): ("registration", ("YZF-J4-SHUAITOU", "YZF-PLATE-07-2")),
         frozenset(("mangong", "xiaang")): ("registration", ("YZF-J4-ANG",)),
         frozenset(("mangong", "shuaitou")): ("registration", ("YZF-J4-SHUAITOU",)),
+        frozenset(("shuaitou", "zhutoufang")): ("registration", ("YZF-J4-SHUAITOU", "YZF-J4-SEQUENCE")),
         frozenset(("shuaitou", "shuaitou")): ("registration", ("YZF-J17-INVENTORY", "YZF-PLATE-14-1")),
         frozenset(("shuaitou", "suantifang")): ("stack", ("YZF-J4-SHUAITOU", "YZF-J4-SEQUENCE")),
         frozenset(("shuaitou", "timu")): ("stack", ("YZF-J4-SHUAITOU", "YZF-J5-TIMU")),
         frozenset(("chenfangtou", "mangong")): ("registration", ("YZF-J5-CHENFANGTOU",)),
     }
-    by_id = {p.instance_id: p for p in B.parts}
     existing = {frozenset((j.part_id, j.mate_id)) for j in B.joints}
-    for row in contact_pairs(type("_Parts", (), {"parts": B.parts})()):
-        pair = frozenset((row["a"], row["b"]))
-        if pair in existing:
-            continue
-        a, b = by_id[row["a"]], by_id[row["b"]]
-        rule = rules.get(frozenset((a.component.type_name,
-                                    b.component.type_name)))
-        if rule is None:
-            continue
-        mode, sources = rule
-        axes = {int(k): float(v) for k, v in row["axes"].items()}
-        axis = max(axes, key=axes.get)
-        area = axes[axis]
-        load = False
-        kind = mode
-        minimum = 4.0
-        if mode == "slope":
-            if axes.get(3, 0.0) < 20.0:
+    prims = {part.instance_id: part_prims(part) for part in B.parts}
+    for index, a in enumerate(B.parts):
+        for b in B.parts[index + 1:]:
+            pair = frozenset((a.instance_id, b.instance_id))
+            if pair in existing:
                 continue
-            axis, minimum, load, kind = 3, 20.0, True, "slope-bearing"
-        elif mode == "stack" and axes.get(2, 0.0) >= 20.0:
-            axis, minimum, load, kind = 2, 20.0, True, "bearing"
-        elif area < minimum:
-            continue
+            rule = rules.get(frozenset((a.component.type_name,
+                                        b.component.type_name)))
+            if rule is None:
+                continue
+            mode, sources = rule
+            axes = pair_contact_axes(a, b, prims=prims)
+            if sum(axes.values()) > 0.5:
+                axis = max(axes, key=axes.get)
+                area = axes[axis]
+                load = False
+                kind = mode
+                minimum = 4.0
+                if mode == "slope":
+                    if axes.get(3, 0.0) < 20.0:
+                        continue
+                    axis, minimum, load, kind = 3, 20.0, True, "slope-bearing"
+                elif mode == "stack" and axes.get(2, 0.0) >= 20.0:
+                    axis, minimum, load, kind = 2, 20.0, True, "bearing"
+                elif area < minimum:
+                    continue
 
-        # For gravity contacts, the higher stock is the installed/carried
-        # member.  Registrations keep deterministic creation order.
-        type_pair = frozenset((a.component.type_name, b.component.type_name))
-        if mode == "slope" and type_pair == frozenset((
-                "fourth_inner_huagong", "xiaang")):
-            # 八铺作第四抄内华栱 is the unique rule whose worked *upper*
-            # outer face follows the first ang.  Therefore the ang is the
-            # carried member even though the long ang's bounding box begins
-            # lower at its exterior tip; bounding-box bottoms cannot express
-            # support direction on an inclined interface.
-            carried = a if a.component.type_name == "xiaang" else b
-            mate = b if carried is a else a
-        elif load:
-            ab, bb = a.mesh().bounds(), b.mesh().bounds()
-            carried, mate = (a, b) if ab[0][2] >= bb[0][2] else (b, a)
-        else:
+                # For gravity contacts, the higher stock is the
+                # installed/carried member.  Registrations keep deterministic
+                # creation order.
+                type_pair = frozenset((a.component.type_name,
+                                       b.component.type_name))
+                if mode == "slope" and type_pair == frozenset((
+                        "fourth_inner_huagong", "xiaang")):
+                    carried = a if a.component.type_name == "xiaang" else b
+                    mate = b if carried is a else a
+                elif load:
+                    ab, bb = a.mesh().bounds(), b.mesh().bounds()
+                    carried, mate = ((a, b) if ab[0][2] >= bb[0][2]
+                                     else (b, a))
+                else:
+                    carried, mate = ((a, b) if a.step >= b.step else (b, a))
+                B.joint(
+                    carried, mate, kind, min_area=minimum, axis=axis,
+                    dimension=2, load=load, evidence="mechanical",
+                    sources=sources,
+                    note=("closed final-contact grammar; unknown type pairs "
+                          "remain errors"),
+                )
+                existing.add(pair)
+                continue
+
+            # Positive-area contacts are the only candidates for gravity.  A
+            # few prescribed sequential nodes meet exactly at an edge/corner
+            # after their fitted openings are cut.  Keep those visible as
+            # explicit non-load boundary registrations, but only for the same
+            # closed type/source grammar.
+            line = pair_line_contact(a, b, prims=prims)
+            if line > 1e-6:
+                dimension, minimum, measured = 1, min(1.0, line), line
+            elif pair_boundary_meeting(a, b, prims=prims):
+                dimension, minimum, measured = 0, 0.0, 0.0
+            else:
+                continue
             carried, mate = (a, b) if a.step >= b.step else (b, a)
-        B.joint(
-            carried, mate, kind, min_area=minimum, axis=axis,
-            dimension=2, load=load, evidence="mechanical", sources=sources,
-            note="closed final-contact grammar; unknown type pairs remain errors",
+            B.joint(
+                carried, mate, "boundary-registration",
+                min_area=minimum, axis=None, dimension=dimension, load=False,
+                evidence="mechanical", sources=sources,
+                note=("closed final-contact grammar; exact lower-dimensional "
+                      f"meeting ({measured:.3f} {'fen' if dimension == 1 else 'point'}); "
+                      "never counted as gravity support"),
+            )
+            existing.add(pair)
+
+
+def _reconcile_finished_zero_relations(B: _Builder) -> None:
+    """Bind provisional zero-dimensional labels to the finished geometry.
+
+    Fit passes can turn an initial crossing into a face, a line/point, or a
+    real gap.  The old audit reported all four as ``point / clearance``.  This
+    pass upgrades measured registrations and renames separated ones so the
+    contract and viewer describe the final state rather than an intermediate
+    construction state.
+    """
+
+    from .verify import (pair_boundary_meeting, pair_contact_axes,
+                         pair_line_contact, part_prims)
+
+    by_id = {part.instance_id: part for part in B.parts}
+    prims = {part.instance_id: part_prims(part) for part in B.parts}
+    for index, joint in enumerate(B.joints):
+        if joint.load_bearing or joint.contact_dimension != 0:
+            continue
+        if "clearance" in joint.kind or joint.kind == "dou-relief":
+            continue
+        part, mate = by_id[joint.part_id], by_id[joint.mate_id]
+        axes = pair_contact_axes(part, mate, prims=prims)
+        if sum(axes.values()) > 0.5:
+            axis, area = max(axes.items(), key=lambda row: row[1])
+            B.joints[index] = replace(
+                joint, axis=axis, min_area=min(1.0, area),
+                contact_dimension=2,
+                note=(joint.note +
+                      f"; finished relationship is a {area:.3f} fen² face"),
+            )
+            continue
+        line = pair_line_contact(part, mate, prims=prims)
+        if line > 1e-6:
+            B.joints[index] = replace(
+                joint, axis=None, min_area=min(1.0, line),
+                contact_dimension=1,
+                note=(joint.note +
+                      f"; finished relationship is a {line:.3f}-fen line"),
+            )
+            continue
+        if pair_boundary_meeting(part, mate, prims=prims):
+            B.joints[index] = replace(
+                joint, axis=None, min_area=0.0, contact_dimension=0,
+                note=(joint.note +
+                      "; finished relationship is lower-dimensional boundary contact"),
+            )
+            continue
+        kind = joint.kind.replace("registration", "clearance")
+        if "clearance" not in kind:
+            kind = f"{kind}-clearance"
+        B.joints[index] = replace(
+            joint, kind=kind, axis=None, min_area=0.0,
+            contact_dimension=0,
+            note=(joint.note +
+                  "; later fitted work leaves a verified clear gap"),
         )
-        existing.add(pair)
 
 
 def _reconcile_finished_nonload_faces(B: _Builder) -> list[str]:
@@ -4254,6 +4342,7 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
     unresolved.extend(_reconcile_finished_nonload_faces(B))
     unresolved.extend(_reconcile_finished_load_mouths(B))
     unresolved.extend(_reconcile_finished_shuaitou_faces(B))
+    _reconcile_finished_zero_relations(B)
     _declare_closed_final_contacts(B)
     unresolved.extend(B.plan_paths())
     return BracketSet(

@@ -23,8 +23,9 @@ collision-checked assembly path.
 - The Python and browser viewers consume the same generated, arc-length
   interpolated paths.
 - A second release gate reconstructs the exact shipped render triangles,
-  checks watertight winding, runs final Manifold CSG, and samples every path
-  segment independently of the analytic kernel.
+  requires one connected positive-volume watertight B-rep per physical part,
+  runs final Manifold CSG, and samples every path segment independently of the
+  analytic kernel.
 
 Evidence, links, non-claims, and exact limitations are in
 [references/REFERENCES.md](references/REFERENCES.md). Stable machine-readable
@@ -32,6 +33,8 @@ source records are in [references/sources.json](references/sources.json). The
 latest independent-project review is [docs/COMPETITOR_AUDIT.md](docs/COMPETITOR_AUDIT.md).
 The matched audit of all 29 registered types is
 [docs/COMPONENT_COMPARISON_MATRIX.md](docs/COMPONENT_COMPARISON_MATRIX.md).
+The renderer-failure postmortem and fail-closed solid/contact/path contract is
+[docs/PHYSICAL_VALIDATION.md](docs/PHYSICAL_VALIDATION.md).
 
 ## Run and verify
 
@@ -92,6 +95,7 @@ otherwise buildable proposal with red diagnostics.
 dougong/
   units.py          cai/fen and grade conversion
   mesh.py           boxes, frustums, worked prisms, exact solid metadata
+  render_solid.py   canonical single-solid Boolean B-rep for every exporter
   component.py      Component type and physical PartInstance identity
   components/       dou, gong, ang, fang, concealed joinery registry
   contracts.py      joints, inventory, evidence, validation diagnostics

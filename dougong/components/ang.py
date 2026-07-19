@@ -38,6 +38,10 @@ JUMP_RUN = 30.0          # standard per-jump horizontal spacing (每跳心不过
 TIP_REACH = 23.0         # 昂尖 reach beyond the head dou bottom centre
 IDEAL_SLOPE = 3.0 / 11.0  # 陈彤 ideal slope (YZF fixes none — parameter)
 HALF = CAI_H / 2
+# Upper cells share their visible boundary with the 15-fen body.  A tiny
+# buried overlap keeps the CSG tree topologically unambiguous without changing
+# the exterior surface or any historical dimension.
+CSG_STITCH = 1e-4
 
 
 @dataclass
@@ -448,13 +452,14 @@ class HuaTouZiHuaGong(Component):
                 holes = [(cy - sy / 2, cy + sy / 2)
                          for cx, cy, sx, sy in self.vertical_channels
                          if abs(mid - cx) < sx / 2]
+                stitch_z = self.body_height - CSG_STITCH
                 for y0, y1 in solid_intervals(-qwidth / 2, qwidth / 2, holes):
                     if abs(ta - tb) < 1e-9:
-                        m.add_box((b - a, y1 - y0, ta - self.body_height),
-                                  (a, y0, self.body_height))
+                        m.add_box((b - a, y1 - y0, ta - stitch_z),
+                                  (a, y0, stitch_z))
                     else:
                         m.add_prism_xz(
-                            [(a, self.body_height), (b, self.body_height),
+                            [(a, stitch_z), (b, stitch_z),
                              (b, tb), (a, ta)], y0, y1,
                         )
         # The outer huatouzi is the same timber, not an anonymous extra part.
@@ -478,9 +483,10 @@ class HuaTouZiHuaGong(Component):
                              if abs(mid - cx) < sx / 2]
                     for y0, y1 in solid_intervals(
                             -self.width / 2, self.width / 2, holes):
+                        stitch_z = self.body_height - CSG_STITCH
                         m.add_box((b - a, y1 - y0,
-                                   ceiling - self.body_height),
-                                  (a, y0, self.body_height))
+                                   ceiling - stitch_z),
+                                  (a, y0, stitch_z))
         return m
 
 

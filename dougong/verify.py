@@ -790,9 +790,16 @@ def pair_contact_axes(part_a: PartInstance, part_b: PartInstance,
         part_a.instance_id: part_prims(part_a),
         part_b.instance_id: part_prims(part_b),
     }
+    cells_a = cache[part_a.instance_id]
+    cells_b = cache[part_b.instance_id]
+    bounds_a, bounds_b = _combined(cells_a), _combined(cells_b)
+    if any(max(bounds_a[0][axis], bounds_b[0][axis]) -
+           min(bounds_a[1][axis], bounds_b[1][axis]) > tol
+           for axis in range(3)):
+        return {}
     areas: dict[int, float] = defaultdict(float)
-    for a in cache[part_a.instance_id]:
-        for b in cache[part_b.instance_id]:
+    for a in cells_a:
+        for b in cells_b:
             for axis, area in _prim_contacts(a, b, tol).items():
                 areas[axis] += area
     return {axis: area for axis, area in areas.items() if area > 1e-6}
@@ -857,22 +864,116 @@ def pair_line_contact(part_a: PartInstance, part_b: PartInstance,
     return longest
 
 
-def contact_pairs(bracket_set, tol: float = CONTACT_TOL) -> list[dict]:
+def pair_boundary_meeting(part_a: PartInstance, part_b: PartInstance,
+                          tol: float = 1e-6,
+                          prims: dict[str, list[PRIM]] | None = None) -> bool:
+    """Return whether two finished solids meet at least at a point.
+
+    Face area and the documented box/trapezoid line case are measured by the
+    routines above.  This predicate closes the remaining semantic hole: a
+    line/point meeting must not disappear merely because its area is zero.
+    Static SAT over every convex analytic cell accepts boundary equality but
+    rejects a real gap.  It deliberately reports only *lower-dimensional
+    meeting*; it does not invent a structural area from that meeting.
+    """
+
+    cache = prims or {
+        part_a.instance_id: part_prims(part_a),
+        part_b.instance_id: part_prims(part_b),
+    }
+    part_bounds_a = _combined(cache[part_a.instance_id])
+    part_bounds_b = _combined(cache[part_b.instance_id])
+    if any(max(part_bounds_a[0][axis], part_bounds_b[0][axis]) -
+           min(part_bounds_a[1][axis], part_bounds_b[1][axis]) > tol
+           for axis in range(3)):
+        return False
+    for a in cache[part_a.instance_id]:
+        bounds_a = _combined([a])
+        for b in cache[part_b.instance_id]:
+            bounds_b = _combined([b])
+            if any(max(bounds_a[0][axis], bounds_b[0][axis]) -
+                   min(bounds_a[1][axis], bounds_b[1][axis]) > tol
+                   for axis in range(3)):
+                continue
+            # Negative SAT tolerance expands each projection by ``tol``.
+            # With zero motion this is an exact boundary/proximity query over
+            # the complete convex feature-axis set.
+            if _moving_sat_interval(a, b, (0.0, 0.0, 0.0), -tol) is not None:
+                return True
+    return False
+
+
+def contact_relations(bracket_set, *, tol: float = 1e-6,
+                      contact_tol: float = CONTACT_TOL,
+                      prims: dict[str, list[PRIM]] | None = None
+                      ) -> tuple[list[dict], list[dict]]:
+    """Classify every touching pair once, from face through point.
+
+    Contact classification used to rescan every primitive pair separately
+    for the face report and the lower-dimensional report.  That preserved
+    correctness but made large presets needlessly expensive.  This shared
+    broad/narrow phase is deterministic and retains the same exact tests.
+    """
+
     parts = bracket_set.parts if hasattr(bracket_set, "parts") else bracket_set
-    prims = {p.instance_id: part_prims(p) for p in parts}
-    rows: list[dict] = []
-    for i, a in enumerate(parts):
-        for b in parts[i + 1:]:
-            axes = pair_contact_axes(a, b, tol, prims)
+    cache = prims or {part.instance_id: part_prims(part) for part in parts}
+    bounds = {part.instance_id: _combined(cache[part.instance_id]) for part in parts}
+    broad_tol = max(tol, contact_tol)
+    faces: list[dict] = []
+    lower: list[dict] = []
+    for index, part_a in enumerate(parts):
+        for part_b in parts[index + 1:]:
+            aabb_a, aabb_b = bounds[part_a.instance_id], bounds[part_b.instance_id]
+            if any(max(aabb_a[0][axis], aabb_b[0][axis]) -
+                   min(aabb_a[1][axis], aabb_b[1][axis]) > broad_tol
+                   for axis in range(3)):
+                continue
+            axes = pair_contact_axes(part_a, part_b, tol=contact_tol,
+                                     prims=cache)
             area = sum(axes.values())
             if area > 0.5:
-                rows.append({
-                    "a": a.instance_id,
-                    "b": b.instance_id,
+                faces.append({
+                    "a": part_a.instance_id,
+                    "b": part_b.instance_id,
                     "area": round(area, 3),
                     "axes": {str(k): round(v, 3) for k, v in axes.items()},
                 })
-    return rows
+                continue
+            line = pair_line_contact(part_a, part_b, prims=cache)
+            if line > 1e-6:
+                lower.append({
+                    "a": part_a.instance_id,
+                    "b": part_b.instance_id,
+                    "contact_dimension": 1,
+                    "measure": round(line, 3),
+                    "unit": "fen",
+                })
+            elif pair_boundary_meeting(part_a, part_b, tol=tol, prims=cache):
+                lower.append({
+                    "a": part_a.instance_id,
+                    "b": part_b.instance_id,
+                    "contact_dimension": 0,
+                    "measure": 0.0,
+                    "unit": "point/lower-dimensional",
+                })
+    return faces, lower
+
+
+def lower_dimensional_contact_pairs(bracket_set,
+                                    tol: float = 1e-6) -> list[dict]:
+    """Enumerate line/point meetings that have no positive-area face."""
+
+    return contact_relations(bracket_set, tol=tol)[1]
+
+
+def contact_pairs(bracket_set, tol: float = CONTACT_TOL) -> list[dict]:
+    # ``tol`` historically controlled planar contact tolerance here.  Keep
+    # that public behavior while sharing the single-pass classifier.
+    parts = bracket_set.parts if hasattr(bracket_set, "parts") else bracket_set
+    prims = {p.instance_id: part_prims(p) for p in parts}
+    faces, _lower = contact_relations(
+        parts, tol=min(tol, 1e-6), contact_tol=tol, prims=prims)
+    return faces
 
 
 def contacts(bracket_set, tol: float = CONTACT_TOL) -> dict[str, list[tuple[str, float]]]:
@@ -1036,12 +1137,31 @@ def _unit(v):
 
 def _sat_axes(vertices):
     axes = []
+    seen_normals = set()
     for face in _HEX_FACES:
         a, b, c = (vertices[face[i]] for i in range(3))
         axis = _unit(_cross(_vsub(b, a), _vsub(c, a)))
         if axis is not None:
+            key = tuple(round(value, 10) for value in axis)
+            if key in seen_normals:
+                continue
+            seen_normals.add(key)
             axes.append(axis)
-    edges = [_vsub(vertices[b], vertices[a]) for a, b in _HEX_EDGES]
+    # A box has twelve edges but only three directions.  SAT needs direction
+    # classes, not every parallel instance; retaining duplicates made each
+    # primitive pair generate 144 redundant edge cross-products.  Trapezoids
+    # similarly collapse to a small deterministic set.
+    edges = []
+    seen_edges = set()
+    for a, b in _HEX_EDGES:
+        edge = _unit(_vsub(vertices[b], vertices[a]))
+        if edge is None:
+            continue
+        key = tuple(round(value, 10) for value in edge)
+        if key in seen_edges:
+            continue
+        seen_edges.add(key)
+        edges.append(edge)
     return axes, edges
 
 
@@ -1288,7 +1408,7 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
                     (a.instance_id, b.instance_id), metric=round(volume, 3),
                 ))
 
-    report.contacts = contact_pairs(bracket_set)
+    report.contacts, lower_contacts = contact_relations(parts, prims=prims)
     actual_pairs = {frozenset((row["a"], row["b"])): row for row in report.contacts}
     declared_pairs: set[frozenset[str]] = set()
     passing_support: set[str] = set()
@@ -1329,14 +1449,20 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
             ))
             continue
         declared_pairs.add(frozenset((joint.part_id, joint.mate_id)))
-        axes = pair_contact_axes(by_id[joint.part_id], by_id[joint.mate_id],
-                                 prims=prims)
+        part = by_id[joint.part_id]
+        mate = by_id[joint.mate_id]
+        axes = pair_contact_axes(part, mate, prims=prims)
         method = "solid-face"
+        declared_dimension = joint.contact_dimension
+        relation = "fitted-clearance" if (
+            "clearance" in joint.kind or joint.kind == "dou-relief"
+        ) else "contact"
         if joint.contact_dimension == 2:
             measure = axes.get(joint.axis, 0.0) if joint.axis is not None else sum(axes.values())
             unit = "fen²"
+            actual_dimension = 2 if measure > 1e-6 else -1
             if joint.kind == "pin" and measure + 1e-9 < joint.min_area:
-                pa, pb = by_id[joint.part_id], by_id[joint.mate_id]
+                pa, pb = part, mate
                 pin_types = {"anqi_pin", "angshuan"}
                 if pa.component.type_name in pin_types:
                     measure = max(measure, channel_interface(pa, pb))
@@ -1344,17 +1470,35 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
                     measure = max(measure, channel_interface(pb, pa))
                 if measure > 0:
                     method = "generated-channel-walls"
+                    actual_dimension = 2
         elif joint.contact_dimension == 1:
-            measure = pair_line_contact(by_id[joint.part_id], by_id[joint.mate_id],
-                                        prims=prims)
+            measure = pair_line_contact(part, mate, prims=prims)
             unit = "fen"
+            actual_dimension = 1 if measure > 1e-6 else -1
         else:
-            # Point registration is currently a semantic constraint, not a
-            # load-bearing support.  Keep it visible but never let it satisfy
-            # a structural support requirement.
-            measure = 0.0
-            unit = "point"
-        ok = measure + 1e-9 >= joint.min_area and joint.evidence != "unresolved"
+            # Zero in the source contract means a non-load relationship, not
+            # an assertion that the final geometry is necessarily a point.
+            # Report the *measured* relationship instead of collapsing real
+            # faces, lines and separations into one misleading UI label.
+            area = sum(axes.values())
+            line = pair_line_contact(part, mate, prims=prims)
+            if area > 0.5:
+                actual_dimension, measure, unit = 2, area, "fen²"
+            elif line > 1e-6:
+                actual_dimension, measure, unit = 1, line, "fen"
+                method = "solid-line"
+            elif pair_boundary_meeting(part, mate, prims=prims):
+                actual_dimension, measure, unit = 0, 0.0, "point/lower-dimensional"
+                method = "static-SAT-boundary"
+            else:
+                actual_dimension, measure, unit = -1, 0.0, "clear gap"
+                method = "static-SAT-separated"
+        if relation == "fitted-clearance":
+            ok = joint.evidence != "unresolved"
+        elif declared_dimension == 0:
+            ok = actual_dimension >= 0 and joint.evidence != "unresolved"
+        else:
+            ok = measure + 1e-9 >= joint.min_area and joint.evidence != "unresolved"
         report.joints.append({
             "id": joint.joint_id,
             "part": joint.part_id,
@@ -1363,8 +1507,11 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
             "axis": joint.axis,
             "measure": round(measure, 3),
             "unit": unit,
-            "contact_dimension": joint.contact_dimension,
+            "contact_dimension": actual_dimension,
+            "required_contact_dimension": declared_dimension,
+            "relation": relation,
             "minimum": joint.min_area,
+            "load_bearing": joint.load_bearing,
             "ok": ok,
             "measure_method": method,
             "evidence": joint.evidence,
@@ -1378,7 +1525,15 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
                 (joint.part_id, joint.mate_id), joint.joint_id,
                 source_ids=joint.source_ids,
             ))
-        elif measure + 1e-9 < joint.min_area:
+        elif relation == "contact" and declared_dimension == 0 and actual_dimension < 0:
+            report.issues.append(ValidationIssue(
+                "missing-registration-contact", "error",
+                f"{joint.joint_id} declares contact registration but the "
+                "finished solids have a clear gap",
+                (joint.part_id, joint.mate_id), joint.joint_id,
+                source_ids=joint.source_ids,
+            ))
+        elif relation == "contact" and measure + 1e-9 < joint.min_area:
             report.issues.append(ValidationIssue(
                 "insufficient-contact-area", "error",
                 f"{joint.joint_id} has {measure:.3f} {unit} contact; "
@@ -1389,7 +1544,19 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
         elif joint.load_bearing and joint.contact_dimension > 0:
             passing_support.add(joint.part_id)
 
-    # Every geometric meeting must be explained by the assembly grammar.
+    # Every geometric meeting—including zero-area line/point meetings—must be
+    # explained by the assembly grammar.
+    report.contacts.extend(lower_contacts)
+    for row in lower_contacts:
+        pair = frozenset((row["a"], row["b"]))
+        if pair not in declared_pairs:
+            report.issues.append(ValidationIssue(
+                "undeclared-lower-dimensional-contact", "error",
+                f"{row['a']} and {row['b']} meet as a {row['unit']} but no "
+                "joint declares that relationship",
+                (row["a"], row["b"]), metric=row["measure"],
+            ))
+
     for pair, row in actual_pairs.items():
         if pair not in declared_pairs:
             a, b = tuple(pair)
@@ -1478,9 +1645,15 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
             "frustum/frustum analytic integration"
         ),
         "conservative_case": "prism/frustum positive bounds fail strict mode",
-        "contacts": "analytic planar face area; line/point contact is zero",
+        "contacts": (
+            "finished face area plus exact line/static-SAT boundary; lower "
+            "dimensions require explicit sourced non-load contracts"
+        ),
         "paths": "continuous swept bounds plus dynamic SAT; no keyframe sampling",
-        "unsafe_policy": "only the API/viewer allow explicit unsafe override",
+        "unsafe_policy": (
+            "explicit unsafe inspection may expose diagnostics but never "
+            "turns a failed proposal into a release-valid set"
+        ),
         "volume_tolerance_fen3": tol,
         "contact_tolerance_fen": CONTACT_TOL,
         "parts_checked": len(parts),

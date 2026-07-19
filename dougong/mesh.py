@@ -1,7 +1,11 @@
-"""Minimal polygon-mesh toolkit for dougong parts.
+"""Analytic primitive toolkit for procedural dougong parts.
 
-Every component is modeled as a composite of non-overlapping primitives
-(boxes and frustums), so no boolean CSG is needed and exports stay clean.
+Components are compiled from closed convex primitives (boxes, prisms and
+frustums).  Those primitives are the exact collision/contact authority, but
+their concatenated faces are *not* a renderable boundary representation:
+adjacent cells retain internal faces and some fitted cells overlap.  Exporters
+therefore pass every finished component through :mod:`dougong.render_solid`
+and refuse any result that is not one watertight solid.
 
 Units: fen 分 of the Yingzao Fashi cai-fen modular system (see units.py).
 

@@ -23,6 +23,7 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from dougong.component import Component, PartInstance
 from dougong.explode import DEFAULT_GAP, ordered, placements
 from dougong.mesh import Mesh, Transform
+from dougong.render_solid import canonical_mesh
 
 PALETTE = {
     "dou": "#c8a25a",   # blocks — lighter wood
@@ -48,7 +49,10 @@ def render(parts: list[PartInstance], t: float, out: str | Path,
     ax = fig.add_subplot(111, projection="3d")
     allpts: list[tuple[float, float, float]] = []
     for p in ps:
-        m = p.component.build().transformed(pl[p.instance_id])
+        # Preview the same single exterior B-rep shipped to Three.js. Rendering
+        # raw analytic cells would reintroduce interior/coplanar faces and make
+        # this visual QA path disagree with the public viewer.
+        m = canonical_mesh(p.component.build()).transformed(pl[p.instance_id])
         quads = [[m.vertices[i] for i in f] for f in m.faces]
         pc = Poly3DCollection(
             quads, facecolor=color_of(p), edgecolor="k", linewidths=0.25, alpha=0.96
