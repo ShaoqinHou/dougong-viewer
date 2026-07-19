@@ -584,8 +584,11 @@ class Gong(Component):
                             d0, d1 = a0 - b_0, a1 - b_1
                             if d0 * d1 < -1e-12:
                                 ycuts.add(ya + (yb - ya) * (-d0) / (d1 - d0))
-                    ys = sorted(ycuts)
+                    ys = sorted({min(sy1, max(sy0, y)) for y in ycuts
+                                 if sy0 - 1e-9 <= y <= sy1 + 1e-9})
                     for y0, y1 in zip(ys, ys[1:]):
+                        if y1 - y0 <= 1e-9:
+                            continue
                         ym = (y0 + y1) / 2
                         rows = [row for row in active_ang_fits
                                 if span(row)[0] - 1e-9 < ym <

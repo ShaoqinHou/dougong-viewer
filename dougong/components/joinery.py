@@ -140,9 +140,14 @@ class AnQi(Component):
                         ycuts = {sy0, sy1}
                         for row in active_ang_fits:
                             ycuts |= set(span(row))
-                        ys = sorted(y for y in ycuts
-                                    if sy0 - 1e-9 <= y <= sy1 + 1e-9)
+                        # Clamp near-equal fit endpoints to the surviving
+                        # interval.  Floating-point evaluations can otherwise
+                        # create zero-thickness sliver solids at its boundary.
+                        ys = sorted({min(sy1, max(sy0, y)) for y in ycuts
+                                     if sy0 - 1e-9 <= y <= sy1 + 1e-9})
                         for y0, y1 in zip(ys, ys[1:]):
+                            if y1 - y0 <= 1e-9:
+                                continue
                             ym = (y0 + y1) / 2
                             rows = [row for row in active_ang_fits
                                     if span(row)[0] - 1e-9 < ym <

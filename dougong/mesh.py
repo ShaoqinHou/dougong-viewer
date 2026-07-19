@@ -177,6 +177,8 @@ class Mesh:
     def add_box(self, size: Vec, corner: Vec = (0.0, 0.0, 0.0)) -> None:
         """Axis-aligned box grown from its minimum corner."""
         sx, sy, sz = size
+        if min(sx, sy, sz) <= 1e-9:
+            return
         x0, y0, z0 = corner
         x1, y1, z1 = x0 + sx, y0 + sy, z0 + sz
         self.boxes.append((corner, size))
@@ -246,14 +248,62 @@ class Mesh:
         bc = ((bx0 + bx1) / 2, (by0 + by1) / 2)
         tc = ((tx0 + tx1) / 2, (ty0 + ty1) / 2)
         self.frustums.append((bsize, tsize, z0, z1, bc, tc))
-        base = len(self.vertices)
-        self.vertices += [
+        raw_vertices = [
             (bx0, by0, z0), (bx1, by0, z0),
             (bx1, by1, z0), (bx0, by1, z0),
             (tx0, ty0, z1), (tx1, ty0, z1),
             (tx1, ty1, z1), (tx0, ty1, z1),
         ]
-        self.faces += [tuple(base + i for i in f) for f in _BOX_FACES]
+
+        # A channel can make one rectangle collapse to a line.  Retaining all
+        # eight nominal corners then creates duplicate vertices and zero-area
+        # quads.  Collapse coincident corners and reduce each boundary face to
+        # its real triangle/quad before exporting the render topology.
+        unique: list[Vec] = []
+        remap: list[int] = []
+        for point in raw_vertices:
+            mapped = next((i for i, other in enumerate(unique)
+                           if max(abs(point[j] - other[j]) for j in range(3))
+                           <= 1e-9), None)
+            if mapped is None:
+                mapped = len(unique)
+                unique.append(point)
+            remap.append(mapped)
+
+        def collinear(a: Vec, b: Vec, c: Vec) -> bool:
+            ab = tuple(b[i] - a[i] for i in range(3))
+            bc_ = tuple(c[i] - b[i] for i in range(3))
+            cross = (
+                ab[1] * bc_[2] - ab[2] * bc_[1],
+                ab[2] * bc_[0] - ab[0] * bc_[2],
+                ab[0] * bc_[1] - ab[1] * bc_[0],
+            )
+            return sum(value * value for value in cross) <= 1e-18
+
+        clean_faces: list[tuple[int, ...]] = []
+        for raw_face in _BOX_FACES:
+            face: list[int] = []
+            for raw_index in raw_face:
+                index = remap[raw_index]
+                if not face or face[-1] != index:
+                    face.append(index)
+            if len(face) > 1 and face[0] == face[-1]:
+                face.pop()
+            changed = True
+            while changed and len(face) >= 3:
+                changed = False
+                for i in range(len(face)):
+                    if collinear(unique[face[i - 1]], unique[face[i]],
+                                 unique[face[(i + 1) % len(face)]]):
+                        face.pop(i)
+                        changed = True
+                        break
+            if len(face) >= 3:
+                clean_faces.append(tuple(face))
+
+        base = len(self.vertices)
+        self.vertices += unique
+        self.faces += [tuple(base + i for i in face) for face in clean_faces]
 
     def add_prism_xz(
         self, points: list[tuple[float, float]], y0: float, y1: float
@@ -263,6 +313,8 @@ class Mesh:
         Caps are ear-clip triangulated, so non-convex profiles (the 昂's
         seat shoulders) render correctly in any viewer.
         """
+        if y1 - y0 <= 1e-9 or abs(_signed_area(points)) <= 1e-9:
+            return
         n = len(points)
         self.prisms.append((list(points), y0, y1))
         base = len(self.vertices)
@@ -273,7 +325,12 @@ class Mesh:
             self.faces.append(tuple(base + n + i for i in reversed(tri)))
         for i in range(n):
             j = (i + 1) % n
-            self.faces.append((base + i, base + j, base + n + j, base + n + i))
+            # ``points`` is normalised counter-clockwise in the X-Z plane.
+            # The side wall therefore runs from the y0 ring to the y1 ring
+            # before advancing around the profile.  The former order ran
+            # around the profile first, pointing every wall normal inward;
+            # a correct front-face renderer then exposed apparent holes.
+            self.faces.append((base + i, base + n + i, base + n + j, base + j))
 
     def add_prism_yz(
         self, points: list[tuple[float, float]], x0: float, x1: float
@@ -284,7 +341,8 @@ class Mesh:
         required for reciprocal ang/gong mouths: the ang slope runs across
         the *width* of a longitudinal gong, not along its stock length.
         """
-
+        if x1 - x0 <= 1e-9 or abs(_signed_area(points)) <= 1e-9:
+            return
         n = len(points)
         self.y_prisms.append((list(points), x0, x1))
         base = len(self.vertices)
@@ -297,7 +355,10 @@ class Mesh:
             self.faces.append(tuple(base + n + i for i in tri))
         for i in range(n):
             j = (i + 1) % n
-            self.faces.append((base + i, base + n + i, base + n + j, base + j))
+            # Axis-swapped counterpart of add_prism_xz.  Advancing around a
+            # counter-clockwise Y-Z profile first gives the outward wall
+            # orientation for an extrusion from x0 to x1.
+            self.faces.append((base + i, base + j, base + n + j, base + n + i))
 
     # -- whole-mesh ops --------------------------------------------------
     def merge(self, other: Mesh) -> Mesh:

@@ -4,7 +4,6 @@
 // (CSS2D), context column/roof, schematic styling.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { colorOf, glossOf } from './glossary.js?v=20260718-release2';
 import { partPosition } from './state.js?v=20260718-release2';
@@ -157,12 +156,15 @@ export class Scene3D {
       let g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(p.mesh.vertices.flat(), 3));
       g.setIndex(triangulate(p.mesh.faces));
-      g = mergeVertices(g);            // weld coplanar seams before normals
+      // Timber is a worked hard-surface solid.  Expanding the indexed faces
+      // prevents normals from being averaged across sharp corners or across
+      // coincident primitive seams; those averaged normals produced false
+      // diagonal gradients on geometrically planar faces.
+      g = g.toNonIndexed();
       g.computeVertexNormals();
       const base = colorOf(p.type);
       const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
-        color: base, roughness: 0.85, metalness: 0.0,
-        polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 1 }));
+        color: base, roughness: 0.9, metalness: 0.0, flatShading: true }));
       const grp = new THREE.Group();
       grp.add(mesh);
       grp.rotation.order = 'ZYX';      // Transform: R = Rz * Ry
