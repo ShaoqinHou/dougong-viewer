@@ -1,0 +1,4 @@
+# Independent release cross-check of the exact triangles exported to Three.js.
+# The procedural core deliberately remains dependency-free.
+trimesh==4.7.4
+manifold3d==3.1.1

@@ -1,7 +1,7 @@
 // Evidence-oriented DOM panels. Geometry and motion stay in scene3d/state;
 // this module renders identity, joint contracts, provenance and strict proof.
-import { FAMILIES, glossOf, fenToMm } from './glossary.js?v=20260719-renderfix1';
-import { followLoad } from './educhain.js?v=20260719-renderfix1';
+import { FAMILIES, glossOf, fenToMm } from './glossary.js?v=20260719-fitaudit1';
+import { followLoad } from './educhain.js?v=20260719-fitaudit1';
 
 export const INFO_PROMPT =
   '<div class="eyebrow">selected timber</div><h3>选择一个构件</h3>' +
@@ -122,7 +122,7 @@ function supportPathHtml(part) {
   if (!route.nodes.length) return '';
   const byId = new Map(infoPayload.parts.map(candidate => [candidate.id, candidate]));
   const name = node => {
-    if (node.ctx === 'column') return '柱 column · external interface';
+    if (node.ctx === 'lane') return "阑额 lan'e · external interface";
     if (node.ctx === 'roof') return '屋面 roof · external interface';
     const candidate = byId.get(node.id);
     return candidate ? `${candidate.hanzi} ${candidate.type}` : node.id;
@@ -178,6 +178,31 @@ function sourcesHtml(part) {
     '</ul>';
 }
 
+function fitVerdictHtml(part) {
+  const audit = infoPayload && infoPayload.audit;
+  if (!audit) {
+    return '<div class="fit-verdict unverified"><b>UNVERIFIED</b> · no attached fit audit</div>';
+  }
+  const proof = audit.proof || {};
+  const issues = (audit.issues || []).filter(issue => (issue.parts || []).includes(part.id));
+  const pathIssues = (audit.paths || []).filter(row =>
+    row.moving === part.id || row.other === part.id);
+  const finalIssues = issues.filter(issue =>
+    issue.code !== 'path-collision' && issue.code !== 'unresolved-path-clearance');
+  const fitOk = finalIssues.length === 0;
+  const pathOk = pathIssues.length === 0;
+  const tol = proof.volume_tolerance_fen3 ?? 0.01;
+  const joints = (audit.joints || []).filter(joint =>
+    joint.part === part.id || joint.mate === part.id).length;
+  return `<div class="fit-verdict ${fitOk && pathOk ? 'pass' : 'fail'}">` +
+    `<b>${fitOk ? 'SEATED FIT PASS' : 'SEATED FIT FAIL'}</b> · ${joints} declared interface(s)<br>` +
+    `<span>${fitOk
+      ? `No material overlap above ${esc(tol)} fen³; contact rows below report the real face measure.`
+      : `${finalIssues.length} blocking seated issue(s); open Full proof for exact diagnostics.`}</span><br>` +
+    `<b>${pathOk ? 'PATH PASS' : 'PATH FAIL'}</b> · continuous swept bounds + dynamic SAT<br>` +
+    '<span>Fit view: selected solid opaque, direct mates translucent, unrelated timbers ghosted.</span></div>';
+}
+
 export function resetInfo() {
   lastPart = null;
   const info = el('info');
@@ -205,7 +230,7 @@ export function renderInfo(part) {
     `<button id="mmToggle" class="mini${mmOn ? ' on' : ''}" type="button">fen ⇄ mm</button></div>` +
     `<div class="identity">${esc(part.id)} · install ${part.step + 1} / ${infoPayload.parts.length} · ` +
     `inventory ${esc(part.inventory?.type || part.type)} × ${esc(part.inventory?.units ?? 1)}</div>` +
-    `<p class="role">${esc(part.role)}</p>${limitation}` +
+    `<p class="role">${esc(part.role)}</p>${limitation}` + fitVerdictHtml(part) +
     `<div class="motion-readout"><b>${esc(part.motion_kind || 'path')}</b> · ` +
     `${Math.max(0, path.length - 1)} verified segment(s)<br>` +
     `seated → ${esc(path.map(point => `[${point.map(value => +value.toFixed(2)).join(', ')}]`).join(' → '))}</div>` +
@@ -265,7 +290,8 @@ export function renderProof(payload) {
     `<div class="eyebrow">strict proof</div><div class="proof-result"><span class="proof-dot ${audit.ok && !unsafe ? 'ok' : 'bad'}"></span>` +
     `<b>${audit.ok && !unsafe ? 'All contracts pass' : unsafe ? 'Unsafe proposal loaded' : 'Release blocked'}</b></div>` +
     `<div id="proofNumbers">${audit.counts.errors} errors · ${audit.counts.path_issues} path issues<br>` +
-    `${proof.solid_pairs_checked || 0} solid pairs · ${proof.motion_segments_checked || 0} swept segments</div>` +
+    `${proof.solid_pairs_checked || 0} solid pairs · ${proof.motion_segments_checked || 0} swept segments<br>` +
+    `threshold ${proof.volume_tolerance_fen3 ?? 0.01} fen³</div>` +
     `<button id="proofBtn" type="button">查看完整证明 Full proof</button>`;
 
   const inventory = audit.inventory || {};
@@ -288,7 +314,11 @@ export function renderProof(payload) {
     `<div><b>${proof.motion_paths_checked || 0}</b><span>continuous paths</span></div></div>` +
     issues +
     `<h3>Juan 17 inventory</h3><table><thead><tr><th>type</th><th>required</th><th>generated</th><th></th></tr></thead><tbody>${inventoryRows}</tbody></table>` +
-    `<div class="proof-kernel"><b>Solid kernel</b><br>${esc(proof.solid_kernel)}<br><b>Contacts</b><br>${esc(proof.contacts)}<br><b>Motion</b><br>${esc(proof.paths)}<br><b>Policy</b><br>${esc(proof.unsafe_policy)}</div>`;
+    `<div class="proof-kernel"><b>Solid kernel</b><br>${esc(proof.solid_kernel)}<br>` +
+    `<b>Release threshold</b><br>${esc(proof.volume_tolerance_fen3 ?? 0.01)} fen³ overlap; ${esc(proof.contact_tolerance_fen ?? 0.05)} fen contact tolerance<br>` +
+    `<b>Contacts</b><br>${esc(proof.contacts)}<br><b>Motion</b><br>${esc(proof.paths)}<br>` +
+    `<b>Independent render-mesh cross-check</b><br><a href="../references/render_mesh_audit.json" target="_blank">Open checked CSG/sampled-motion report</a><br>` +
+    `<b>Policy</b><br>${esc(proof.unsafe_policy)}</div>`;
 }
 
 export function renderLegend(counts, total) {
@@ -305,6 +335,8 @@ export function renderAbout(meta) {
     '<p>Fen geometry is authoritative. The interface never promotes millimetre display conversions, comparison projects, or animation spacing into historical evidence.</p>' +
     '<p><a href="../references/REFERENCES.md" target="_blank">Research ledger and modeling decisions</a><br>' +
     '<a href="../references/sources.json" target="_blank">Machine-readable source catalog</a><br>' +
+    '<a href="../docs/COMPONENT_COMPARISON_MATRIX.md" target="_blank">Every-component source/comparison matrix</a><br>' +
+    '<a href="../references/render_mesh_audit.json" target="_blank">Independent render-mesh collision report</a><br>' +
     '<a href="../docs/COMPETITOR_AUDIT.md" target="_blank">Independent implementation audit</a></p>';
 }
 

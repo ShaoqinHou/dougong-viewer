@@ -137,6 +137,11 @@
   #info .role { margin: 9px 0; line-height: 1.5; }
   .evidence-badge { display: inline-block; margin: 3px 3px 3px 0; padding: 2px 6px; color: #f1d7aa; background: rgba(210,170,104,.11); border: 1px solid rgba(210,170,104,.32); font-size: 9px; text-transform: uppercase; letter-spacing: .05em; }
   .motion-readout { margin: 9px 0; padding-left: 9px; border-left: 2px solid var(--teal); color: #c9e9ea; font-size: 11px; }
+  .fit-verdict { margin: 9px 0; padding: 8px 9px; font-size: 10px; line-height: 1.55; border: 1px solid var(--line-strong); background: rgba(255,255,255,.025); }
+  .fit-verdict.pass { color: #c8edc8; border-color: rgba(137,198,138,.45); background: rgba(58,112,61,.14); }
+  .fit-verdict.fail { color: #ffd0c8; border-color: rgba(239,131,109,.58); background: rgba(134,44,29,.2); }
+  .fit-verdict.unverified { color: var(--warn); }
+  .fit-verdict span { color: var(--muted); }
   .joint-title, .spath-title, .source-title { margin-top: 12px; color: var(--gold); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .joint-row { display: block; width: 100%; margin-top: 5px; padding: 7px; text-align: left; background: rgba(255,255,255,.025); }
   .joint-row b { display: block; font-weight: 500; }
@@ -298,7 +303,7 @@
   <div class="hud-actions">
     <button id="reframe" title="Frame the current model">取景 Frame</button>
     <button id="gridBtn" title="Toggle jump lattice">格网 Grid</button>
-    <button id="inspectBtn" class="on" aria-pressed="true" title="Show selected part path and joint mates">接口 Joints</button>
+    <button id="inspectBtn" class="on" aria-pressed="true" title="Isolate selected part, mating surfaces, and its verified path">贴合 Fit</button>
     <button id="edu" title="Trace support to the base">传力 Load</button>
     <button id="labels" title="Toggle bilingual labels">标注 Labels</button>
     <button id="paramBtn">参数 Build</button>
@@ -314,7 +319,7 @@
     <h1 id="modelName">加载中…</h1>
     <p id="modelScope"></p>
     <div id="modelStats"></div>
-    <div id="dirChip"><b>内 interior</b> −X &nbsp;←&nbsp; 柱心 &nbsp;→&nbsp; +X <b>外 eave</b></div>
+    <div id="dirChip"><b>内 interior</b> −X &nbsp;←&nbsp; 栌斗基线 &nbsp;→&nbsp; +X <b>外 eave</b></div>
   </section>
   <section id="proofSummary" class="rail-section"></section>
   <section id="legend" class="rail-section"></section>
@@ -364,7 +369,7 @@
 </section>
 
 <section id="eduNote" class="floating-panel">
-  <b>传力路径 Load path</b><br>沿真实承压合同追踪所选构件至栌斗。实线是实测接触；虚线只表示明确标注的外部建筑接口。
+  <b>传力路径 Load path</b><br>沿真实承压合同追踪所选构件至栌斗与阑额外部接口。实线是实测接触；虚线只表示明确标注的外部建筑接口。
 </section>
 <section id="chainBar" class="floating-panel">
   <div class="bar-row"><button id="chainPrev">←</button><span id="chainProg"></span><button id="chainNext">→</button></div><div id="chainCap"></div>
@@ -375,6 +380,6 @@
 
 <div id="loading"><div class="spin"></div><div class="msg">加载中 loading…</div></div>
 <div id="error"></div>
-<script type="module" src="./src/main.js?v=20260719-renderfix1"></script>
+<script type="module" src="./src/main.js?v=20260719-fitaudit1"></script>
 </body>
 </html>

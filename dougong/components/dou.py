@@ -316,8 +316,9 @@ class Dou(Component):
 def ludou() -> Dou:
     return Dou(
         "ludou", "栌斗",
-        "Base dou bearing block on the column/普拍方: 32×32, er/ping/qi 8/4/8, "
-        "cross mouth 10×8, bottom inset four fen. [ref §2]",
+        "Base dou bearing block: 32×32, er/ping/qi 8/4/8, cross mouth "
+        "10×8, bottom inset four fen. In this external-eave intermediate "
+        "scope it bears on the 阑额 lan'e architrave. [refs §2, §5]",
         source_ids=("YZF-J4-DOU", "YZF-J4-BAOER"),
         face_l=32, face_w=32, cross_notch=True, er_h=8, ping_h=4,
         qi_h=8, sha=4, qi_concavity=1.0, qi_segments=3,

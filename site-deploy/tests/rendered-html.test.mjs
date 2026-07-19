@@ -43,7 +43,8 @@ test("static hosting advertises the custom generator as offline", async () => {
 test("audited viewer assets are staged", async () => {
   const index = await readFile(new URL("../public/viewer/index.html", import.meta.url), "utf8");
   assert.match(index, /宋式斗栱构造实验室/);
-  assert.match(index, /20260719-renderfix1/);
+  assert.match(index, /20260719-fitaudit1/);
+  assert.match(index, /贴合 Fit/);
   assert.match(index, /property="og:image" content="\/viewer\/og\.png"/);
   await Promise.all([
     access(new URL("../public/og.png", import.meta.url)),
@@ -51,5 +52,8 @@ test("audited viewer assets are staged", async () => {
     access(new URL("../public/viewer/data_puzuo4.js", import.meta.url)),
     access(new URL("../public/viewer/data_puzuo8.js", import.meta.url)),
     access(new URL("../public/viewer/vendor/three/three.module.js", import.meta.url)),
+    access(new URL("../public/references/REFERENCES.md", import.meta.url)),
+    access(new URL("../public/references/render_mesh_audit.json", import.meta.url)),
+    access(new URL("../public/docs/COMPONENT_COMPARISON_MATRIX.md", import.meta.url)),
   ]);
 });

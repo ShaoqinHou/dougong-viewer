@@ -18,7 +18,8 @@ The requested visual reference,
 [`CCTV-GUGONG-100-19`](https://www.youtube.com/watch?v=n2KIW1PO3DM), is used
 for the communication goal of legible piece-by-piece disassembly; it is not a
 dimensional authority. Independent models are also comparison sources only.
-See [COMPETITOR_AUDIT.md](../docs/COMPETITOR_AUDIT.md).
+See [COMPETITOR_AUDIT.md](../docs/COMPETITOR_AUDIT.md) and the
+[every-component matrix](../docs/COMPONENT_COMPARISON_MATRIX.md).
 
 ## §1 材分 modular system
 
@@ -130,6 +131,14 @@ the closed 重栱计心 inventories are presented as release presets. 偷心 and
 other topologies require an explicit unsafe request and remain red until a
 source-backed inventory and every physical contract pass.
 
+The same sequence text distinguishes the base building context. An external
+eave intermediate set (外檐补间铺作) seats its ludou on the 阑额 *lan'e*
+architrave. 普拍方 is named later for the separate 平坐/flat-platform context.
+Accordingly, released bracket sets expose `lane_architrave` at the ludou
+bottom; `pupaifang` remains a registered building component but is not emitted
+under this scope. This corrects the project's earlier ambiguous
+“column/普拍方” label.
+
 ## §6 Tie and cap timbers
 
 Primary source pages: [`YZF-J5-TIMU`](https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E4%BA%94%E5%8D%B7),
@@ -141,7 +150,9 @@ Primary source pages: [`YZF-J5-TIMU`](https://zh.wikisource.org/wiki/%E7%87%9F%E
   its outer end is solved from the eave line rather than centred at the wall.
 - `liaoyanfang`: 30×10 section; length is the building/bay parameter.
 - `zhutoufang`, `luohanfang`, `suantifang`, `sufang`, and `pupaifang` share the
-  cai-fen tie grammar but remain distinct registered identities and roles.
+  cai-fen tie grammar but remain distinct registered identities and roles;
+  `pupaifang` belongs to the flat-platform building context, not the released
+  external-intermediate assembly.
 
 ## §7 Contacts, joinery, and resting places
 
@@ -161,6 +172,14 @@ a subtracted channel.
 The final-fit audit also rejects positive-volume solid intersections,
 undeclared contacts, insufficient interface area, unsupported parts, missing
 parts, unresolved evidence, and inventory mismatches.
+
+The material-overlap release threshold is `0.01 fen³`; contact-coordinate
+tolerance is `0.05 fen`. These are numerical tolerances, not intended gaps.
+Tiny CSG residues below the threshold remain disclosed. A second independent
+gate rebuilds the exact viewer triangles with Trimesh/Manifold, checks every
+shell for watertight consistent winding, performs final-state CSG, and samples
+every exported motion segment. Its checked artifact is
+[`render_mesh_audit.json`](render_mesh_audit.json).
 
 ## §8 Closed inventory and plates
 
@@ -210,8 +229,8 @@ decisions, not Song dimensions.
 - The exact modern millimetre conversion is unresolved. The optional ruler
   uses the conventional 31.2 mm/cun approximation for display only; fen
   geometry and all audits are unaffected.
-- Context column/roof shapes in the teaching view are visibly marked as
-  schematic external interfaces, not bracket-set components.
+- Context lan'e/roof shapes in the teaching view are visibly marked as
+  external interfaces, not bracket-set inventory components.
 
 ## Reproducible release checks
 
@@ -220,9 +239,12 @@ pytest -q
 npm --prefix viewer test
 python scripts/verify_report.py
 python scripts/export_all.py
+pip install -r requirements-audit.txt
+python scripts/verify_render_meshes.py --write
 ```
 
 `scripts/export_all.py` refuses to publish a dataset with any strict error.
 The payload exposes proof counts for checked parts, solid pairs, joint
 contracts, load joints, motion paths, and swept segments; zero errors and zero
-warnings are required for a canonical release.
+warnings are required for a canonical release. The independent render audit
+must also report zero topology errors, boolean failures, and material overlaps.

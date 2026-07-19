@@ -1,17 +1,28 @@
 # Independent Dougong Assembly Lab audit
 
-Audited 2026-07-18/19 after its major revision:
+Audited again 2026-07-19 after its major revision:
 [live site](https://song-dougong-lab.houshaoqin.chatgpt.site/) · comparison
-source ID `COMPARISON-LAB-2026-07`. The inspected local source snapshot was
-commit `9706488` (`feat: harden Song dougong assembly and guided UX`). This is
-a comparative implementation, not historical evidence.
+source ID `COMPARISON-LAB-2026-07`. The current live asset hashes, controls,
+ledger and selected-part values are committed in
+[`competitor_current_2026-07-19.json`](../references/competitor_current_2026-07-19.json).
+The earlier inspected local source snapshot was commit `9706488`; the live
+assets were re-read rather than assumed unchanged. This is a comparative
+implementation, not historical evidence. The exhaustive type-by-type result
+is in [the component matrix](COMPONENT_COMPARISON_MATRIX.md).
+
+Current live JavaScript fingerprints:
+
+- `assembly-CA-J4Lpn.js` — `d1b4b7af…35a0`
+- `DougongLab-DRBtlEdM.js` — `21e45983…bc6`
+- `DougongViewport-BBTVU6sU.js` — `445a9292…39e7`
 
 ## What was exercised
 
 The live site was used at desktop width as a first-time visitor, not only read
 from source. The audit covered:
 
-- initial six-puzuo assembled state (49 objects);
+- initial six-puzuo assembled state (49 objects), then `Intermediate` at the
+  same six-puzuo/double/registered settings (50 objects);
 - full explode and intermediate assembly progress;
 - guided steps 1 and 4;
 - eight-puzuo, intermediate, single-gong, and open-heart controls;
@@ -19,9 +30,10 @@ from source. The audit covered:
 - visible verification state after changing topology;
 - geometry/validation/motion implementation behind those interactions.
 
-The site loaded successfully in this revision. Its default six-puzuo payload
+The site loaded successfully in this revision. Its six-puzuo column payload
 showed 49 named objects: two `xiaang`, a separate `huatouzi`, one `AngShuan`,
-and one unsplit `Shuaitou`. The selected `xiaang-01` inspector reported a
+and one unsplit `Shuaitou`; `Intermediate` adds one `pupaifang`. The selected
+`xiaang-01` inspector in that matched 50-part build reported a
 168-fen straight-prism stock, a single insertion vector near
 `[0, .84, -.54]`, zero lap clearance, and qualitative join sentences rather
 than measured mate faces.
@@ -94,6 +106,20 @@ eight-puzuo and two physical restraint pins while preserving their counted
 inventory identity: [juan 17](https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%8D%81%E4%B8%83%E5%8D%B7),
 [plate 14-1](https://tjhsieh.github.io/yingzaofashi/webgl1/stl_14-1.html).
 
+The matched six-puzuo ledger also emits 18 rather than 20 `sandou`, 3 rather
+than 4 `guazigong`, 4 rather than 5 `mangong`, and zero rather than 5
+`qixindou`; it omits the two counted `anqi`. Its two 168-fen lower angs do not
+match the prescribed 240/150 stocks. These are source-inventory differences,
+not preferences about presentation.
+
+### 6. “Intermediate” uses the wrong base context
+
+Juan 4 says an external-eave intermediate set seats its ludou on the 阑额
+lan'e. The live `Intermediate` option instead inserts a `pupaifang`. 普拍方 is
+described in the separate 平坐 context later in the sequence. Our own earlier
+column/普拍方 wording had the same ambiguity; this audit caused us to correct
+the model port and teaching geometry to a horizontal lan'e architrave.
+
 ## Visual/UX findings
 
 - The initial dark presentation is coherent and more immediately legible than
@@ -120,6 +146,8 @@ inventory identity: [juan 17](https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%
 | one object conflates stock/pieces | explicit physical instances plus `inventory_type`/fractional `inventory_units` |
 | inspector lacks proof | selected path, mates, measured areas, evidence grades, limitations, source links, and full audit panel |
 | unrestricted green variants | only canonical closed inventories are presets; other builds are rejected or explicitly unsafe/red |
+| visually dense contact inspection | selected solid stays opaque, direct joint mates become translucent, and unrelated parts are ghosted |
+| renderer could diverge from analytic proof | exact exported triangles receive a second Manifold CSG/topology/sampled-path release audit |
 
 ## Verdict
 
@@ -128,3 +156,6 @@ especially after its revision. Its architecture is not sufficient for the
 required physical claim. It demonstrates a graph-driven parametric
 visualization; this project must demonstrate a source-backed assembly of
 finished solids with explicit interfaces and reversible collision-free motion.
+Its current animation is procedural only in the weak sense that a stored
+vector is scaled: it is not dynamically generated from clearance geometry and
+is not collision-verified.

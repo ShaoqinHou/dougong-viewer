@@ -113,6 +113,8 @@ def test_part_identity_and_params():
     assert comp.hanzi == "栌斗" and comp.type_name == "ludou"
     assert comp.dims_fen["face_l"] == 32.0
     assert "斗" in comp.role or "block" in comp.role
+    assert "lan'e" in comp.role
+    assert "flat-platform" in create("pupaifang").role
 
 
 def test_dou_dimensions_per_yzf():

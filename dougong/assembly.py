@@ -3741,7 +3741,10 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
         if not p.jixin:
             unresolved.append("偷心 variant is outside the strict external-eave inventory")
 
-    ludou = B.add(create("ludou"), "ludou", (0.0, 0.0, 0.0), note="普拍方/柱 port")
+    ludou = B.add(
+        create("ludou"), "ludou", (0.0, 0.0, 0.0),
+        note="阑额 lan'e external-support port",
+    )
     nidao = B.add(create("nidaogong"), "nidaogong",
                   (0.0, 0.0, LUDOU_SEAT), rz=90)
     _fit_baoer(nidao, ludou)
@@ -4256,7 +4259,7 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
     return BracketSet(
         p.type_name, p, B.parts, B.joints, _inventory(n), unresolved,
         external_interfaces=[
-            {"id": "column_or_pupaifang", "part": ludou.instance_id,
+            {"id": "lane_architrave", "part": ludou.instance_id,
              "face": "ludou_bottom", "source_ids": ["YZF-J4-SEQUENCE"]},
             {"id": "roof_eave", "part": terminal["o"]["top_tie"].instance_id,
              "face": "top", "source_ids": ["YZF-J5-LIAOYANFANG"]},

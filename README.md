@@ -13,19 +13,25 @@ collision-checked assembly path.
 - 29 registered parametric component types; canonical assemblies contain 34,
   54, 65, 87, and 106 physical pieces.
 - Closed juan-17 inventories for canonical 重栱计心 four–eight-puzuo sets.
-- Final solids with zero positive-volume interpenetrations and no unexplained
-  contacts.
+- Final solids with no material interpenetration above the declared 0.01-fen³
+  threshold and no unexplained contacts; sub-threshold CSG residues are
+  disclosed, not rounded away.
 - Positive measured surface area for every load-bearing joint; a line or point
   is never silently treated as a bearing face.
 - Continuous dynamic-SAT proof of every motion segment against seated and
   already parked pieces.
 - The Python and browser viewers consume the same generated, arc-length
   interpolated paths.
+- A second release gate reconstructs the exact shipped render triangles,
+  checks watertight winding, runs final Manifold CSG, and samples every path
+  segment independently of the analytic kernel.
 
 Evidence, links, non-claims, and exact limitations are in
 [references/REFERENCES.md](references/REFERENCES.md). Stable machine-readable
 source records are in [references/sources.json](references/sources.json). The
 latest independent-project review is [docs/COMPETITOR_AUDIT.md](docs/COMPETITOR_AUDIT.md).
+The matched audit of all 29 registered types is
+[docs/COMPONENT_COMPARISON_MATRIX.md](docs/COMPONENT_COMPARISON_MATRIX.md).
 
 ## Run and verify
 
@@ -34,6 +40,8 @@ pytest -q
 npm --prefix viewer test
 python scripts/verify_report.py
 python scripts/export_all.py
+pip install -r requirements-audit.txt
+python scripts/verify_render_meshes.py --write
 python tools/serve.py 8017
 ```
 
@@ -97,6 +105,7 @@ viewer/
 references/
   REFERENCES.md     human-readable research decisions and limitations
   sources.json      stable source-ID catalogue used by payloads
+  render_mesh_audit.json  independent exact-render collision artifact
 ```
 
 New palace systems can register another `Component`, emit `PartInstance`s and

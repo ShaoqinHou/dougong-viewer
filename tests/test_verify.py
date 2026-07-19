@@ -18,6 +18,8 @@ def test_every_canonical_set_passes_the_complete_release_audit(
             len(part.assembly_path) - 1 for part in bs.parts
         )
         assert report.proof["solid_pairs_checked"] == len(bs.parts) * (len(bs.parts) - 1) // 2
+        assert report.proof["volume_tolerance_fen3"] == 0.01
+        assert report.proof["contact_tolerance_fen"] == 0.05
 
 
 def test_room_fit_variant_passes_identical_strict_contracts(

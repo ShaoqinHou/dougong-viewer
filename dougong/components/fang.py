@@ -335,8 +335,10 @@ def suantifang(length: float = 150.0) -> Fang:
 def pupaifang(length: float = 150.0) -> Fang:
     return Fang(
         "pupaifang", "普拍方",
-        "Continuous wall-head bearing timber below the ludou; exposed as an "
-        "external building-system interface in the bracket module. [ref §7]",
+        "Continuous bearing timber for the flat-platform/pingzuo context. It "
+        "is a registered building-system interface, but is not emitted below "
+        "the external-eave intermediate set, whose ludou sits on 阑额. "
+        "[refs §5, §6]",
         source_ids=("YZF-J4-SEQUENCE",), length=length,
         inventory_units=0.0,
     )

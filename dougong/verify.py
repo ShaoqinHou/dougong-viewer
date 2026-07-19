@@ -1400,7 +1400,7 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
             ))
 
     # Every structural part needs a passing support contract.  Pins are
-    # restraints, while the ludou is the explicit column interface.
+    # restraints, while the ludou is the explicit 阑额/building interface.
     for part in parts:
         if part.component.type_name == "ludou" or part.motion_kind == "pin-slide":
             continue
@@ -1481,6 +1481,8 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
         "contacts": "analytic planar face area; line/point contact is zero",
         "paths": "continuous swept bounds plus dynamic SAT; no keyframe sampling",
         "unsafe_policy": "only the API/viewer allow explicit unsafe override",
+        "volume_tolerance_fen3": tol,
+        "contact_tolerance_fen": CONTACT_TOL,
         "parts_checked": len(parts),
         "solid_pairs_checked": len(parts) * (len(parts) - 1) // 2,
         "joint_contracts_checked": len(getattr(bracket_set, "joints", [])),

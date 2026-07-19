@@ -45,7 +45,7 @@
   },
   "external_interfaces": [
    {
-    "id": "column_or_pupaifang",
+    "id": "lane_architrave",
     "part": "part000_ludou",
     "face": "ludou_bottom",
     "source_ids": [
@@ -1277,6 +1277,8 @@
     "contacts": "analytic planar face area; line/point contact is zero",
     "paths": "continuous swept bounds plus dynamic SAT; no keyframe sampling",
     "unsafe_policy": "only the API/viewer allow explicit unsafe override",
+    "volume_tolerance_fen3": 0.01,
+    "contact_tolerance_fen": 0.05,
     "parts_checked": 65,
     "solid_pairs_checked": 2080,
     "joint_contracts_checked": 148,
@@ -1412,7 +1414,7 @@
    "title": "Dougong Assembly Lab — independent comparison implementation",
    "url": "https://song-dougong-lab.houshaoqin.chatgpt.site/",
    "kind": "comparative",
-   "location": "live revision audited 2026-07-18; not a historical authority"
+   "location": "live major revision re-audited 2026-07-19; exact asset hashes in references/competitor_current_2026-07-19.json; not a historical authority"
   }
  },
  "audit": {
@@ -5508,6 +5510,8 @@
    "contacts": "analytic planar face area; line/point contact is zero",
    "paths": "continuous swept bounds plus dynamic SAT; no keyframe sampling",
    "unsafe_policy": "only the API/viewer allow explicit unsafe override",
+   "volume_tolerance_fen3": 0.01,
+   "contact_tolerance_fen": 0.05,
    "parts_checked": 65,
    "solid_pairs_checked": 2080,
    "joint_contracts_checked": 148,
@@ -5532,7 +5536,7 @@
    "name": "栌斗 ludou",
    "type": "ludou",
    "hanzi": "栌斗",
-   "role": "Base dou bearing block on the column/普拍方: 32×32, er/ping/qi 8/4/8, cross mouth 10×8, bottom inset four fen. [ref §2]",
+   "role": "Base dou bearing block: 32×32, er/ping/qi 8/4/8, cross mouth 10×8, bottom inset four fen. In this external-eave intermediate scope it bears on the 阑额 lan'e architrave. [refs §2, §5]",
    "dims": {
     "face_l": 32,
     "face_w": 32,
@@ -5635,7 +5639,7 @@
      162.75
     ]
    ],
-   "note": "普拍方/柱 port",
+   "note": "阑额 lan'e external-support port",
    "mesh": {
     "name": "ludou",
     "vertices": [

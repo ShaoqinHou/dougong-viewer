@@ -44,3 +44,6 @@ next-env.d.ts
 /work/
 /public/viewer/
 /public/og.png
+/public/references/
+/public/docs/
+/preview*.log

@@ -1,0 +1,103 @@
+{
+  "schema": "dougong.comparison-capture.v1",
+  "captured_on": "2026-07-19",
+  "authority": "comparative-only; never used as historical dimensional evidence",
+  "site": "https://song-dougong-lab.houshaoqin.chatgpt.site/",
+  "assets": {
+    "assembly-CA-J4Lpn.js": {
+      "bytes": 30580,
+      "sha256": "d1b4b7af415572c76f93268606bfdcfa75f0377c6ffded8b55214a96985735a0"
+    },
+    "DougongLab-DRBtlEdM.js": {
+      "bytes": 19668,
+      "sha256": "21e45983c5617f132175e7a032998ac8695516af3634f34c00dfbc8ff5068bc6"
+    },
+    "DougongViewport-BBTVU6sU.js": {
+      "bytes": 551597,
+      "sha256": "445a92926d09daacd56db8c501bb45cd4e6664e1a1bae2a7527f1be4657239e7"
+    }
+  },
+  "matched_configuration": {
+    "puzuo": 6,
+    "placement": "Intermediate",
+    "gong_mode": "double",
+    "heart_mode": "registered",
+    "parts": 50,
+    "note": "The 49-part Column build gains one pupaifang in Intermediate mode."
+  },
+  "selected_xiaang_01": {
+    "order": "11/50",
+    "length_fen": 168,
+    "width_fen": 10,
+    "height_fen": 15,
+    "rise_fen": 42,
+    "projection_fen": 23,
+    "tip_fen": 2,
+    "insertion_vector": [0, 0.84, -0.54],
+    "lap_clearance_fen": 0,
+    "declared_support_chain": ["xiaang", "huagong", "ludou"],
+    "contact_measurement": "qualitative join text only"
+  },
+  "matched_generated_ledger": {
+    "column_parts": 49,
+    "intermediate_parts": 50,
+    "column_family_counts": {
+      "dou": 24,
+      "gong": 12,
+      "ang_or_head": 4,
+      "fang": 7,
+      "angshuan": 1,
+      "timu": 1
+    },
+    "named_counts_relevant_to_juan17": {
+      "ludou": 1,
+      "jiaohudou": 5,
+      "sandou": 18,
+      "qixindou": 0,
+      "nidaogong": 1,
+      "huagong_generic": 2,
+      "guazigong": 3,
+      "mangong": 4,
+      "linggong": 2,
+      "xiaang": 2,
+      "huatouzi": 1,
+      "shuaitou_unsplit": 1,
+      "anqi": 0,
+      "angshuan": 1,
+      "pupaifang_in_intermediate_mode": 1
+    }
+  },
+  "validator": {
+    "observed_checks": [
+      "unique part ids",
+      "valid connectsTo/source ids",
+      "finite transforms",
+      "bottom-up graph ordering and reachability",
+      "jumps = puzuo - 3",
+      "outer sequence counts",
+      "positive runs no greater than 30 fen",
+      "ang drop bounds",
+      "heart placement",
+      "presence of ludou, linggong, and liaoyanfang"
+    ],
+    "not_observed": [
+      "solid-solid final intersections",
+      "contact dimension or area",
+      "undeclared contact",
+      "load-face support",
+      "continuously swept collision"
+    ]
+  },
+  "motion": {
+    "algorithm": "one straight insertionVector scaled by insertionDistance plus clearanceFen",
+    "dynamic_collision_planning_observed": false,
+    "continuous_collision_verification_observed": false
+  },
+  "catalog_types": [
+    "huagong", "nidaogong", "guazigong", "linggong", "mangong",
+    "ludou", "jiaohudou", "qixindou", "sandou", "pingpandou",
+    "xiaang", "shangang", "shuaitou", "huatouzi", "angshuan",
+    "xiewedge", "qi", "sufang", "zhutoufang", "luohanfang",
+    "liaoyanfang", "chenfangtou", "timu", "pupaifang", "generic timber"
+  ]
+}

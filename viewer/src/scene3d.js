@@ -1,13 +1,13 @@
 // scene3d.js — all three.js-dependent code: renderer, meshes, explode
 // placement, camera framing, picking, and the educational mode: primary-chain
 // routes (raised arc arrows outside the timber), bilingual 3D labels
-// (CSS2D), context column/roof, schematic styling.
+// (CSS2D), context lan'e/roof, schematic styling.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { colorOf, glossOf } from './glossary.js?v=20260719-renderfix1';
-import { partPosition } from './state.js?v=20260719-renderfix1';
-import { CTX, partAABB, contactPoints, primaryChain } from './educhain.js?v=20260719-renderfix1';
+import { colorOf, glossOf } from './glossary.js?v=20260719-fitaudit1';
+import { partPosition } from './state.js?v=20260719-fitaudit1';
+import { CTX, partAABB, contactPoints, primaryChain } from './educhain.js?v=20260719-fitaudit1';
 
 function triangulate(faces) {
   const idx = [];
@@ -17,7 +17,7 @@ function triangulate(faces) {
 
 // Link colors: warm yellow family, far from the wood palette so pixel tests
 // can tell arrow pixels apart from timber. graph = recorded contact,
-// inferred = canonical bridge (dashed), ctx = roof/column context hops.
+// inferred = canonical bridge (dashed), ctx = roof/lan'e context hops.
 const LINK_COLOR = { graph: 0xffc107, inferred: 0xffe082, ctx: 0xffd54f };
 const LINK_LIGHT = 0xffd94f;          // pulse target (stays in the yellow band
                                       // so pixel tests match at any phase)
@@ -282,26 +282,27 @@ export class Scene3D {
   _buildContext(data) {
     this.ctxGroup = new THREE.Group();
     this.ctxFrameObjs = [];
-    // column (示意 context, not a YZF member): a square post standing directly
-    // UNDER the 栌斗 (its bottom face is at world z=0): flat desaturated
-    // material + dashed 12-edge outline — a schematic, not a timber part
+    // 阑额 lan'e (external context, not counted in the bracket inventory):
+    // juan 4 explicitly says an external-eave intermediate ludou sits on the
+    // lan'e. Render a horizontal wall-axis architrave, never a misleading
+    // column or 普拍方, and mark it as contextual rather than a generated part.
     const ludou = data.parts.find(p => p.type === 'ludou');
     const zBase = ludou ? this.boxes.get(ludou.id).min[2] : 0;
-    const colH = 100;
-    const colGeo = new THREE.BoxGeometry(26, 26, colH);
-    const col = new THREE.Mesh(colGeo, new THREE.MeshStandardMaterial({
+    const laneGeo = new THREE.BoxGeometry(22, 150, 18);
+    const lane = new THREE.Mesh(laneGeo, new THREE.MeshStandardMaterial({
       color: 0x5c6672, roughness: 0.95, flatShading: true, transparent: true, opacity: 0.55 }));
-    col.position.set(0, 0, zBase - colH / 2);
-    this.ctxGroup.add(col);
-    const colEdges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(colGeo),
+    lane.position.set(0, 0, zBase - 9);
+    this.ctxGroup.add(lane);
+    const laneEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(laneGeo),
       new THREE.LineDashedMaterial({ color: 0xaab4c0, dashSize: 4, gapSize: 3 }));
-    colEdges.computeLineDistances();
-    colEdges.position.copy(col.position);
-    this.ctxGroup.add(colEdges);
-    this.ctxFrameObjs.push(col, colEdges);
-    this._makeCtxLabel('柱 column · 示意 context<br><span>非 YZF 构件 not a YZF member</span>',
-      [26, 0, zBase - colH * 0.55]);
+    laneEdges.computeLineDistances();
+    laneEdges.position.copy(lane.position);
+    this.ctxGroup.add(laneEdges);
+    this.ctxFrameObjs.push(lane, laneEdges);
+    this._makeCtxLabel("阑额 lan'e · 外部承托 external support<br>" +
+      '<span>YZF 补间铺作 base · not counted in bracket inventory</span>',
+      [24, -58, zBase - 10]);
 
     // roof slab hint, held clearly above the eave tie (context)
     const ly = data.parts.find(p => p.type === 'liaoyanfang');
@@ -338,7 +339,7 @@ export class Scene3D {
   }
 
   // Jump-lattice floor grid (跳档): schematic lines on the z≈0 plane, one
-  // every 30 分 along X (the jump rhythm), the column line x = 0 highlighted
+  // every 30 分 along X (the jump rhythm), the ludou base line x = 0 highlighted
   // in the accent color. Independent of the edu context; toggleable via
   // setGridVisible. Styled to match the edu schematic language.
   _buildGrid(data) {
@@ -369,7 +370,7 @@ export class Scene3D {
         color, transparent: true, opacity }));
     };
     this.gridGroup.add(mk(plain, 0x394050, 0.45));
-    this.gridGroup.add(mk(hi, 0xc8a25a, 0.9));    // 柱列线 column line x = 0
+    this.gridGroup.add(mk(hi, 0xc8a25a, 0.9));    // 栌斗基线 x = 0
     this.gridGroup.visible = this.gridOn;
     this.scene.add(this.gridGroup);
   }
@@ -413,11 +414,11 @@ export class Scene3D {
       const p0 = this.roofAnchor ? this.roofAnchor.clone() : new THREE.Vector3(cx, 0, b.max[2] + 14);
       return [p0, new THREE.Vector3(cx, -40, b.max[2])];
     }
-    if (l.to === CTX.column) {
-      // from the 栌斗's underside, bulging out past the column's silhouette
+    if (l.to === CTX.lane) {
+      // from the 栌斗's underside into the contextual lan'e top face
       const b = this.boxes.get(l.from);
       return [new THREE.Vector3((b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, b.min[2]),
-              new THREE.Vector3(14, 0, -34)];
+              new THREE.Vector3(0, -18, b.min[2] - 9)];
     }
     const [p, q] = contactPoints(this.boxes.get(l.from), this.boxes.get(l.to));
     return [new THREE.Vector3(...p), new THREE.Vector3(...q)];
@@ -539,9 +540,28 @@ export class Scene3D {
     }
     const activeId = (this.eduMode && this.route && this.routeMode === 'chain')
       ? (this.route.nodes[this.activeStep] || {}).id : null;
+    // Fit mode is deliberately aggressive: keep the selected solid opaque,
+    // make its declared mates translucent, and ghost unrelated timbers. This
+    // exposes the actual mating surfaces instead of asking the user to infer
+    // them through a visually dense assembled set. Load-path mode keeps its
+    // own whole-chain styling.
+    const fitFocus = this.inspectionOn && !!this.selectedId && !this.eduMode;
     for (const g of this.groups) {
       const m = g.children[0].material;
       const id = g.userData.id;
+      const selected = id === this.selectedId;
+      const mate = this.inspectionMateIds.has(id);
+      if (fitFocus) {
+        m.transparent = !selected;
+        m.opacity = selected ? 1 : mate ? 0.46 : 0.035;
+        m.depthWrite = selected;
+        g.children[0].renderOrder = selected ? 3 : mate ? 2 : 0;
+      } else {
+        m.transparent = false;
+        m.opacity = 1;
+        m.depthWrite = true;
+        g.children[0].renderOrder = 0;
+      }
       m.color.setHex(this.eduMode && !routeIds.has(id) ? g.userData.eduColor : g.userData.baseColor);
       if (this.guideFocus != null && id === this.guideActiveId) {
         m.emissive.setHex(CHAIN_GLOW);      // strong guide glow (cool blue,
@@ -586,7 +606,7 @@ export class Scene3D {
   // horizon (never from below); per-member camera-space bounds fit the set
   // inside the unobscured viewport without letting long end-on ties dominate.
   // Composition is shifted to clear the HUD (top) and part list (right).
-  // In edu mode the context (roof above, column below) is framed too.
+  // In edu mode the context (roof above, lan'e below) is framed too.
   frame() {
     const box = new THREE.Box3();
     for (const g of this.groups) box.expandByObject(g);
@@ -775,6 +795,16 @@ export class Scene3D {
     this.inspectionOn = !!on;
     this._rebuildInspection();
     this.refreshStyles();
+  }
+
+  inspectionStats() {
+    const dimmed = this.groups.filter(g => g.children[0].material.opacity < 0.1).length;
+    return {
+      selected: this.selectedId,
+      mates: [...this.inspectionMateIds],
+      dimmed,
+      focused: this.inspectionOn && !!this.selectedId && !this.eduMode,
+    };
   }
 
   setEduMode(on) {

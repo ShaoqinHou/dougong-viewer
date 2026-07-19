@@ -1,0 +1,276 @@
+{
+  "schema": "dougong.render-mesh-audit.v1",
+  "generated_at": "2026-07-19T05:40:00.239988+00:00",
+  "method": {
+    "input": "exact triangulated viewer payload meshes",
+    "topology": "trimesh watertight and winding-consistency predicates",
+    "final": "AABB broad phase followed by Manifold exact CSG intersection",
+    "motion": "ten evenly spaced interior samples per exported path segment; independent renderer regression cross-check, not the continuous proof",
+    "continuous_authority": "dougong.verify continuous swept bounds plus dynamic SAT on analytic primitives"
+  },
+  "versions": {
+    "python": "3.12.7",
+    "trimesh": "4.7.4",
+    "manifold3d": "3.1.1"
+  },
+  "thresholds": {
+    "material_overlap_fen3": 0.01,
+    "reported_numeric_epsilon_floor_fen3": 1e-08
+  },
+  "sets": [
+    {
+      "puzuo": 4,
+      "payload": "viewer/data_puzuo4.js",
+      "parts": 34,
+      "topology": {
+        "watertight_parts": 34,
+        "winding_consistent_parts": 34,
+        "errors": []
+      },
+      "final": {
+        "pairs": 561,
+        "broad_phase_candidates": 76,
+        "boolean_pairs": 76,
+        "reported_epsilon_hits": [
+          {
+            "a": "part009_mangong_central",
+            "b": "part003_charu_ang_1",
+            "volume_fen3": 2.861e-05,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part003_charu_ang_1",
+            "b": "part030_shuaitou",
+            "volume_fen3": 4.069e-05,
+            "classification": "numeric-epsilon"
+          }
+        ],
+        "max_overlap_fen3": 4.069e-05
+      },
+      "motion": {
+        "segments": 171,
+        "samples_per_segment": 10,
+        "sampled_interior_states": 1710,
+        "broad_phase_candidates": 100,
+        "boolean_pairs": 100,
+        "reported_epsilon_hits": [],
+        "max_overlap_fen3": 0.0
+      },
+      "boolean_errors": [],
+      "material_overlap_errors": [],
+      "ok": true
+    },
+    {
+      "puzuo": 5,
+      "payload": "viewer/data_puzuo5.js",
+      "parts": 54,
+      "topology": {
+        "watertight_parts": 54,
+        "winding_consistent_parts": 54,
+        "errors": []
+      },
+      "final": {
+        "pairs": 1431,
+        "broad_phase_candidates": 112,
+        "boolean_pairs": 112,
+        "reported_epsilon_hits": [],
+        "max_overlap_fen3": 0.0
+      },
+      "motion": {
+        "segments": 270,
+        "samples_per_segment": 10,
+        "sampled_interior_states": 2700,
+        "broad_phase_candidates": 136,
+        "boolean_pairs": 136,
+        "reported_epsilon_hits": [],
+        "max_overlap_fen3": 0.0
+      },
+      "boolean_errors": [],
+      "material_overlap_errors": [],
+      "ok": true
+    },
+    {
+      "puzuo": 6,
+      "payload": "viewer/data_puzuo6.js",
+      "parts": 65,
+      "topology": {
+        "watertight_parts": 65,
+        "winding_consistent_parts": 65,
+        "errors": []
+      },
+      "final": {
+        "pairs": 2080,
+        "broad_phase_candidates": 152,
+        "boolean_pairs": 152,
+        "reported_epsilon_hits": [
+          {
+            "a": "part060_shuaitou_i",
+            "b": "part009_xiaang_2",
+            "volume_fen3": 0.000237083,
+            "classification": "numeric-epsilon"
+          }
+        ],
+        "max_overlap_fen3": 0.000237083
+      },
+      "motion": {
+        "segments": 325,
+        "samples_per_segment": 10,
+        "sampled_interior_states": 3250,
+        "broad_phase_candidates": 316,
+        "boolean_pairs": 316,
+        "reported_epsilon_hits": [],
+        "max_overlap_fen3": 0.0
+      },
+      "boolean_errors": [],
+      "material_overlap_errors": [],
+      "ok": true
+    },
+    {
+      "puzuo": 7,
+      "payload": "viewer/data_puzuo7.js",
+      "parts": 87,
+      "topology": {
+        "watertight_parts": 87,
+        "winding_consistent_parts": 87,
+        "errors": []
+      },
+      "final": {
+        "pairs": 3741,
+        "broad_phase_candidates": 189,
+        "boolean_pairs": 189,
+        "reported_epsilon_hits": [
+          {
+            "a": "part008_huatouzi_huagong_3",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 0.000366211,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part038_mangong_o2",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 0.000107999,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part012_xiaang_2",
+            "b": "part083_shuaitou_o",
+            "volume_fen3": 6.8931e-05,
+            "classification": "numeric-epsilon"
+          }
+        ],
+        "max_overlap_fen3": 0.000366211
+      },
+      "motion": {
+        "segments": 435,
+        "samples_per_segment": 10,
+        "sampled_interior_states": 4350,
+        "broad_phase_candidates": 248,
+        "boolean_pairs": 248,
+        "reported_epsilon_hits": [],
+        "max_overlap_fen3": 0.0
+      },
+      "boolean_errors": [],
+      "material_overlap_errors": [],
+      "ok": true
+    },
+    {
+      "puzuo": 8,
+      "payload": "viewer/data_puzuo8.js",
+      "parts": 106,
+      "topology": {
+        "watertight_parts": 106,
+        "winding_consistent_parts": 106,
+        "errors": []
+      },
+      "final": {
+        "pairs": 5565,
+        "broad_phase_candidates": 254,
+        "boolean_pairs": 254,
+        "reported_epsilon_hits": [
+          {
+            "a": "part008_huatouzi_huagong_3",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 0.000366211,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part016_huagong_inner_4",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 2.6558e-05,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part010_xiaang_1",
+            "b": "part101_shuaitou_i",
+            "volume_fen3": 0.000135634,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part038_luohanfang_o1",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 8.0904e-05,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part042_mangong_o2",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 0.000112197,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part101_shuaitou_i",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 0.000318217,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part046_luohanfang_o2",
+            "b": "part014_xiaang_3",
+            "volume_fen3": 0.000451895,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part050_mangong_o3",
+            "b": "part014_xiaang_3",
+            "volume_fen3": 0.000123244,
+            "classification": "numeric-epsilon"
+          }
+        ],
+        "max_overlap_fen3": 0.000451895
+      },
+      "motion": {
+        "segments": 530,
+        "samples_per_segment": 10,
+        "sampled_interior_states": 5300,
+        "broad_phase_candidates": 384,
+        "boolean_pairs": 384,
+        "reported_epsilon_hits": [
+          {
+            "a": "part103_chenfangtou",
+            "b": "part014_xiaang_3",
+            "volume_fen3": 0.000743661,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          }
+        ],
+        "max_overlap_fen3": 0.000743661
+      },
+      "boolean_errors": [],
+      "material_overlap_errors": [],
+      "ok": true
+    }
+  ],
+  "totals": {
+    "parts": 346,
+    "final_pairs": 13378,
+    "motion_segments": 1731,
+    "sampled_interior_states": 17310,
+    "max_final_overlap_fen3": 0.000451895,
+    "max_motion_overlap_fen3": 0.000743661,
+    "topology_errors": 0,
+    "boolean_errors": 0,
+    "material_overlap_errors": 0
+  },
+  "ok": true
+}

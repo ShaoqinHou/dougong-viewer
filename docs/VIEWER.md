@@ -25,11 +25,12 @@ Select a timber in the model or ledger. The left rail shows:
 - every declared mate, interface kind, measured contact dimension/area,
   required minimum, pass/fail state, load status, evidence grade, and source
   IDs;
-- a support route from that member to the ludou/column interface;
+- a support route from that member to the ludou/阑额 interface;
 - direct source links from the payload's machine-readable catalogue.
 
-With **Joints** enabled, the selected path is cyan and declared mates receive a
-separate highlight. Clicking a mate row selects that physical neighbour.
+With **Fit** enabled, the selected solid stays opaque, declared mates become
+translucent, unrelated timbers are ghosted, and the audited path is cyan.
+Clicking a mate row selects that physical neighbour.
 
 ## Proof panel
 
@@ -59,8 +60,9 @@ It includes parts already parked in the gallery; they do not disappear from
 the physical problem.
 
 **Guide** walks one installation step at a time and can follow the active part.
-**Load** traces the measured support chain. Roof/column context is visibly
-marked schematic and is not counted as bracket-set timber.
+**Load** traces the measured support chain. Roof/阑额 context is visibly
+marked as an external building interface and is not counted as bracket-set
+timber.
 
 ## Parameter builder
 

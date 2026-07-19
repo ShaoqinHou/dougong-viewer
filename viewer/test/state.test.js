@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   DATASETS, localProgress, partPosition, pathOffset, resolveDataset,
 } from '../src/state.js';
+import { CTX } from '../src/educhain.js';
 
 test('only release-audited canonical datasets are advertised', () => {
   assert.deepEqual(Object.keys(DATASETS), [
@@ -11,6 +12,11 @@ test('only release-audited canonical datasets are advertised', () => {
   ]);
   assert.equal(resolveDataset('?set=8').file, 'data_puzuo8.js');
   assert.equal(resolveDataset('?variant=touxin').entry, null);
+});
+
+test('external-intermediate support context is the lan-e architrave', () => {
+  assert.equal(CTX.lane, 'ctx:lane');
+  assert.equal(Object.hasOwn(CTX, 'column'), false);
 });
 
 test('path interpolation follows segment arc length, not waypoint index', () => {

@@ -1,12 +1,12 @@
 // main.js — bootstrap & wiring: dataset loading (plain script include so the
 // viewer also works from file://), selection sync, HUD controls, edu-mode
 // chain step-through + follow-load, labels toggle, guide mode, __viewer hook.
-import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260719-renderfix1';
-import { familyCounts, glossOf } from './glossary.js?v=20260719-renderfix1';
-import { Scene3D } from './scene3d.js?v=20260719-renderfix1';
-import { CTX, followLoad, oneLine } from './educhain.js?v=20260719-renderfix1';
-import * as panels from './panels.js?v=20260719-renderfix1';
-import { initParamPanel } from './param.js?v=20260719-renderfix1';
+import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260719-fitaudit1';
+import { familyCounts, glossOf } from './glossary.js?v=20260719-fitaudit1';
+import { Scene3D } from './scene3d.js?v=20260719-fitaudit1';
+import { CTX, followLoad, oneLine } from './educhain.js?v=20260719-fitaudit1';
+import * as panels from './panels.js?v=20260719-fitaudit1';
+import { initParamPanel } from './param.js?v=20260719-fitaudit1';
 
 const $ = id => document.getElementById(id);
 
@@ -95,7 +95,7 @@ const KIND_TEXT = {
 
 function nodeName(node) {
   if (node.ctx === 'roof') return '屋面 roof';
-  if (node.ctx === 'column') return '柱 column';
+  if (node.ctx === 'lane') return "阑额 lan'e";
   const p = partOf(node.id);
   return p ? `${p.hanzi} ${p.type}` : node.id;
 }
@@ -111,8 +111,8 @@ function renderChainStep() {
   let cap;
   if (node.ctx === 'roof') {
     cap = '屋面 roof · 示意 context — 檐部荷载从这里进入铺作 where the eave load enters the set';
-  } else if (node.ctx === 'column') {
-    cap = '柱 column · 示意 context — 荷载经栌斗传入柱 load leaves the 栌斗 into the column';
+  } else if (node.ctx === 'lane') {
+    cap = "阑额 lan'e · 外部承托 — 《营造法式》外檐补间铺作的栌斗坐于阑额";
   } else {
     const p = partOf(node.id);
     cap = `${p.hanzi} ${p.type} · ${glossOf(p.type)} — ${oneLine(p.role)}`;
@@ -128,7 +128,7 @@ function renderFollowCaption() {
   const end = r.nodes[r.nodes.length - 1];
   $('chainProg').textContent = `荷载路径 load path · ${r.links.length} 环节 links`;
   let cap = `${p.hanzi} ${p.type} · ${glossOf(p.type)} — ${oneLine(p.role)}<br><small>` +
-    `从该构件到 ${end.ctx === 'column' ? '柱 column' : nodeName(end)} 的传力路径 · ` +
+    `从该构件到 ${end.ctx === 'lane' ? "阑额 lan'e" : nodeName(end)} 的传力路径 · ` +
     `实线=实测 recorded，虚线=推断 inferred · 再点该构件或空白处返回主链 click again / empty space for the main chain`;
   if (r.note) cap += `<br>${r.note}`;
   cap += '</small>';
@@ -258,7 +258,7 @@ function loadDataset(key) {
   }
   panels.showLoading(label);
   const s = document.createElement('script');
-  s.src = `${src}?v=20260719-renderfix1`;
+  s.src = `${src}?v=20260719-fitaudit1`;
   s.onload = () => {
     if (token !== loadToken) return;
     if (!window.ASSEMBLY || !window.ASSEMBLY.parts) {
@@ -458,7 +458,7 @@ function initHud() {
     if (guide) { guideTo(guide.step + d); e.preventDefault(); }
     else if (eduOn) { exitFollow(); chainStep += d; renderChainStep(); e.preventDefault(); }
   });
-  // 3D click: in edu mode a part click traces its load path to the column;
+  // 3D click: in edu mode a part click traces its load path to the lan'e;
   // empty space (or the same part again) returns to the primary chain.
   view.onPick = id => {
     if (eduOn) {
@@ -561,6 +561,7 @@ window.__viewer = {
   get verification() { return verState; },
   get audit() { return A ? A.audit : null; },
   get inspectionOn() { return inspectionOn; },
+  inspectionStats: () => view.inspectionStats(),
   setInspection: on => {
     inspectionOn = !!on;
     view.setInspectionMode(inspectionOn);

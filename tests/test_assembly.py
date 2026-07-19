@@ -44,6 +44,19 @@ def test_puzuo_counting_rule(canonical_sets):
         assert canonical_sets[n].params.puzuo == n
 
 
+def test_external_intermediate_base_is_lane_architrave(canonical_sets):
+    """Juan 4 puts 补间铺作 on 阑额, not a column or 普拍方."""
+
+    for bs in canonical_sets.values():
+        base = [row for row in bs.external_interfaces
+                if row["part"].endswith("_ludou")]
+        assert len(base) == 1
+        assert base[0]["id"] == "lane_architrave"
+        assert base[0]["face"] == "ludou_bottom"
+        assert "YZF-J4-SEQUENCE" in base[0]["source_ids"]
+        assert all(p.component.type_name != "pupaifang" for p in bs.parts)
+
+
 def test_wupuzuo_vertical_arithmetic(canonical_sets):
     # 五铺作单杪单下昂, 重栱计心造 — j.4 arithmetic (REFERENCES.md §6)
     bs = canonical_sets[5]

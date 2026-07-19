@@ -1,5 +1,5 @@
 // educhain.js — pure load-path logic for the educational mode:
-// the PRIMARY load chain (roof → 撩檐方 → … → 栌斗 → 柱) and follow-load
+// the PRIMARY load chain (roof → 撩檐方 → … → 栌斗 → 阑额) and follow-load
 // traces from any part. No three.js, no DOM — importable in plain node.
 //
 // Why not just walk meta.support_edges? The recorded graph is sparse by
@@ -11,7 +11,7 @@
 // (part types + install layout + AABB geometry). Links are tagged
 // kind:'graph' (recorded contact) or kind:'inferred' (canonical bridge).
 
-export const CTX = { roof: 'ctx:roof', column: 'ctx:column' };
+export const CTX = { roof: 'ctx:roof', lane: 'ctx:lane' };
 
 const DOU_TYPES = new Set(['ludou', 'jiaohudou', 'sandou', 'qixindou']);
 const MEMBER_TYPES = new Set(['huagong', 'xiaang']);   // transverse jump arms
@@ -198,7 +198,7 @@ function emptyRoute(note) {
 }
 
 // The primary load chain: roof (context) → 撩檐方 → 替木 → outer 令栱 →
-// 交互斗 → 昂/华栱 → … → 栌斗 → column (context). Works for 四–八铺作 and
+// 交互斗 → 昂/华栱 → … → 栌斗 → 阑额 (context). Works for 四–八铺作 and
 // 偷心 variants; without an 昂 the chain simply passes a 华栱 instead.
 export function primaryChain(payload) {
   const idx = indexPayload(payload);
@@ -236,18 +236,18 @@ export function primaryChain(payload) {
     cur = next;
   }
 
-  nodes.push({ id: CTX.column, ctx: 'column' });
-  links.push({ from: cur.id, to: CTX.column, kind: 'ctx' });
+  nodes.push({ id: CTX.lane, ctx: 'lane' });
+  links.push({ from: cur.id, to: CTX.lane, kind: 'ctx' });
   const note = inferred
     ? `虚线环节由铺作结构推断（支撑图稀疏）· dashed links inferred from assembly structure (sparse support graph)`
     : null;
   return { nodes, links, note };
 }
 
-// Follow the load from any part down to the column: recorded support edges
+// Follow the load from any part down to the lan'e architrave: recorded support edges
 // first (max contact area), the canonical chain where the graph dead-ends on
 // a chain part, and a geometric contact search elsewhere. Always terminates
-// (visited set + iteration cap); ends at 栌斗 → 柱 context when reachable.
+// (visited set + iteration cap); ends at 栌斗 → 阑额 context when reachable.
 export function followLoad(payload, startId) {
   const idx = indexPayload(payload);
   const start = idx.byId.get(startId);
@@ -255,7 +255,7 @@ export function followLoad(payload, startId) {
   const chain = primaryChain(payload);
   const chainNext = new Map();   // chain part id -> {to, kind}
   for (const l of chain.links) {
-    if (l.from !== CTX.roof && l.from !== CTX.column) chainNext.set(l.from, { to: l.to, kind: l.kind });
+    if (l.from !== CTX.roof && l.from !== CTX.lane) chainNext.set(l.from, { to: l.to, kind: l.kind });
   }
 
   const nodes = [{ id: startId }];
@@ -269,7 +269,7 @@ export function followLoad(payload, startId) {
     const g = (idx.supporters.get(cur.id) || []).find(e => !visited.has(e.to));
     if (g) {
       next = idx.byId.get(g.to); kind = 'graph';
-    } else if (chainNext.has(cur.id) && chainNext.get(cur.id).to !== CTX.column
+    } else if (chainNext.has(cur.id) && chainNext.get(cur.id).to !== CTX.lane
                && !visited.has(chainNext.get(cur.id).to)) {
       next = idx.byId.get(chainNext.get(cur.id).to); kind = chainNext.get(cur.id).kind;
     } else {
@@ -286,8 +286,8 @@ export function followLoad(payload, startId) {
   }
 
   if (cur.type === 'ludou') {
-    nodes.push({ id: CTX.column, ctx: 'column' });
-    links.push({ from: cur.id, to: CTX.column, kind: 'ctx' });
+    nodes.push({ id: CTX.lane, ctx: 'lane' });
+    links.push({ from: cur.id, to: CTX.lane, kind: 'ctx' });
   }
   return { nodes, links, note };
 }

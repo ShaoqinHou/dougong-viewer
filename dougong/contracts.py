@@ -80,7 +80,7 @@ class InventoryContract:
     source_ids: tuple[str, ...]
     scope: str
     # When closed, every generated inventory-bearing member must occur in
-    # ``counts``.  External roof/column interface objects opt out with zero
+    # ``counts``.  External roof/building interface objects opt out with zero
     # inventory units rather than leaking through this check.
     closed: bool = True
 
