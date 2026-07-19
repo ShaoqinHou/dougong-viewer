@@ -1,0 +1,13 @@
+{
+  "name": "dougong-viewer-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Headless E2E tests for the dougong viewer (project-local; browsers download into ./browsers)",
+  "scripts": {
+    "test": "node run_tests.js",
+    "install-browsers": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

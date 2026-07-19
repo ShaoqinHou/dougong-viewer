@@ -264,7 +264,8 @@ def _compile_crossing_slots(B: _Builder) -> None:
     华头子, 耍头, 衬方头) travel the member's full height during removal →
     through-slot; sliding members (杪) get only their path band (seated band
     + 5分 lap clearance).  Slots are computed from the real remaining
-    overlap, so designed half-laps never trigger a spurious cut."""
+    overlap, so designed half-laps never trigger a spurious cut; every
+    corridor crossing is named whether or not it needs a cut."""
 
     from .verify import _pair_overlap, part_prims
 
@@ -278,34 +279,79 @@ def _compile_crossing_slots(B: _Builder) -> None:
     trans = [p for p in B.parts
              if p.component.type_name in transverse
              and abs(p.transform.rz % 180.0) < 1e-6]
+    prims: dict[str, list] = {}
+
+    def cached(part: PartInstance) -> list:
+        if part.instance_id not in prims:
+            prims[part.instance_id] = part_prims(part)
+        return prims[part.instance_id]
+
     for fang in longs:
         fc = fang.component
         if not hasattr(fc, "notches"):
             continue
         fx, fz = fang.transform.offset[0], fang.transform.offset[2]
-        fprims = part_prims(fang)
+        fz1 = fz + float(fc.height)
+        fprims = cached(fang)
         for member in trans:
             mb = member.mesh().bounds()
             if mb[1][0] < fx - 5.0 + 1e-9 or mb[0][0] > fx + 5.0 - 1e-9:
                 continue
-            volume, _exact = _pair_overlap(fprims, part_prims(member))
-            if volume <= 0.01:
+            if mb[0][2] >= fz1 - 1e-9 or mb[1][2] <= fz + 1e-9:
                 continue
-            if member.component.type_name in sliders:
-                depth = min(float(fc.height), mb[1][2] + 5.0 - fz)
-            else:
-                depth = float(fc.height)
-            row = (0.0, "bottom", 10.0, depth)
-            if row not in fc.notches:
-                fc.notches.append(row)
-                fc.__post_init__()
-                fprims = part_prims(fang)
             B.joint(
                 member, fang, "computed-passage", min_area=0.0,
                 dimension=1, load=False, evidence="prescribed",
                 sources=("YZF-J4-JOINERY",),
                 note="绞口 slot compiled from the seated crossing",
             )
+            volume, _exact = _pair_overlap(fprims, cached(member))
+            if volume > 0.01:
+                if member.component.type_name in sliders:
+                    depth = min(float(fc.height), mb[1][2] + 5.0 - fz)
+                else:
+                    depth = float(fc.height)
+                row = (0.0, "bottom", 10.0, depth)
+                if row not in fc.notches:
+                    fc.notches.append(row)
+                    fc.__post_init__()
+                    fprims = part_prims(fang)
+                    prims[fang.instance_id] = fprims
+
+
+def _declare_flush_butts(B: _Builder) -> None:
+    """Name the incidental flush meetings of the stacking arithmetic: a
+    transverse member's top/bottom face coplanar with a longitudinal
+    member's bottom/top at a crossing.  These are not load paths, but the
+    audit grammar requires every geometric meeting to be declared."""
+
+    longitudinal = {"nidaogong", "guazigong", "linggong", "mangong",
+                    "sufang", "timu", "liaoyanfang"}
+    transverse = {"huagong", "xiaang", "huatouzi", "shuaitou", "chenfangtou"}
+    longs = [p for p in B.parts
+             if p.component.type_name in longitudinal
+             and abs(p.transform.rz % 180.0 - 90.0) < 1e-6]
+    trans = [p for p in B.parts
+             if p.component.type_name in transverse
+             and abs(p.transform.rz % 180.0) < 1e-6]
+    declared = {frozenset((j.part_id, j.mate_id)) for j in B.joints}
+    for fang in longs:
+        fx, fz = fang.transform.offset[0], fang.transform.offset[2]
+        fz1 = fz + float(fang.component.height)
+        for member in trans:
+            mb = member.mesh().bounds()
+            if mb[1][0] < fx - 5.0 + 1e-9 or mb[0][0] > fx + 5.0 - 1e-9:
+                continue
+            flush = abs(mb[1][2] - fz) <= 0.05 or abs(mb[0][2] - fz1) <= 0.05
+            pair = frozenset((member.instance_id, fang.instance_id))
+            if not flush or pair in declared:
+                continue
+            B.joint(
+                member, fang, "butt", min_area=0.0, dimension=2,
+                load=False, evidence="mechanical",
+                note="incidental flush meeting of the stacking arithmetic",
+            )
+            declared.add(pair)
 
 
 def _inventory(p: PuzuoParams) -> InventoryContract:
@@ -558,6 +604,9 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
                 B.joint(huatouzi, head_dou[("o", j)], "bearing",
                         min_area=20, axis=2,
                         sources=("YZF-J4-ANG", "YZF-J4-DOU"))
+                B.joint(huatouzi, lower_gong, "butt", min_area=0.0,
+                        axis=0, load=False,
+                        sources=("YZF-J4-ANG", "YZF-J4-JOINERY"))
             rear = bearing_x - xi[0] - 8.0
             ang = B.add(
                 _ang("xiaang", jumps=1, run=p.runs[j], slope=s,
@@ -646,6 +695,14 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
                 explode_dir=(0.0, 1.0, 0.0), motion_kind="slide-y")
     B.joint(lyf, timu, "bearing", min_area=80, axis=2,
             sources=("YZF-J5-LIAOYANFANG",))
+    # Incidental but documented interfaces: the 耍头's beak-dropped top under
+    # the 替木, and the 衬方头's front face reaching the eave ties (前至檐方).
+    B.joint(shuaitou, timu, "butt", min_area=0.0, axis=2, load=False,
+            sources=("YZF-J4-SHUAITOU", "YZF-J5-TIMU"))
+    B.joint(chen, timu, "butt", min_area=0.0, axis=0, load=False,
+            sources=("YZF-J5-CHENFANGTOU", "YZF-J5-TIMU"))
+    B.joint(chen, lyf, "butt", min_area=0.0, axis=0, load=False,
+            sources=("YZF-J5-CHENFANGTOU", "YZF-J5-LIAOYANFANG"))
 
     # 放过昂身 undersides, then 绞口 slots — all computed, never authored
     riders = ang_parts + inner_arms
@@ -657,6 +714,7 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
                     evidence="prescribed", sources=("YZF-J4-SHUAITOU",),
                     note="underside cut follows the computed ang envelope")
     _compile_crossing_slots(B)
+    _declare_flush_butts(B)
 
     return BracketSet(
         p.type_name, p, B.parts, B.joints, _inventory(p), unresolved,

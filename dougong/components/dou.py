@@ -231,8 +231,7 @@ def ludou() -> Dou:
         "cross mouth 10×8, bottom inset four fen. [ref §2]",
         source_ids=("YZF-J4-DOU", "YZF-J4-BAOER"),
         face_l=32, face_w=32, cross_notch=True, er_h=8, ping_h=4,
-        qi_h=8, sha=4, qi_concavity=1.0, qi_segments=3,
-        baoer_h=4.0, baoer_t=3.0,
+        qi_h=8, sha=4, qi_concavity=0.0, qi_segments=1,
     )
 
 
@@ -243,8 +242,7 @@ def jiaohudou() -> Dou:
         "14×12. [ref §2]",
         source_ids=("YZF-J4-DOU", "YZF-J4-BAOER"),
         face_l=18, face_w=16, cross_notch=True,
-        qi_concavity=0.5, qi_segments=3,
-        baoer_h=2.0, baoer_t=1.5,
+        qi_concavity=0.0, qi_segments=1,
     )
 
 
@@ -257,8 +255,7 @@ def jiaohudou_ang() -> Dou:
         source_ids=("YZF-J4-DOU", "YZF-PLATE-03-2-4"),
         evidence="plate-derived", inventory_type="jiaohudou",
         face_l=18, face_w=16, cross_notch=True, riding_ang=True,
-        qi_concavity=0.5, qi_segments=3,
-        baoer_h=2.0, baoer_t=1.5,
+        qi_concavity=0.0, qi_segments=1,
     )
 
 
@@ -268,7 +265,7 @@ def qixindou() -> Dou:
         "Central two-ear dou: square 16, er/ping/qi 4/2/4, 顺身 mouth. "
         "[ref §2]",
         source_ids=("YZF-J4-DOU",), face_l=16, face_w=16, slot_axis="x",
-        qi_concavity=0.5, qi_segments=3,
+        qi_concavity=0.0, qi_segments=1,
     )
 
 
@@ -278,7 +275,7 @@ def sandou() -> Dou:
         "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth "
         "(corridor along local X, across the carried gong). [ref §2]",
         source_ids=("YZF-J4-DOU",), face_l=16, face_w=14, slot_axis="x",
-        qi_concavity=0.5, qi_segments=3,
+        qi_concavity=0.0, qi_segments=1,
     )
 
 

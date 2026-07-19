@@ -88,7 +88,9 @@ Edu and guide modes are **mutually exclusive** — entering one exits the other.
 - **Primary load chain** — roof → 撩檐方 → 替木 → 令栱 → 交互斗 → 昂/华栱 →
   … → 栌斗 → 柱, computed per dataset from the recorded support edges bridged
   via the canonical assembly structure (`viewer/src/educhain.js`). Solid arcs
-  = measured contacts, dashed = inferred (the support graph is sparse).
+  = measured contacts, dashed = inferred (sloping 昂 / slot seats register no
+  flush face contact — the recorded graph is otherwise rich enough to reach
+  the 栌斗).
 - **Step-through** — ◀ ▶ buttons or ← → keys walk the chain link by link:
   the current part glows, the edge into it pulses, and a bilingual caption
   (name + EN gloss + one-line role) shows with a `n / N` progress readout.

@@ -147,11 +147,18 @@ class XiaAng(Component):
             return (-s * tip_start - HALF) * (1 - t) + tip_bottom * t
 
         def top_at(x: float, mid: float) -> float:
-            top = self.top_z(x)
             if xl < mid < xrr:
                 # The 归平 seat is a level pad under the head dou's whole
                 # base: it cuts the rising back and fills the falling one.
                 top = seat
+            elif mid <= xl:
+                # Straight 昂面 chord from the tail end down to the seat's
+                # inner edge (the documented profile; it stays clear of the
+                # jump-stack gongs sliding past above).
+                top = self.top_z(xr) if abs(xl - xr) < 1e-12 else \
+                    self.top_z(xr) + (seat - self.top_z(xr)) * (x - xr) / (xl - xr)
+            else:
+                top = self.top_z(x)
             for centre, run, ceiling in self.top_clearances:
                 if abs(mid - centre) < run / 2:
                     top = min(top, ceiling)

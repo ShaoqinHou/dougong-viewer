@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+tools/e2e/node_modules/
+tools/e2e/browsers/
+tools/e2e/shots/
+tools/e2e/package-lock.json
+dougong_old_payloads/

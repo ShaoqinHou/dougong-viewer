@@ -59,7 +59,7 @@ function partOf(id) {
 
 const KIND_TEXT = {
   graph: '实线 · 实测接触 recorded contact',
-  inferred: '虚线 · 结构推断 inferred (sparse graph)',
+  inferred: '虚线 · 结构推断 inferred (no face contact)',
   ctx: '示意 context hop',
 };
 

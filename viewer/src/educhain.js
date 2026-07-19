@@ -2,13 +2,13 @@
 // the PRIMARY load chain (roof → 撩檐方 → … → 栌斗 → 柱) and follow-load
 // traces from any part. No three.js, no DOM — importable in plain node.
 //
-// Why not just walk meta.support_edges? The recorded graph is sparse by
-// construction (verify.support_edges only sees flush top↔bottom face
-// contacts): parts seated in a dou's 斗口 slot, half-lapped cross-arms and
-// sloping 昂 never register, and no edge ever has 栌斗 as supporter (see
-// docs/EDU_REVIEW.md point 4). So the chain is built from the graph where
-// edges exist and is bridged elsewhere via the canonical assembly structure
-// (part types + install layout + AABB geometry). Links are tagged
+// Why not just walk meta.support_edges? The recorded graph only sees real
+// face/bearing contacts — and while it is now rich (it reaches the 栌斗 via
+// 华栱/泥道栱), some canonical seats still register no edge: the sloping 昂
+// never has a flush face contact onto the inner jump block, and slot-gripped
+// cross-arms come and go with the joint model. So the chain is built from the
+// graph where edges exist and is bridged elsewhere via the canonical assembly
+// structure (part types + install layout + AABB geometry). Links are tagged
 // kind:'graph' (recorded contact) or kind:'inferred' (canonical bridge).
 
 export const CTX = { roof: 'ctx:roof', column: 'ctx:column' };
@@ -166,7 +166,7 @@ function canonicalDown(part, idx, state) {
 }
 
 // Geometric last-resort supporter search (follow-load only). Mirrors the
-// physical contact situations the sparse graph cannot see: flush stacking,
+// physical contact situations the recorded graph cannot see: flush stacking,
 // seating in a dou's 斗口 slot, and slot-grip wrap (a dou's ears around a
 // gong's underside). Deterministic scoring: max horizontal overlap, then
 // highest supporter top, then id.
@@ -239,7 +239,7 @@ export function primaryChain(payload) {
   nodes.push({ id: CTX.column, ctx: 'column' });
   links.push({ from: cur.id, to: CTX.column, kind: 'ctx' });
   const note = inferred
-    ? `虚线环节由铺作结构推断（支撑图稀疏）· dashed links inferred from assembly structure (sparse support graph)`
+    ? `虚线环节由铺作结构推断（斜昂/槽口无面接触）· dashed links inferred from assembly structure (sloping ang / slot seats register no face contact)`
     : null;
   return { nodes, links, note };
 }
