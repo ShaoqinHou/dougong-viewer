@@ -43,7 +43,7 @@ test("static hosting advertises the custom generator as offline", async () => {
 test("audited viewer assets are staged", async () => {
   const index = await readFile(new URL("../public/viewer/index.html", import.meta.url), "utf8");
   assert.match(index, /宋式斗栱构造实验室/);
-  assert.match(index, /20260718-release3/);
+  assert.match(index, /20260719-renderfix1/);
   assert.match(index, /property="og:image" content="\/viewer\/og\.png"/);
   await Promise.all([
     access(new URL("../public/og.png", import.meta.url)),

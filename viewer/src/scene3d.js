@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { colorOf, glossOf } from './glossary.js?v=20260718-release2';
-import { partPosition } from './state.js?v=20260718-release2';
-import { CTX, partAABB, contactPoints, primaryChain } from './educhain.js?v=20260718-release2';
+import { colorOf, glossOf } from './glossary.js?v=20260719-renderfix1';
+import { partPosition } from './state.js?v=20260719-renderfix1';
+import { CTX, partAABB, contactPoints, primaryChain } from './educhain.js?v=20260719-renderfix1';
 
 function triangulate(faces) {
   const idx = [];
