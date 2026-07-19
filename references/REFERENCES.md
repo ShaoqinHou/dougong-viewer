@@ -1,4 +1,4 @@
-# Evidence ledger — procedural Song dougong
+﻿# Evidence ledger — procedural Song dougong
 
 This project models the external-eave intermediate bracket sets (外檐补间铺作)
 described in the 1103 *Yingzao Fashi* (《营造法式》). Fen (分) is the

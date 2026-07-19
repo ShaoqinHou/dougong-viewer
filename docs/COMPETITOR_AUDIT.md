@@ -1,4 +1,4 @@
-# Independent Dougong Assembly Lab audit
+﻿# Independent Dougong Assembly Lab audit
 
 Audited again 2026-07-19 after its major revision:
 [live site](https://song-dougong-lab.houshaoqin.chatgpt.site/) · comparison

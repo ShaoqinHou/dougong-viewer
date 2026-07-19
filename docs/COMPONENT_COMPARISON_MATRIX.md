@@ -1,4 +1,4 @@
-# Every-component source and comparison audit
+﻿# Every-component source and comparison audit
 
 Audited 2026-07-19 against the current live revision of the
 [Dougong Assembly Lab](https://song-dougong-lab.houshaoqin.chatgpt.site/).
