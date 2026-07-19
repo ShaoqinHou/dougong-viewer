@@ -34,6 +34,11 @@ class AnQi(Component):
     pin_size_x: float = 4.0
     pin_size_y: float = 2.0
     slots: list = field(default_factory=list)  # (x, width, local-z0, local-z1)
+    # Piecewise reciprocal ang mouths, using Gong.ang_fits' bounded schema.
+    # This is required when a four-puzuo inserted ang crosses the upper
+    # 76-fen concealed qi: the qi remains one continuous strip above the
+    # worked ang face instead of occupying the same volume.
+    ang_fits: list[tuple] = field(default_factory=list)
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -51,6 +56,7 @@ class AnQi(Component):
             "pin_positions": list(self.pin_positions),
             "pin_section_local": [self.pin_size_x, self.pin_size_y],
             "slots": self.slots,
+            "ang_fits": self.ang_fits,
             "vertical_channels": self.vertical_channels,
         }
 
@@ -88,6 +94,9 @@ class AnQi(Component):
             }
         for x, width, _z0, _z1 in self.slots:
             cuts |= {max(-inner, x - width / 2), min(inner, x + width / 2)}
+        for row in self.ang_fits:
+            cuts |= {max(-inner, row[0] - row[1] / 2),
+                     min(inner, row[0] + row[1] / 2)}
         for x, _y, sx, _sy in self.vertical_channels:
             cuts |= {max(-inner, x - sx / 2), min(inner, x + sx / 2)}
         xs = sorted(cuts)
@@ -96,6 +105,8 @@ class AnQi(Component):
             if b > a:
                 active = [(z0, z1) for x, width, z0, z1 in self.slots
                           if abs(mid - x) < width / 2]
+                active_ang_fits = [row for row in self.ang_fits
+                                   if abs(mid - row[0]) < row[1] / 2]
                 holes_y = [(y - sy / 2, y + sy / 2)
                            for x, y, sx, sy in self.vertical_channels
                            if abs(mid - x) < sx / 2]
@@ -103,6 +114,55 @@ class AnQi(Component):
                        for x in self.pin_positions):
                     holes_y.append((-self.pin_size_y / 2,
                                     self.pin_size_y / 2))
+                if active_ang_fits:
+                    if active:
+                        raise ValueError(
+                            f"{self.type_name}: ang fit must replace, not "
+                            "stack with, a through slot"
+                        )
+
+                    def span(row) -> tuple[float, float]:
+                        return (-self.width / 2, self.width / 2) \
+                            if len(row) == 5 else (row[3], row[4])
+
+                    def face(row, y: float) -> float:
+                        if len(row) == 5:
+                            ya, yb, za, zb = (-self.width / 2,
+                                              self.width / 2,
+                                              row[3], row[4])
+                        else:
+                            ya, yb, za, zb = row[3], row[4], row[5], row[6]
+                        q = (y - ya) / (yb - ya) if yb > ya + 1e-12 else 0.5
+                        return za + (zb - za) * q
+
+                    for sy0, sy1 in solid_intervals(
+                            -self.width / 2, self.width / 2, holes_y):
+                        ycuts = {sy0, sy1}
+                        for row in active_ang_fits:
+                            ycuts |= set(span(row))
+                        ys = sorted(y for y in ycuts
+                                    if sy0 - 1e-9 <= y <= sy1 + 1e-9)
+                        for y0, y1 in zip(ys, ys[1:]):
+                            ym = (y0 + y1) / 2
+                            rows = [row for row in active_ang_fits
+                                    if span(row)[0] - 1e-9 < ym <
+                                    span(row)[1] + 1e-9]
+                            lo0 = max([0.0, *(face(row, y0) for row in rows
+                                             if row[2] == "bottom")])
+                            lo1 = max([0.0, *(face(row, y1) for row in rows
+                                             if row[2] == "bottom")])
+                            hi0 = min([self.height, *(face(row, y0)
+                                                     for row in rows
+                                                     if row[2] == "top")])
+                            hi1 = min([self.height, *(face(row, y1)
+                                                     for row in rows
+                                                     if row[2] == "top")])
+                            if min(hi0 - lo0, hi1 - lo1) > 1e-9:
+                                mesh.add_prism_yz(
+                                    [(y0, lo0), (y1, lo1),
+                                     (y1, hi1), (y0, hi0)], a, b,
+                                )
+                    continue
                 cuts_z = {0.0, self.height}
                 for z0, z1 in active:
                     cuts_z |= {max(0.0, z0), min(self.height, z1)}

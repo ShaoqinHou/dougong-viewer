@@ -4,16 +4,18 @@ Drives documentary-style take-apart and piece-by-piece reassembly from a
 single progress parameter t in [0, 1]: t = 1 is fully assembled,
 t = 0 is fully exploded.
 
-Semantics (the assembly order and paths are real, not cosmetic):
+Semantics (the assembly order and paths are generated and proved, not
+cosmetic):
 
 - Parts install bottom-up in `step` order (0 = first, the 栌斗).
-- Part i travels only along its `explode_dir` — the direction it slides
-  out during disassembly: straight up for stacked parts, along its own
-  axis for 昂 ang.
-- Part i finishes arriving at t = (i+1)/N; before that it sits
-  dist_i = (i+1) * gap fen along its explode_dir. Distances grow with
-  step index, so part ordering is strictly preserved through the whole
-  motion and parts never cross.
+- Each generated part carries a reversible multi-segment `assembly_path`.
+  It follows the fitted withdrawal (lift, grain slide, ang incline, or pin
+  slide), crosses a clear staging plane, and descends into a compact,
+  non-overlapping parking cell outside the eave.
+- Exactly one part travels in each global progress window.  Every complete
+  segment is checked with continuous dynamic SAT against both still-seated
+  parts and already parked parts.  Legacy third-party instances without a
+  generated path retain the old `explode_dir` fallback.
 """
 from __future__ import annotations
 

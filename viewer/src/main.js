@@ -1,12 +1,12 @@
 // main.js — bootstrap & wiring: dataset loading (plain script include so the
 // viewer also works from file://), selection sync, HUD controls, edu-mode
 // chain step-through + follow-load, labels toggle, guide mode, __viewer hook.
-import { DATASETS, resolveDataset, pendingFlags } from './state.js';
-import { familyCounts, glossOf } from './glossary.js';
-import { Scene3D } from './scene3d.js';
-import { CTX, followLoad, oneLine } from './educhain.js';
-import * as panels from './panels.js';
-import { initParamPanel } from './param.js';
+import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260718-release2';
+import { familyCounts, glossOf } from './glossary.js?v=20260718-release2';
+import { Scene3D } from './scene3d.js?v=20260718-release2';
+import { CTX, followLoad, oneLine } from './educhain.js?v=20260718-release2';
+import * as panels from './panels.js?v=20260718-release2';
+import { initParamPanel } from './param.js?v=20260718-release2';
 
 const $ = id => document.getElementById(id);
 
@@ -15,11 +15,13 @@ let A = null;               // current dataset payload
 let datasetKey = null;
 let selectedId = null;
 let playing = false;
+let playDirection = 1;
 let loadToken = 0;          // guards against out-of-order script loads
 
 let eduOn = false;
 let labelsOn = false;
 let gridOn = false;         // jump-lattice floor grid
+let inspectionOn = true;
 let chainStep = 0;          // node index into the primary chain
 let follow = null;          // { sourceId, route } while a follow-load route is shown
 let guide = null;           // { step, playing, acc, follow } while guide mode is on
@@ -33,6 +35,13 @@ function selectPart(id) {
   view.setSelected(id);
   panels.syncListSelection(id);
   panels.renderInfo(p);
+  if (innerWidth <= 760) {
+    $('partlist').classList.remove('open');
+    $('leftRail').classList.add('open');
+    requestAnimationFrame(() => {
+      $('leftRail').scrollTo({ top: Math.max(0, $('info').offsetTop - 8), behavior: 'smooth' });
+    });
+  }
 }
 
 function clearSelection() {
@@ -45,10 +54,31 @@ function clearSelection() {
 // ---- explode progress -----------------------------------------------------
 function applyT(t) {
   if (!A) return;
+  t = Math.max(0, Math.min(1, t));
   $('t').value = t;
   view.applyT(t);
-  $('tval').textContent = 't = ' + t.toFixed(2);
+  $('tval').textContent = `${Math.round(t * 100)}%`;
+  const seated = Math.max(0, Math.min(A.parts.length, Math.floor(t * A.parts.length + 1e-9)));
+  $('motionCount').textContent = `${seated} / ${A.parts.length} seated`;
+  $('motionLabel').textContent = t <= 0.0001 ? '已拆解 · Apart'
+    : t >= 0.9999 ? '已组装 · Assembled' : '装配进行中 · In sequence';
   panels.setPending(pendingFlags(A.parts.length, t));
+}
+
+function startMotion(direction) {
+  if (!A) return;
+  playDirection = direction < 0 ? -1 : 1;
+  const t = +$('t').value;
+  if (playDirection < 0 && t <= 0.0001) applyT(1);
+  if (playDirection > 0 && t >= 0.9999) applyT(0);
+  playing = true;
+  $('play').textContent = 'Ⅱ';
+  $('play').setAttribute('aria-label', 'Pause assembly motion');
+}
+
+function toggleProof() {
+  const panel = $('proofPanel');
+  panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
 }
 
 // ---- edu mode: primary chain step-through ----------------------------------
@@ -187,6 +217,7 @@ function enterGuide() {
   if (!A) return;
   if (playing) $('play').click();            // stop the free play-through
   if (eduOn) setEdu(false);                  // guide ↔ edu are mutually exclusive
+  clearSelection();                          // guide owns the one active highlight
   guide = { step: 1, playing: false, acc: 0, follow: true };
   $('guide').classList.add('on');
   $('guideBar').style.display = 'block';
@@ -227,7 +258,7 @@ function loadDataset(key) {
   }
   panels.showLoading(label);
   const s = document.createElement('script');
-  s.src = src;
+  s.src = `${src}?v=20260718-release2`;
   s.onload = () => {
     if (token !== loadToken) return;
     if (!window.ASSEMBLY || !window.ASSEMBLY.parts) {
@@ -285,10 +316,13 @@ function buildFrom(data, key) {
   const report = (key === CUSTOM_KEY && DATASETS[CUSTOM_KEY])
     ? DATASETS[CUSTOM_KEY].report : null;
   verState = panels.setVerification(
-    (data.meta && data.meta.verification) || null, report);
+    (data.meta && data.meta.verification) || null, report || data.audit);
+  panels.renderModelSummary(data.meta, data.audit);
+  panels.renderProof(data);
   panels.buildPartList(data.parts, selectPart);
   panels.renderLegend(familyCounts(data.meta.parts_by_type), data.meta.n_parts);
   panels.renderAbout(data.meta);
+  view.setInspectionMode(inspectionOn);
   applyT(1);            // assembled positions …
   view.frame();         // … THEN frame the camera, once per dataset load
 }
@@ -314,11 +348,30 @@ function initHud() {
   });
   $('play').addEventListener('click', () => {
     if (guide) exitGuide({ reframe: false });
-    playing = !playing;
-    $('play').textContent = playing ? '⏸ 暂停 pause' : '▶ 组装 assemble';
+    if (playing) {
+      playing = false;
+      $('play').textContent = '▶';
+      $('play').setAttribute('aria-label', 'Play assembly motion');
+    } else {
+      startMotion(+$('t').value >= 0.9999 ? -1 : 1);
+    }
+  });
+  $('explodeBtn').addEventListener('click', () => {
+    if (guide) exitGuide({ reframe: false });
+    startMotion(-1);
+  });
+  $('assembleBtn').addEventListener('click', () => {
+    if (guide) exitGuide({ reframe: false });
+    startMotion(1);
   });
   $('reframe').addEventListener('click', () => view.frame());
   $('gridBtn').addEventListener('click', () => setGrid(!gridOn));
+  $('inspectBtn').addEventListener('click', () => {
+    inspectionOn = !inspectionOn;
+    $('inspectBtn').classList.toggle('on', inspectionOn);
+    $('inspectBtn').setAttribute('aria-pressed', String(inspectionOn));
+    view.setInspectionMode(inspectionOn);
+  });
   $('edu').addEventListener('click', () => setEdu(!eduOn));
   $('labels').addEventListener('click', () => setLabels(!labelsOn));
   $('guide').addEventListener('click', () => (guide ? exitGuide() : enterGuide()));
@@ -347,6 +400,8 @@ function initHud() {
   // display-only mm column toggle (event delegation — #info re-renders)
   $('info').addEventListener('click', e => {
     if (e.target.closest('#mmToggle')) panels.setMmMode(!panels.getMmMode());
+    const mate = e.target.closest('[data-mate-id]');
+    if (mate) selectPart(mate.dataset.mateId);
   });
   // edu declutter: the collapsed eduNote (a floating "?") reopens on click
   $('eduNote').addEventListener('click', () => {
@@ -360,8 +415,17 @@ function initHud() {
     const p = $('param');
     p.style.display = p.style.display === 'block' ? 'none' : 'block';
   });
+  $('vchip').addEventListener('click', toggleProof);
+  $('proofSummary').addEventListener('click', e => {
+    if (e.target.closest('#proofBtn')) toggleProof();
+  });
   $('listToggle').addEventListener('click', () => {
     $('partlist').classList.toggle('open');
+    if ($('partlist').classList.contains('open')) $('leftRail').classList.remove('open');
+  });
+  $('detailsToggle').addEventListener('click', () => {
+    $('leftRail').classList.toggle('open');
+    if ($('leftRail').classList.contains('open')) $('partlist').classList.remove('open');
   });
   // mobile bottom sheet: drag the handle down to close
   {
@@ -402,12 +466,19 @@ function initHud() {
       else exitFollow();
     } else if (id) {
       selectPart(id);
+    } else {
+      clearSelection();
     }
   };
   view.onFrame = () => {
     if (playing) {
-      let t = +$('t').value + 0.004;
-      if (t > 1) t = 0;
+      let t = +$('t').value + 0.0032 * playDirection;
+      if (t <= 0 || t >= 1) {
+        t = Math.max(0, Math.min(1, t));
+        playing = false;
+        $('play').textContent = '▶';
+        $('play').setAttribute('aria-label', 'Play assembly motion');
+      }
       applyT(t);
     }
     if (guide && guide.playing) {
@@ -432,7 +503,7 @@ panels.resetInfo();
   loadDataset(key);
 }
 
-// ---- test hook (used by tools/e2e) -------------------------------------------
+// ---- diagnostic surface used by release interaction checks -------------------
 window.__viewer = {
   get datasetKey() { return datasetKey; },
   get selectedId() { return selectedId; },
@@ -488,6 +559,12 @@ window.__viewer = {
   peekEdu: () => document.body.classList.toggle('peek'),
   get eduPeeking() { return document.body.classList.contains('peek'); },
   get verification() { return verState; },
+  get audit() { return A ? A.audit : null; },
+  get inspectionOn() { return inspectionOn; },
+  setInspection: on => {
+    inspectionOn = !!on;
+    view.setInspectionMode(inspectionOn);
+  },
   verifyState: (v, r) => panels.chipState(v, r),
   screenBounds: () => view.screenBounds(),
   // visual assertions

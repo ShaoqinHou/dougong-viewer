@@ -9,8 +9,8 @@ All dougong dimensions in this project are expressed in fen 分:
 The absolute size of 1 fen is fixed by the building's grade (deng 等):
 1 fen = (grade cai height in cun) / 15.
 
-Ref: Yingzao Fashi juan 4 / juan 26 "以材为祖" — see references/REFERENCES.md.
-TODO(research): verify the eight-grade usage text against the transcription.
+Ref: Yingzao Fashi juan 4, 材 (`YZF-J4-CAI`) — see
+references/REFERENCES.md and references/sources.json.
 """
 from __future__ import annotations
 
@@ -22,7 +22,10 @@ QI_H = 6.0                 # fen, qi 栔 height
 QI_W = 4.0                 # fen, qi 栔 thickness
 ZUCAI_H = CAI_H + QI_H     # 足材 full cai = 21 fen
 
-SONG_CUN_MM = 31.2         # 1 Song cun ≈ 31.2 mm (common conversion; ref pending)
+# Conventional display approximation only. It never drives fen geometry,
+# fitting, contact measurement or motion verification; REFERENCES.md records
+# the modern-conversion uncertainty explicitly.
+SONG_CUN_MM = 31.2
 
 
 @dataclass(frozen=True)
@@ -46,7 +49,7 @@ class CaiGrade:
         return self.to_cun(fen) * SONG_CUN_MM
 
 
-# 八等材 — YZF juan 4 (usage text pending verification, ref: REFERENCES.md)
+# 八等材 — YZF juan 4, 材 (YZF-J4-CAI lines 137–153)
 GRADES: tuple[CaiGrade, ...] = (
     CaiGrade(1, 9.00, 6.00, "殿身九间至十一间"),
     CaiGrade(2, 8.25, 5.50, "殿身五间至七间"),

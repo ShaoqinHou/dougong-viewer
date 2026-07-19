@@ -12,11 +12,12 @@ Serves the project root statically (same as `python -m http.server`, so
     ang          下昂 outer jumps, int 0..3               (default 1)
     runs         per-jump spacing, comma list of fen      (default 30 per jump)
                  e.g. "30,26,26" — one entry per jump (杪+昂)
-    jixin        计心=1 / 偷心=0                          (default 1)
-    slope        昂 slope (rise/run)                      (default 3/11 ≈ 0.2727)
+    inner_runs   per-inner-jump spacing, comma list of fen (preset default)
+    jixin        closed release inventory requires 计心=1 (default 1)
+    slope        昂 slope (rise/run)                      (default 3/8 = 0.375)
     grade        材等 cai grade, int 1..8                 (default 3)
     fang_length  longitudinal 方 length in fen            (default 150)
-    allow_illegal=1   load verification-failing sets anyway (expert mode)
+    allow_illegal=1   load a physical-audit failure for diagnosis (red state)
 
 Total jumps (杪+昂) must be 1..5 (铺作 4..8).
 
@@ -38,6 +39,7 @@ Usage (from project root):
 from __future__ import annotations
 
 import json
+import math
 import sys
 import traceback
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -50,7 +52,7 @@ sys.path.insert(0, str(ROOT))
 from dougong.assembly import PuzuoParams, build_puzuo            # noqa: E402
 from dougong.components.ang import IDEAL_SLOPE                   # noqa: E402
 from dougong.export.jsonview import assembly_payload             # noqa: E402
-from dougong.verify import contacts, support_edges, verify, verify_paths  # noqa: E402
+from dougong.verify import audit, support_edges  # noqa: E402
 
 DEFAULT_PORT = 8017
 
@@ -89,7 +91,8 @@ def _parse_float(qs, key, lo, hi, violations, label, lo_open=False):
     except ValueError:
         violations.append(f"{label} ({key}) must be a number, got {raw!r}")
         return None
-    bad = (v <= lo or v > hi) if lo_open else (v < lo or v > hi)
+    bad = not math.isfinite(v) or ((v <= lo or v > hi) if lo_open else
+                                   (v < lo or v > hi))
     if bad:
         rng = f"({lo}, {hi}]" if lo_open else f"[{lo}, {hi}]"
         violations.append(f"{label} ({key}) must be in {rng}, got {v}")
@@ -123,28 +126,38 @@ def parse_params(qs: dict) -> tuple[PuzuoParams | None, list[str]]:
         violations.append(
             f"total jumps (杪+昂 miao+ang) must be 1..5 (铺作 4..8), got {jumps}")
 
-    runs = None
-    raw_runs = _one(qs, "runs")
-    if raw_runs not in (None, ""):
+    def parse_runs(key, expected, label):
+        raw = _one(qs, key)
+        if raw in (None, ""):
+            return None
         try:
-            runs = [float(s) for s in raw_runs.split(",")]
+            values = [float(s) for s in raw.split(",")]
         except ValueError:
             violations.append(
-                f"runs must be a comma-separated list of numbers, got {raw_runs!r}")
-            runs = None
-        if runs is not None:
-            if any(r <= 0 for r in runs):
-                violations.append(f"runs entries must be positive fen, got {raw_runs!r}")
-            elif 1 <= jumps <= 5 and len(runs) != jumps:
-                violations.append(
-                    f"runs must have one entry per jump: {jumps} jumps "
-                    f"(杪{miao}+昂{ang}) but got {len(runs)} entries {raw_runs!r}")
+                f"{label} ({key}) must be a comma-separated list of numbers, got {raw!r}")
+            return None
+        if any(not math.isfinite(value) or value <= 0 or value > 30
+               for value in values):
+            violations.append(
+                f"{label} ({key}) entries must be in (0, 30] fen, got {raw!r}")
+        elif expected is not None and len(values) != expected:
+            violations.append(
+                f"{label} ({key}) needs {expected} entries, got "
+                f"{len(values)} in {raw!r}")
+        return values
+
+    runs = parse_runs("runs", jumps if 1 <= jumps <= 5 else None,
+                      "outer jump runs")
+    canonical_inner = {4: 1, 5: 2, 6: 2, 7: 3, 8: 3}.get(jumps + 3)
+    inner_runs = parse_runs("inner_runs", canonical_inner, "inner jump runs")
 
     if violations:
         return None, violations
     kwargs: dict = {"miao": miao, "ang": ang, "jixin": jixin}
     if runs is not None:
         kwargs["runs"] = runs
+    if inner_runs is not None:
+        kwargs["inner_runs"] = inner_runs
     if slope is not None:
         kwargs["ang_slope"] = slope
     if grade is not None:
@@ -158,7 +171,7 @@ def parse_params(qs: dict) -> tuple[PuzuoParams | None, list[str]]:
 
 
 # --------------------------------------------------------------------------
-# Build + verify (the same three checks as scripts/verify_report.py)
+# Build + strict audit (the same proof used by release exports)
 # --------------------------------------------------------------------------
 
 def make_about(p: PuzuoParams) -> str:
@@ -171,38 +184,26 @@ def make_about(p: PuzuoParams) -> str:
 
 def build_and_verify(params: PuzuoParams) -> dict:
     bs = build_puzuo(params)
-
-    clips = verify(bs)                                    # final fit
-    paths = verify_paths(bs, spacing=6.0)                 # disassembly paths
-    rep = contacts(bs)                                    # support contacts
-    floating = [pid for pid, lst in rep.items()
-                if not lst and not pid.endswith("ludou")]
-
-    report = {
-        "fit": {
-            "ok": not clips,
-            "clips": [{"a": a, "b": b, "volume": v} for a, b, v in clips],
-        },
-        "paths": {
-            "ok": not paths,
-            "issues": [{"moving": m, "other": o, "distance": d, "volume": v}
-                       for m, o, d, v in paths],
-        },
-        "contacts": {"ok": not floating, "floating": floating},
-    }
-    errors = []
-    for a, b, v in clips:
-        errors.append(f"fit 相互嵌入 interpenetration: {a} × {b} ({v} fen³)")
-    for m, o, d, v in paths:
-        errors.append(f"paths 拆装路径干涉 disassembly collision: "
-                      f"{m} × {o} at {d} fen ({v} fen³)")
-    for pid in floating:
-        errors.append(f"contacts 悬空构件 unsupported part: {pid}")
+    strict = audit(bs)
+    report = strict.to_dict()
+    errors = [issue.message for issue in strict.errors]
 
     meta = bs.meta()              # name/puzuo/jumps/.../parts_by_type
     meta["about"] = make_about(params)
     meta["support_edges"] = support_edges(bs)
-    payload = assembly_payload(bs.parts, meta=meta)
+    meta["verification"] = {
+        "status": "strict-pass" if strict.ok else "strict-fail",
+        "ok": strict.ok,
+        "errors": len(strict.errors),
+        "warnings": len(strict.warnings),
+        "joints": len(strict.joints),
+        "motion_paths": strict.proof.get("motion_paths_checked", 0),
+        "motion_segments": strict.proof.get("motion_segments_checked", 0),
+        "solid_pairs": strict.proof.get("solid_pairs_checked", 0),
+        "scope": strict.inventory.get("scope", params.placement),
+        "proof": strict.proof,
+    }
+    payload = assembly_payload(bs.parts, meta=meta, audit=strict)
     return {"payload": payload, "report": report, "errors": errors}
 
 
@@ -256,14 +257,19 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             result = build_and_verify(params)
             if result["errors"] and not allow_illegal:
-                # strict mode: buildable but physically inconsistent
+                # Strict mode: buildable, but one or more evidence/solid/
+                # contact/inventory/continuous-motion contracts failed.
                 self._send_json({"ok": False, "payload": None,
                                  "report": result["report"],
-                                 "errors": result["errors"]})
+                                 "errors": result["errors"],
+                                 "unsafe": False})
                 return
+            unsafe_loaded = bool(result["errors"])
+            result["payload"]["meta"]["unsafe_loaded"] = unsafe_loaded
             self._send_json({"ok": True, "payload": result["payload"],
                              "report": result["report"],
-                             "errors": result["errors"]})
+                             "errors": result["errors"],
+                             "unsafe": unsafe_loaded})
         except Exception as e:  # never crash on bad input — 400 + JSON
             traceback.print_exc()
             self._send_json({"ok": False,

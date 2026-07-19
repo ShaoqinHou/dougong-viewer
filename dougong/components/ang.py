@@ -5,8 +5,9 @@
 - section 广厚如材: 单材 15×10 fen (modeled as ±7.5 fen vertical about
   the axis, so assembly heights in the 制度's vertical arithmetic hold
   exactly);
-- YZF deliberately fixes NO slope — it is a parameter, default 3/11
-  (陈彤's "ideal slope"; measured examples ≈ 0.3);
+- YZF deliberately fixes NO slope — the component factory defaults to 3/11
+  (陈彤's "ideal slope"), while canonical assemblies select the documented
+  3/5, 3/8, or 3/11 plate reconstruction for their puzuo count;
 - each ang's bearing-dou position corresponds to one jump
   (凡昂安枓处，高下及远近皆准一跳): `jumps * run` between the bearing dou
   and the head dou it carries;
@@ -68,6 +69,12 @@ class XiaAng(Component):
     # ang axis: (x centre, run, ceiling/floor z).
     top_clearances: list[tuple[float, float, float]] = field(default_factory=list)
     bottom_clearances: list[tuple[float, float, float]] = field(default_factory=list)
+    # Bounded square/oblique mouths through the ang body.  Rows are
+    # (x centre, x run, y centre, y width, local-z bottom, local-z top).
+    # Unlike a top/bottom clearance these retain timber before and after the
+    # mouth, matching the counted-heart 深二分 ang opening in juan 4.
+    mortises: list[tuple[float, float, float, float, float, float]] = \
+        field(default_factory=list)
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -86,6 +93,7 @@ class XiaAng(Component):
             "tip_thickness": self.tip_thickness,
             "top_clearances": self.top_clearances,
             "bottom_clearances": self.bottom_clearances,
+            "mortises": self.mortises,
             "vertical_channels": self.vertical_channels,
         }
 
@@ -130,6 +138,15 @@ class XiaAng(Component):
         bearing_bottom = -HALF + self.bearing_lift
 
         breaks = {xr, xf, xl, xrr, tip_start, sl, sr}
+        if self.support_flat and s > 1e-9:
+            # The natural underside meets the level huatouzi bearing inside
+            # the support band (at X=0 for the canonical zero lift).  Without
+            # this breakpoint one trapezoid interpolates between the two
+            # faces, changing both the rendered timber and its analytic
+            # collision solid into a false shallow diagonal.
+            support_crossing = -self.bearing_lift / s
+            if sl < support_crossing < sr and support_crossing < tip_start:
+                breaks.add(support_crossing)
         for centre, run, value in [*self.top_clearances,
                                    *self.bottom_clearances]:
             breaks |= {centre - run / 2, centre + run / 2}
@@ -137,6 +154,8 @@ class XiaAng(Component):
                 # Natural top/bottom crossing the flat fitted surface.
                 breaks |= {(HALF - value) / s, (-HALF - value) / s}
         for cx, _cy, sx, _sy in self.vertical_channels:
+            breaks |= {cx - sx / 2, cx + sx / 2}
+        for cx, sx, _cy, _sy, _z0, _z1 in self.mortises:
             breaks |= {cx - sx / 2, cx + sx / 2}
         xs = sorted(x for x in breaks if xr <= x <= xf)
 
@@ -167,24 +186,69 @@ class XiaAng(Component):
             return bottom
 
         m = Mesh(self.type_name)
+
+        def clip_z(poly: list[tuple[float, float]], value: float,
+                   keep_above: bool) -> list[tuple[float, float]]:
+            out: list[tuple[float, float]] = []
+            for previous, current in zip(poly[-1:] + poly, poly):
+                pin = previous[1] >= value - 1e-9 if keep_above \
+                    else previous[1] <= value + 1e-9
+                cin = current[1] >= value - 1e-9 if keep_above \
+                    else current[1] <= value + 1e-9
+                if pin != cin:
+                    dz = current[1] - previous[1]
+                    if abs(dz) > 1e-12:
+                        q = (value - previous[1]) / dz
+                        out.append((previous[0] + q *
+                                    (current[0] - previous[0]), value))
+                if cin:
+                    out.append(current)
+            clean: list[tuple[float, float]] = []
+            for point in out:
+                if not clean or abs(clean[-1][0] - point[0]) > 1e-9 or \
+                        abs(clean[-1][1] - point[1]) > 1e-9:
+                    clean.append(point)
+            if len(clean) > 1 and abs(clean[0][0] - clean[-1][0]) < 1e-9 \
+                    and abs(clean[0][1] - clean[-1][1]) < 1e-9:
+                clean.pop()
+            return clean
+
         for a, b in zip(xs, xs[1:]):
             mid = (a + b) / 2
             ba, bb = bottom_at(a, mid), bottom_at(b, mid)
             ta, tb = top_at(a, mid), top_at(b, mid)
             if min(ta - ba, tb - bb) <= 1e-8:
                 continue
-            holes = [(cy - sy / 2, cy + sy / 2)
-                     for cx, cy, sx, sy in self.vertical_channels
-                     if abs(mid - cx) < sx / 2]
-            for y0, y1 in solid_intervals(-self.width / 2,
-                                          self.width / 2, holes):
-                if abs(ba - bb) < 1e-9 and abs(ta - tb) < 1e-9:
-                    m.add_box((b - a, y1 - y0, ta - ba),
-                              (a, y0, ba))
-                else:
-                    m.add_prism_xz(
-                        [(a, ba), (b, bb), (b, tb), (a, ta)], y0, y1,
-                    )
+            active_mortises = [row for row in self.mortises
+                                if abs(mid - row[0]) < row[1] / 2]
+            profile = [(a, ba), (b, bb), (b, tb), (a, ta)]
+            zcuts = {min(ba, bb), max(ta, tb)}
+            for _cx, _sx, _cy, _sy, z0, z1 in active_mortises:
+                zcuts |= {max(min(ba, bb), z0), min(max(ta, tb), z1)}
+            for z0, z1 in zip(sorted(zcuts), sorted(zcuts)[1:]):
+                if z1 <= z0 + 1e-9:
+                    continue
+                clipped = clip_z(clip_z(profile, z0, True), z1, False)
+                if len(clipped) < 3:
+                    continue
+                zmid = (z0 + z1) / 2
+                holes = [(cy - sy / 2, cy + sy / 2)
+                         for cx, cy, sx, sy in self.vertical_channels
+                         if abs(mid - cx) < sx / 2]
+                holes += [(cy - sy / 2, cy + sy / 2)
+                          for _cx, _sx, cy, sy, za, zb in active_mortises
+                          if za < zmid < zb]
+                for y0, y1 in solid_intervals(-self.width / 2,
+                                              self.width / 2, holes):
+                    xs2 = {round(point[0], 9) for point in clipped}
+                    zs2 = {round(point[1], 9) for point in clipped}
+                    if len(clipped) == 4 and len(xs2) == 2 and len(zs2) == 2:
+                        xa, xb = min(xs2), max(xs2)
+                        za, zb = min(zs2), max(zs2)
+                        m.add_box((xb - xa, y1 - y0, zb - za),
+                                  (xa, y0, za))
+                    else:
+                        m.add_prism_xz(clipped, y0, y1)
         return m
 
 
@@ -425,8 +489,14 @@ def xiaang() -> XiaAng:
         "xiaang", "下昂",
         "下昂 — sloping lever: carries the outer jump on its back (level seat "
         "cut for the head dou), tail jacked inside. 单材15×10; slope parametric "
-        "(default 3/11); tip reach 23分. YZF j.4 飞昂. [ref §4]",
+        "(canonical presets 3/5, 3/8, or 3/11); tip reach 23分. "
+        "YZF j.4 飞昂. [ref §4]",
         source_ids=("YZF-J4-ANG", "YZF-J17-INVENTORY"),
+        limitations=(
+            "The tip is a straight worked profile retaining the prescribed "
+            "2-fen point; rounded qinmian variants are not reconstructed and "
+            "the tip is not used as a claimed bearing interface.",
+        ),
     )
 
 
@@ -434,10 +504,15 @@ def charu_ang() -> XiaAng:
     return XiaAng(
         "charu_ang", "插昂",
         "Four-puzuo inserted ang (挣昂/矮昂), fixed at the first jump. "
-        "Juan 17 records one 40-fen member; the plate-derived canonical "
-        "slope is 3/5. [ref §4/§8]",
+        "Juan 17 records one 40-fen member. Its 30-fen jump plus one "
+        "half-gong thickness at each end fixes the local extent at -5..35; "
+        "the evidence-derived canonical slope is 3/5. [ref §4/§8]",
         source_ids=("YZF-J4-ANG", "YZF-J17-INVENTORY", "JAH-ANG-SLOPE"),
-        jumps=1, run=30.0, tip_reach=10.0, slope=3.0 / 5.0,
+        limitations=(
+            "The inserted-ang tip uses the same straight 2-fen-point "
+            "reconstruction; decorative rounded variants are not claimed.",
+        ),
+        jumps=1, run=30.0, tip_reach=5.0, slope=3.0 / 5.0,
         overall_length=40.0, rear_len=0.0,
     )
 

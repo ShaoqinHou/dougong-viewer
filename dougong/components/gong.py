@@ -38,7 +38,10 @@ class Gong(Component):
     petal_sides: str = "both"
     seats: bool = True
     seat_half: float = 5.0
-    beak: tuple | None = None
+    # Source-driven shuaitou head profile(s).  A five-value row is
+    # (start_x, end_x, ridge_drop, platform_run, platform_drop).
+    # The legacy two-value (start_x, constant_drop) form stays readable.
+    beak: tuple | list[tuple] | None = None
     eyes: bool = True
     eye_depth: float = 3.0
     center_seat_half: float = 6.0
@@ -52,6 +55,14 @@ class Gong(Component):
     # Through-voids made by the assembly fit compiler:
     # (local-x centre, width, local-z bottom, local-z top).
     slots: list = field(default_factory=list)
+    # Reciprocal ang mouths across an orthogonal gong.  Each row is
+    # (local-x centre, along-stock width, "bottom"|"top", local-y0,
+    #  local-y1, local-z@y0, local-z@y1).  The bounded Y interval is
+    # essential where a level bearing pad creates a kink in the ang's
+    # underside: one diagonal across the whole gong would either overlap
+    # the ang or leave only line contact.  Legacy five-value rows spanning
+    # the complete width remain readable for serialized models.
+    ang_fits: list[tuple] = field(default_factory=list)
     # Worked underside controls for 放过昂身 and other plate-attested
     # sloping clearances.  Values are local (x, minimum-z).
     fit_bottom_controls: list[tuple[float, float]] = field(default_factory=list)
@@ -68,6 +79,16 @@ class Gong(Component):
     # below a rising ang without extending that cut through otherwise full
     # stock at either end.
     fit_top_spans: list[tuple[float, float, float, float]] = field(default_factory=list)
+    # Complete worked side-profile segments for members whose surviving
+    # timber follows an ang rather than a horizontal rectangular stock.
+    # Rows are (x0, x1, bottom@x0, bottom@x1, top@x0, top@x1), all local.
+    # When present they are the physical solid, not a cosmetic clipping
+    # mask.  The two split 耍头 pieces use this representation: juan 17
+    # requires them to follow the upper/lower ang trends, and the juan 30
+    # plate depicts head-anchored wedges instead of wall-to-head blocks.
+    solid_profile_spans: list[
+        tuple[float, float, float, float, float, float]
+    ] = field(default_factory=list)
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -85,14 +106,60 @@ class Gong(Component):
             "ziyin": [self.ziyin, self.ziyin_depth, self.ziyin_band],
             "mortises": self.mortises,
             "slots": self.slots,
+            "ang_fits": self.ang_fits,
             "fit_bottom_controls": self.fit_bottom_controls,
             "fit_bottom_spans": self.fit_bottom_spans,
             "fit_top_controls": self.fit_top_controls,
             "fit_top_spans": self.fit_top_spans,
+            "solid_profile_spans": self.solid_profile_spans,
             "petal_sides": self.petal_sides,
             "vertical_channels": self.vertical_channels,
             "beak": self.beak,
         }
+
+    def _beak_profiles(self) -> tuple[tuple[float, ...], ...]:
+        if not self.beak:
+            return ()
+        value = self.beak
+        if isinstance(value[0], (int, float)):
+            return (tuple(float(q) for q in value),)  # type: ignore[arg-type]
+        return tuple(tuple(float(q) for q in row) for row in value)  # type: ignore[union-attr]
+
+    def _beak_breaks(self) -> set[float]:
+        points: set[float] = set()
+        for row in self._beak_profiles():
+            points.add(row[0])
+            if len(row) >= 3:
+                start, end = row[:2]
+                points.add(end)
+                if len(row) >= 5 and row[3] > 0:
+                    points.add(end - math.copysign(min(row[3], abs(end - start)),
+                                                   end - start))
+        return points
+
+    def _beak_drop(self, x: float) -> float:
+        drops: list[float] = []
+        for row in self._beak_profiles():
+            if len(row) == 2:
+                drops.append(row[1] if x > row[0] else 0.0)
+                continue
+            start, end, drop = row[:3]
+            span = end - start
+            if abs(span) <= 1e-12:
+                continue
+            q = (x - start) / span
+            if q <= 0:
+                drops.append(0.0)
+                continue
+            q = min(1.0, q)
+            value = drop * q
+            if len(row) >= 5 and row[3] > 0:
+                run, extra = min(row[3], abs(span)), row[4]
+                travelled = min(abs(span), abs(x - start))
+                value += extra * max(0.0, min(1.0,
+                    (travelled - (abs(span) - run)) / run))
+            drops.append(value)
+        return max(drops, default=0.0)
 
     def seat_x(self) -> float:
         return self.length / 2 - self.tail
@@ -244,7 +311,145 @@ class Gong(Component):
                     max(b0, za), max(b1, za), min(t0, zb), min(t1, zb),
                 )
 
+    def _build_solid_profile(self) -> Mesh:
+        """Build an explicit worked X-Z timber profile.
+
+        Ordinary gong mouths are measured from a horizontal stock face.
+        A split 耍头 is different: its stock is worked to an ang slope first,
+        so a five-fen bottom mouth is five fen *from that worked underside*.
+        Applying it as an absolute Z=5 cut is the topology bug which severed
+        the eight-puzuo inner member.  This builder keeps those operations in
+        their physical order and emits the same analytic prisms used by the
+        strict verifier.
+        """
+
+        m = Mesh(self.type_name)
+        spans = sorted(self.solid_profile_spans)
+        cuts = {value for row in spans for value in row[:2]}
+        notches = self._all_notches()
+        for nx, _side, width, _depth in notches:
+            cuts |= {nx - width / 2, nx + width / 2}
+            if self.ziyin:
+                cuts |= {nx - self.ziyin_band / 2,
+                         nx + self.ziyin_band / 2}
+        for cx, _cy, sx, _sy in self.vertical_channels:
+            cuts |= {cx - sx / 2, cx + sx / 2}
+        cuts |= {x for x, _z in self.fit_bottom_controls}
+        cuts |= {value for row in self.fit_bottom_spans
+                 for value in row[:2]}
+        cuts |= {x for x, _z in self.fit_top_controls}
+        cuts |= {value for row in self.fit_top_spans
+                 for value in row[:2]}
+        cuts |= self._beak_breaks()
+
+        def value(row, index0: int, index1: int, x: float) -> float:
+            x0, x1 = row[:2]
+            q = 0.0 if abs(x1 - x0) < 1e-12 else \
+                max(0.0, min(1.0, (x - x0) / (x1 - x0)))
+            return row[index0] + (row[index1] - row[index0]) * q
+
+        xs = sorted(cuts)
+        for x0, x1 in zip(xs, xs[1:]):
+            if x1 <= x0 + 1e-9:
+                continue
+            mid = (x0 + x1) / 2
+            active = [row for row in spans
+                      if row[0] - 1e-8 < mid < row[1] + 1e-8]
+            if not active:
+                continue
+            # The compiler emits disjoint segments.  max/min also makes the
+            # representation safe if two adjacent source faces overlap at a
+            # numerical boundary.
+            b0 = max(value(row, 2, 3, x0) for row in active)
+            b1 = max(value(row, 2, 3, x1) for row in active)
+            t0 = min(value(row, 4, 5, x0) for row in active)
+            t1 = min(value(row, 4, 5, x1) for row in active)
+
+            # A complete worked profile is the stock, but later reciprocal
+            # nodes can still impose an absolute floor/ceiling on a bounded
+            # interval.  This is deliberately different from a mouth depth:
+            # the latter is measured from the already-worked face, whereas
+            # a dou top remains a level assembly datum.  Do not call the
+            # legacy helpers here because their default 0/H values would
+            # incorrectly clamp legitimate negative local coordinates in a
+            # sloping split-shuaitou profile.
+            def bottom_fit(x: float) -> float | None:
+                values: list[float] = []
+                controls = sorted(self.fit_bottom_controls)
+                if controls and controls[0][0] <= x <= controls[-1][0]:
+                    values.append(self._linear(controls, x))
+                for xa, xb, za, zb in self.fit_bottom_spans:
+                    if xa - 1e-9 <= x <= xb + 1e-9:
+                        q = 0.0 if abs(xb - xa) < 1e-12 else \
+                            max(0.0, min(1.0, (x - xa) / (xb - xa)))
+                        values.append(za + (zb - za) * q)
+                return max(values) if values else None
+
+            def top_fit(x: float) -> float | None:
+                values: list[float] = []
+                controls = sorted(self.fit_top_controls)
+                if controls and controls[0][0] <= x <= controls[-1][0]:
+                    values.append(self._linear(controls, x))
+                for xa, xb, za, zb in self.fit_top_spans:
+                    if xa - 1e-9 <= x <= xb + 1e-9:
+                        q = 0.0 if abs(xb - xa) < 1e-12 else \
+                            max(0.0, min(1.0, (x - xa) / (xb - xa)))
+                        values.append(za + (zb - za) * q)
+                return min(values) if values else None
+
+            fb0, fb1 = bottom_fit(x0), bottom_fit(x1)
+            ft0, ft1 = top_fit(x0), top_fit(x1)
+            if fb0 is not None:
+                b0 = max(b0, fb0)
+            if fb1 is not None:
+                b1 = max(b1, fb1)
+            if ft0 is not None:
+                t0 = min(t0, ft0)
+            if ft1 is not None:
+                t1 = min(t1, ft1)
+
+            bottom_depth = max((depth for nx, side, width, depth in notches
+                                if side == "bottom" and
+                                abs(mid - nx) < width / 2), default=0.0)
+            top_depth = max((depth for nx, side, width, depth in notches
+                             if side == "top" and
+                             abs(mid - nx) < width / 2), default=0.0)
+            b0 += bottom_depth
+            b1 += bottom_depth
+            t0 -= top_depth
+            t1 -= top_depth
+            t0 = max(b0, t0 - self._beak_drop(x0))
+            t1 = max(b1, t1 - self._beak_drop(x1))
+            if max(t0 - b0, t1 - b1) <= 1e-9:
+                continue
+
+            rebate = self.ziyin and any(
+                side == "bottom" and
+                abs(mid - nx) < self.ziyin_band / 2
+                for nx, side, _width, _depth in notches
+            )
+            half_width = self.width / 2 - (self.ziyin_depth if rebate else 0.0)
+            channels = [(cy - sy / 2, cy + sy / 2)
+                        for cx, cy, sx, sy in self.vertical_channels
+                        if abs(mid - cx) < sx / 2]
+            for y0, y1 in solid_intervals(-half_width, half_width, channels):
+                polygon = [(x0, b0), (x1, b1), (x1, t1), (x0, t0)]
+                clean: list[tuple[float, float]] = []
+                for point in polygon:
+                    if not clean or abs(clean[-1][0] - point[0]) > 1e-9 or \
+                            abs(clean[-1][1] - point[1]) > 1e-9:
+                        clean.append(point)
+                if len(clean) > 1 and \
+                        abs(clean[0][0] - clean[-1][0]) < 1e-9 and \
+                        abs(clean[0][1] - clean[-1][1]) < 1e-9:
+                    clean.pop()
+                if len(clean) >= 3:
+                    m.add_prism_xz(clean, y0, y1)
+        return m
+
     def build(self) -> Mesh:
+        if self.solid_profile_spans:
+            return self._build_solid_profile()
         m = Mesh(self.type_name)
         L, H, W = self.length, self.height, self.width
         body_h = H if not self.eyes else min(H, CAI_H)
@@ -268,6 +473,8 @@ class Gong(Component):
             pts |= {mx - sx / 2, mx + sx / 2}
         for sx, sw, _z0, _z1 in self.slots:
             pts |= {sx - sw / 2, sx + sw / 2}
+        for row in self.ang_fits:
+            pts |= {row[0] - row[1] / 2, row[0] + row[1] / 2}
         for cx, _cy, sx, _sy in self.vertical_channels:
             pts |= {cx - sx / 2, cx + sx / 2}
         pts |= {x for x, _z in self.fit_bottom_controls}
@@ -276,8 +483,7 @@ class Gong(Component):
         pts |= {x for x, _z in self.fit_top_controls}
         for x0, x1, _z0, _z1 in self.fit_top_spans:
             pts |= {x0, x1}
-        if self.beak:
-            pts.add(self.beak[0])
+        pts |= self._beak_breaks()
 
         qi_spans: list[tuple[float, float]] = []
         if H > body_h + 1e-9 and self.eyes:
@@ -307,22 +513,101 @@ class Gong(Component):
                           self._fit_top(x0))
             side_t1 = min(self._outer_eye_top(x1, body_h), ceiling,
                           self._fit_top(x1))
-            if self.beak and xc > self.beak[0]:
-                core_t0 = max(b0, core_t0 - self.beak[1])
-                core_t1 = max(b1, core_t1 - self.beak[1])
-                side_t0 = max(b0, side_t0 - self.beak[1])
-                side_t1 = max(b1, side_t1 - self.beak[1])
+            core_t0 = max(b0, core_t0 - self._beak_drop(x0))
+            core_t1 = max(b1, core_t1 - self._beak_drop(x1))
+            side_t0 = max(b0, side_t0 - self._beak_drop(x0))
+            side_t1 = max(b1, side_t1 - self._beak_drop(x1))
 
             width_core = W - 2 * self.ziyin_depth if (self.eyes or rebate) else W
             cy0, cy1 = -width_core / 2, width_core / 2
             active = [row for row in self.mortises if abs(xc - row[0]) < row[2] / 2]
             active_slots = [(row[2], row[3]) for row in self.slots
                             if abs(xc - row[0]) < row[1] / 2]
+            active_ang_fits = [row for row in self.ang_fits
+                               if abs(xc - row[0]) < row[1] / 2]
             active_channels = [(row[1] - row[3] / 2,
                                 row[1] + row[3] / 2)
                                for row in self.vertical_channels
                                if abs(xc - row[0]) < row[2] / 2]
-            if not active:
+            if active_ang_fits:
+                if active or active_slots or self.eyes:
+                    raise ValueError(
+                        f"{self.type_name}: ang fit must replace, not stack with, "
+                        "a pin mortise, through slot, or gong-eye profile"
+                    )
+                if max(abs(b0 - b1), abs(core_t0 - core_t1)) > 1e-7:
+                    raise ValueError(
+                        f"{self.type_name}: ang fit band crosses a longitudinal "
+                        "profile break; split the band before compiling it"
+                    )
+                def span(row) -> tuple[float, float]:
+                    return (-W / 2, W / 2) if len(row) == 5 else \
+                        (float(row[3]), float(row[4]))
+
+                def face(row, y: float) -> float:
+                    if len(row) == 5:
+                        y0, y1, za, zb = -W / 2, W / 2, row[3], row[4]
+                    else:
+                        y0, y1, za, zb = row[3], row[4], row[5], row[6]
+                    q = (y - y0) / (y1 - y0) if y1 > y0 + 1e-12 else 0.5
+                    return za + (zb - za) * q
+
+                if any(row[2] not in {"bottom", "top"}
+                       for row in active_ang_fits):
+                    raise ValueError("unknown ang-fit side")
+                # Multiple stacked angs can cross the same wall-line timber.
+                # The surviving solid is bounded by the upper envelope of
+                # every bottom fit and lower envelope of every top fit.
+                # Insert all line intersections so max/min remain exactly
+                # linear in every emitted Y-Z prism.
+                for sy0, sy1 in solid_intervals(cy0, cy1, active_channels):
+                    ycuts = {sy0, sy1}
+                    for row in active_ang_fits:
+                        ya, yb = span(row)
+                        if sy0 < ya < sy1:
+                            ycuts.add(ya)
+                        if sy0 < yb < sy1:
+                            ycuts.add(yb)
+                    funcs = [(None, b0, sy0, sy1),
+                             (None, core_t0, sy0, sy1)]
+                    funcs += [(row, None, *span(row))
+                              for row in active_ang_fits]
+                    for i, (ra, ca, aya, ayb) in enumerate(funcs):
+                        for rb, cb, bya, byb in funcs[i + 1:]:
+                            ya, yb = max(sy0, aya, bya), min(sy1, ayb, byb)
+                            if yb <= ya + 1e-12:
+                                continue
+                            a0 = ca if ra is None else face(ra, ya)
+                            a1 = ca if ra is None else face(ra, yb)
+                            b_0 = cb if rb is None else face(rb, ya)
+                            b_1 = cb if rb is None else face(rb, yb)
+                            d0, d1 = a0 - b_0, a1 - b_1
+                            if d0 * d1 < -1e-12:
+                                ycuts.add(ya + (yb - ya) * (-d0) / (d1 - d0))
+                    ys = sorted(ycuts)
+                    for y0, y1 in zip(ys, ys[1:]):
+                        ym = (y0 + y1) / 2
+                        rows = [row for row in active_ang_fits
+                                if span(row)[0] - 1e-9 < ym <
+                                span(row)[1] + 1e-9]
+                        lo0 = max([b0, *(face(row, y0)
+                                       for row in rows
+                                       if row[2] == "bottom")])
+                        lo1 = max([b0, *(face(row, y1)
+                                       for row in rows
+                                       if row[2] == "bottom")])
+                        hi0 = min([core_t0, *(face(row, y0)
+                                            for row in rows
+                                            if row[2] == "top")])
+                        hi1 = min([core_t0, *(face(row, y1)
+                                            for row in rows
+                                            if row[2] == "top")])
+                        if min(hi0 - lo0, hi1 - lo1) > 1e-9:
+                            m.add_prism_yz(
+                                [(y0, lo0), (y1, lo1),
+                                 (y1, hi1), (y0, hi0)], x0, x1,
+                            )
+            elif not active:
                 self._add_slab_with_slots(
                     m, x0, x1, cy0, cy1, b0, b1, core_t0, core_t1,
                     active_slots, active_channels,

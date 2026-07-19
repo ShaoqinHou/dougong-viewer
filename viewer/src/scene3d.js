@@ -6,9 +6,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { colorOf, glossOf } from './glossary.js';
-import { partPosition } from './state.js';
-import { CTX, partAABB, contactPoints, primaryChain } from './educhain.js';
+import { colorOf, glossOf } from './glossary.js?v=20260718-release2';
+import { partPosition } from './state.js?v=20260718-release2';
+import { CTX, partAABB, contactPoints, primaryChain } from './educhain.js?v=20260718-release2';
 
 function triangulate(faces) {
   const idx = [];
@@ -24,6 +24,8 @@ const LINK_LIGHT = 0xffd94f;          // pulse target (stays in the yellow band
                                       // so pixel tests match at any phase)
 const CHAIN_GLOW = 0x2f6fb0;          // active chain part emissive (cool blue,
                                       // distinct from selection 0x7a4a12)
+const MATE_GLOW = 0x147d86;
+const PATH_COLOR = 0x52c7d7;
 const LABEL_TYPES = ['ludou', 'huagong', 'xiaang', 'linggong', 'timu', 'liaoyanfang', 'shuaitou'];
 
 export class Scene3D {
@@ -67,6 +69,9 @@ export class Scene3D {
     this.eduMode = false;
     this.labelsOn = false;
     this.selectedId = null;
+    this.inspectionOn = true;
+    this.inspectionGroup = null;
+    this.inspectionMateIds = new Set();
     this.t = 1;
     this._time = 0;
     this.guideFocus = null;        // max visible install step (guide mode)
@@ -75,7 +80,9 @@ export class Scene3D {
     this._tween = null;            // camera fly-to (guide follow)
     // default framing direction: exterior-front quarter (+X eave, −Y front),
     // ~29° above the horizon (never from below); used by frame()
-    this.frameDir = new THREE.Vector3(0.9, -0.45, 0.55).normalize();
+    // Look mainly along the long building-axis ties so they read as beams,
+    // while retaining enough +X and height to expose the bracket jumps.
+    this.frameDir = new THREE.Vector3(0.34, -2.25, 0.72).normalize();
     this.onFrame = null;           // called every animation frame (play-through)
     this.onPick = null;            // called with part id (or null) on click
 
@@ -123,6 +130,7 @@ export class Scene3D {
   build(data) {
     for (const g of this.groups) this.scene.remove(g);
     this.groups = [];
+    this._clearInspection();
     this._clearRoute();
     if (this.ctxGroup) { this.scene.remove(this.ctxGroup); this.ctxGroup = null; }
     for (const o of this.partLabels.values()) o.element.remove();
@@ -542,6 +550,9 @@ export class Scene3D {
       } else if (id === this.selectedId) {
         m.emissive.setHex(0x7a4a12);
         m.emissiveIntensity = 1.0;
+      } else if (this.inspectionOn && this.inspectionMateIds.has(id)) {
+        m.emissive.setHex(MATE_GLOW);
+        m.emissiveIntensity = 0.72;
       } else {
         m.emissive.setHex(0x000000);
       }
@@ -570,8 +581,8 @@ export class Scene3D {
 
   // Frame the camera on the CURRENT positions (call after applyT).
   // Construction overview from the exterior-front quarter, ~30° above the
-  // horizon (never from below); the bounding sphere is fit against the
-  // tighter FOV axis so the whole set stays inside a portrait viewport too.
+  // horizon (never from below); per-member camera-space bounds fit the set
+  // inside the unobscured viewport without letting long end-on ties dominate.
   // Composition is shifted to clear the HUD (top) and part list (right).
   // In edu mode the context (roof above, column below) is framed too.
   frame() {
@@ -582,20 +593,84 @@ export class Scene3D {
     }
     if (box.isEmpty()) return;
     const c = box.getCenter(new THREE.Vector3());
-    const r = box.getSize(new THREE.Vector3()).length() / 2;
     const dir = this.frameDir;
-    const dist = r / Math.sin(this._minHalfFov()) * 1.25;         // sphere fit + margin
+
+    // Fit each member's world AABB in camera space. Using the one global AABB
+    // invents empty corner combinations across long orthogonal timbers; using
+    // a sphere is even looser. Per-member corners retain a conservative fit
+    // without making the bracket stack unnecessarily tiny.
+    this.camera.position.copy(c).addScaledVector(dir, 100);
+    this.camera.lookAt(c);
+    this.camera.updateMatrixWorld();
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 1);
+    const vHalf = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    const hHalf = Math.atan(Math.tan(vHalf) * this.camera.aspect);
+    const css = getComputedStyle(document.documentElement);
+    const railL = parseFloat(css.getPropertyValue('--left-w')) || 0;
+    const railR = parseFloat(css.getPropertyValue('--right-w')) || 0;
+    const hudH = document.getElementById('hud')?.offsetHeight || 0;
+    const motionH = document.getElementById('motionbar')?.offsetHeight || 0;
+    const usableW = Math.max(160, innerWidth - railL - railR - 24);
+    const usableH = Math.max(160, innerHeight - hudH - motionH - 24);
+    const scaleW = innerWidth / usableW;
+    const scaleH = innerHeight / usableH;
+    let dist = 10;
+    const frameObjects = [...this.groups];
+    if (this.eduMode && this.ctxFrameObjs) frameObjects.push(...this.ctxFrameObjs);
+    const corner = new THREE.Vector3();
+    const rel = new THREE.Vector3();
+    const samples = [];
+    for (const object of frameObjects) {
+      const b = new THREE.Box3().setFromObject(object);
+      if (b.isEmpty()) continue;
+      for (const x of [b.min.x, b.max.x]) {
+        for (const y of [b.min.y, b.max.y]) {
+          for (const z of [b.min.z, b.max.z]) {
+            corner.set(x, y, z);
+            samples.push(corner.clone());
+          }
+        }
+      }
+    }
+    let minR = Infinity, maxR = -Infinity;
+    let minU = Infinity, maxU = -Infinity;
+    let minD = Infinity, maxD = -Infinity;
+    for (const sample of samples) {
+      rel.copy(sample).sub(c);
+      const r = rel.dot(right), u = rel.dot(up), d = rel.dot(dir);
+      minR = Math.min(minR, r); maxR = Math.max(maxR, r);
+      minU = Math.min(minU, u); maxU = Math.max(maxU, u);
+      minD = Math.min(minD, d); maxD = Math.max(maxD, d);
+    }
+    if (samples.length) {
+      c.addScaledVector(right, (minR + maxR) / 2)
+        .addScaledVector(up, (minU + maxU) / 2)
+        .addScaledVector(dir, (minD + maxD) / 2);
+    }
+    for (const sample of samples) {
+      rel.copy(sample).sub(c);
+      const depth = rel.dot(dir);
+      dist = Math.max(
+        dist,
+        depth + Math.abs(rel.dot(right)) / Math.tan(hHalf) * scaleW,
+        depth + Math.abs(rel.dot(up)) / Math.tan(vHalf) * scaleH,
+      );
+    }
+    dist *= 1.06;
     this.camera.position.copy(c).addScaledVector(dir, dist);
     this.controls.target.copy(c);
     this.camera.lookAt(c);
     this.camera.updateMatrixWorld();
     // translate camera+target together → shifts content on screen without
     // changing the view direction: left of the part list, below the HUD
-    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 0);
-    const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrix, 1);
+    right.setFromMatrixColumn(this.camera.matrix, 0);
+    up.setFromMatrixColumn(this.camera.matrix, 1);
     const worldPerPx = 2 * dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) / innerHeight;
-    const shiftR = (innerWidth > 1100 ? 70 : 0) * worldPerPx;
-    const shiftU = 25 * worldPerPx;
+    const usableCenterX = railL + (innerWidth - railL - railR) / 2;
+    const usableCenterY = hudH + (innerHeight - hudH - motionH) / 2;
+    const shiftR = (innerWidth / 2 - usableCenterX) * worldPerPx;
+    const shiftU = (usableCenterY - innerHeight / 2) * worldPerPx;
     this.camera.position.addScaledVector(right, shiftR).addScaledVector(up, shiftU);
     this.controls.target.addScaledVector(right, shiftR).addScaledVector(up, shiftU);
     this._tween = null;
@@ -637,8 +712,67 @@ export class Scene3D {
 
   setSelected(id) {
     this.selectedId = id;
+    this._rebuildInspection();
     this.refreshStyles();
     this.refreshLabels();
+  }
+
+  _clearInspection() {
+    if (this.inspectionGroup) {
+      this.inspectionGroup.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+      });
+      this.scene.remove(this.inspectionGroup);
+    }
+    this.inspectionGroup = null;
+    this.inspectionMateIds = new Set();
+  }
+
+  _rebuildInspection() {
+    this._clearInspection();
+    if (!this.inspectionOn || !this.data || !this.selectedId) return;
+    const part = this.data.parts.find(p => p.id === this.selectedId);
+    if (!part) return;
+    const joints = (this.data.audit && this.data.audit.joints) || [];
+    for (const joint of joints) {
+      if (joint.part === part.id) this.inspectionMateIds.add(joint.mate);
+      else if (joint.mate === part.id) this.inspectionMateIds.add(joint.part);
+    }
+
+    const path = Array.isArray(part.assembly_path) ? part.assembly_path : [];
+    if (path.length < 2) return;
+    const home = new THREE.Vector3(...part.transform.offset);
+    const points = path.map(offset => home.clone().add(new THREE.Vector3(...offset)));
+    const group = new THREE.Group();
+    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+    group.add(new THREE.Line(
+      geometry,
+      new THREE.LineBasicMaterial({ color: PATH_COLOR, transparent: true, opacity: 0.92 }),
+    ));
+    const markerGeometry = new THREE.SphereGeometry(1.45, 12, 8);
+    points.forEach((point, index) => {
+      const marker = new THREE.Mesh(
+        markerGeometry.clone(),
+        new THREE.MeshBasicMaterial({
+          color: index === 0 ? 0xf0b35c : PATH_COLOR,
+          transparent: true,
+          opacity: index === 0 ? 1 : 0.9,
+        }),
+      );
+      marker.position.copy(point);
+      group.add(marker);
+    });
+    markerGeometry.dispose();
+    group.renderOrder = 5;
+    this.inspectionGroup = group;
+    this.scene.add(group);
+  }
+
+  setInspectionMode(on) {
+    this.inspectionOn = !!on;
+    this._rebuildInspection();
+    this.refreshStyles();
   }
 
   setEduMode(on) {

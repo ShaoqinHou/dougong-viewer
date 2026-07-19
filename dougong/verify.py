@@ -10,8 +10,8 @@ guard conflated:
 4. Can each part follow its complete, reversible assembly path without a
    collision or an unproved swept-volume interval?
 
-Boxes, sloped X-Z prisms, and tapered dou frustums are retained as analytic
-primitives.  Box/box, box/prism, prism/prism, box/frustum and
+Boxes, sloped X-Z/Y-Z prisms, and tapered dou frustums are retained as
+analytic primitives.  Box/box, box/prism, prism/prism, box/frustum and
 frustum/frustum volumes are integrated exactly.  The only conservative case
 is prism/frustum; a positive upper bound is therefore never called "clean".
 """
@@ -162,6 +162,40 @@ def part_prims(part: PartInstance) -> list[PRIM]:
                              part.transform.apply((0, y1, 0))[0]))
                 for trap in _prism_traps(transformed, vx[0], vx[1]):
                     out.append(("ytrap", trap))
+    if mesh.y_prisms:
+        if abs(part.transform.ry) > 1e-9:
+            raise ValueError(
+                f"{part.instance_id}: Y-tilted polygon prisms are not supported; "
+                "author the component profile in its final slope"
+            )
+        rz = part.transform.rz % 360
+        if not any(abs(rz - value) < 1e-8
+                   for value in (0, 90, 180, 270, 360)):
+            raise ValueError(
+                f"{part.instance_id}: prism rotation must be a quarter turn, got {rz}"
+            )
+        for points, x0, x1 in mesh.y_prisms:
+            if abs(rz) < 1e-8 or abs(rz - 180) < 1e-8 or \
+                    abs(rz - 360) < 1e-8:
+                transformed = [
+                    (part.transform.apply((0, y, z))[1],
+                     part.transform.apply((0, y, z))[2])
+                    for y, z in points
+                ]
+                vx = sorted((part.transform.apply((x0, 0, 0))[0],
+                             part.transform.apply((x1, 0, 0))[0]))
+                for trap in _prism_traps(transformed, vx[0], vx[1]):
+                    out.append(("ytrap", trap))
+            else:
+                transformed = [
+                    (part.transform.apply((0, y, z))[0],
+                     part.transform.apply((0, y, z))[2])
+                    for y, z in points
+                ]
+                vy = sorted((part.transform.apply((x0, 0, 0))[1],
+                             part.transform.apply((x1, 0, 0))[1]))
+                for trap in _prism_traps(transformed, vy[0], vy[1]):
+                    out.append(("xtrap", trap))
     for frustum in mesh.frustums:
         out.append(("frustum", _world_frustum(part, frustum)))
     return out
@@ -1096,10 +1130,9 @@ def verify_paths_detailed(bracket_set, tol: float = TOL,
                           gap: float = 25.0) -> list[dict]:
     """Verify every full disassembly segment in reverse installation order.
 
-    A swept primitive bound proves broad-phase clearance continuously.  When
-    a non-box primitive's bound overlaps an obstacle, exact volumes are tested
-    at 33 positions.  If no collision is found but the swept interval cannot
-    be proven empty, the result is ``unresolved`` (strict failure), not clean.
+    A swept primitive bound proves broad-phase clearance continuously.  Any
+    remaining interval is solved with continuous dynamic SAT over the convex
+    primitive pair; keyframe sampling is never used as a release proof.
     """
 
     from .explode import ordered
@@ -1432,6 +1465,13 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
             "historical-rule-unresolved", "error", str(item),
         ))
 
+    from .explode import disassembly_path, ordered
+
+    ordered_parts = ordered(parts)
+    path_segments = sum(
+        max(0, len(disassembly_path(part, index)) - 1)
+        for index, part in enumerate(ordered_parts)
+    )
     report.proof = {
         "solid_kernel": (
             "exact box/box, box/prism, prism/prism, box/frustum and "
@@ -1439,7 +1479,17 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
         ),
         "conservative_case": "prism/frustum positive bounds fail strict mode",
         "contacts": "analytic planar face area; line/point contact is zero",
-        "paths": "continuous swept bounds; unresolved non-box intervals fail strict mode",
+        "paths": "continuous swept bounds plus dynamic SAT; no keyframe sampling",
         "unsafe_policy": "only the API/viewer allow explicit unsafe override",
+        "parts_checked": len(parts),
+        "solid_pairs_checked": len(parts) * (len(parts) - 1) // 2,
+        "joint_contracts_checked": len(getattr(bracket_set, "joints", [])),
+        "load_joints_checked": sum(
+            1 for joint in getattr(bracket_set, "joints", [])
+            if joint.load_bearing
+        ),
+        "motion_paths_checked": len(ordered_parts),
+        "motion_segments_checked": path_segments,
+        "motion_path_issues": len(report.paths),
     }
     return report

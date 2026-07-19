@@ -9,10 +9,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from dougong.assembly import PuzuoParams, build_preset, build_puzuo
+from dougong.assembly import build_preset
 from dougong.export.jsonview import write_json, write_viewer_data
 from dougong.export.obj import write_obj
-from dougong.verify import contacts, support_edges, verify, verify_paths
+from dougong.verify import audit, support_edges
 
 import datetime
 
@@ -25,63 +25,57 @@ ABOUT = {
 }
 
 
-def _verification(bs) -> dict:
-    """Summary of the same three checks verify_report.py runs, embedded in
-    meta so the viewer can show a verification status chip. Scope: box/box
-    and trapezoid/box overlap analytic, trapezoid/trapezoid sampled against
-    bounding boxes, contacts on primitive bounding boxes — a strong
-    regression guard, not a general constructive-solid proof."""
-    clips = verify(bs)
-    paths = verify_paths(bs, spacing=6.0)
-    rep = contacts(bs)
-    floating = [pid for pid, lst in rep.items()
-                if not lst and not pid.endswith("ludou")]
+def _verification(bs, report) -> dict:
+    """Compact badge data; the complete strict audit is exported separately."""
+
     return {
-        "fit": "CLEAN" if not clips else f"{len(clips)} CLIPS",
-        "paths": "CLEAN" if not paths else f"{len(paths)} ISSUES",
-        "contacts": "supported" if not floating else f"FLOATING {len(floating)}",
-        "ok": not clips and not paths and not floating,
+        "status": "strict-pass" if report.ok else "strict-fail",
+        "ok": report.ok,
+        "errors": len(report.errors),
+        "warnings": len(report.warnings),
+        "joints": len(report.joints),
+        "motion_paths": report.proof.get("motion_paths_checked", 0),
+        "motion_segments": report.proof.get("motion_segments_checked", 0),
+        "solid_pairs": report.proof.get("solid_pairs_checked", 0),
         "n_parts": len(bs.parts),
         "checked": datetime.date.today().isoformat(),
-        "scope": ("regression guard: analytic box/box + trapezoid/box overlap, "
-                  "sampled trapezoid/trapezoid, bounding-box contacts"),
+        "scope": report.inventory.get("scope", bs.params.placement),
+        "proof": report.proof,
     }
 
 
-def _meta(bs, about: str) -> dict:
+def _meta(bs, about: str, report) -> dict:
     m = bs.meta()
     m["about"] = about
     m["support_edges"] = support_edges(bs)
-    m["verification"] = _verification(bs)
+    m["verification"] = _verification(bs, report)
     return m
 
 
 def main() -> None:
     which = [int(sys.argv[1])] if len(sys.argv) > 1 else [4, 5, 6, 7, 8]
+    built = {}
     for n in which:
         bs = build_preset(n)
-        meta = _meta(bs, ABOUT[n])
-        write_viewer_data(bs.parts, f"viewer/data_puzuo{n}.js", meta=meta)
-        write_json(bs.parts, f"exports/puzuo{n}.json", meta=meta)
+        report = audit(bs)
+        if not report.ok:
+            raise RuntimeError(
+                f"refusing to export {n}-puzuo: {len(report.errors)} strict errors"
+            )
+        meta = _meta(bs, ABOUT[n], report)
+        write_viewer_data(bs.parts, f"viewer/data_puzuo{n}.js",
+                          meta=meta, audit=report)
+        write_json(bs.parts, f"exports/puzuo{n}.json",
+                   meta=meta, audit=report)
         write_obj(bs.parts, f"exports/puzuo{n}.obj", t=1.0)
         write_obj(bs.parts, f"exports/puzuo{n}_exploded.obj", t=0.0)
         print(f"{n}铺作: {meta['n_parts']} parts -> viewer/data_puzuo{n}.js, exports/")
-
-    # variants -------------------------------------------------------------
-    tx = build_puzuo(PuzuoParams(miao=1, ang=1, jixin=False))
-    write_viewer_data(tx.parts, "viewer/data_touxin.js", meta=_meta(
-        tx, "五铺作单杪单下昂·偷心造：逐跳上不安横栱（瓜子栱/慢栱），外观疏朗、用材更省。与计心造（每跳安栱）对比最直观。"))
-    print("偷心造 variant -> viewer/data_touxin.js")
-
-    sp = build_puzuo(PuzuoParams(miao=1, ang=2, ang_slope=0.3))
-    write_viewer_data(sp.parts, "viewer/data_slope03.js", meta=_meta(
-        sp, "六铺作单杪双下昂·昂斜率 0.3（实测值）：《营造法式》 deliberately 不定昂斜率——陈彤由角昂长反推的理想值为 3/11≈0.273，金代实测约 0.3。斜率是系统的参数，可在此切换对比。"))
-    print("slope 0.3 variant -> viewer/data_slope03.js")
+        built[n] = (bs, report, meta)
 
     # default viewer dataset: the canonical 五铺作
     if 5 in which:
-        bs = build_preset(5)
-        write_viewer_data(bs.parts, "viewer/data.js", meta=_meta(bs, ABOUT[5]))
+        bs, report, meta = built[5]
+        write_viewer_data(bs.parts, "viewer/data.js", meta=meta, audit=report)
         print("viewer/data.js <- 五铺作 (default)")
 
 

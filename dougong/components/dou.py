@@ -39,6 +39,15 @@ class Dou(Component):
     riding_pad_top: float | None = None
     riding_bed: tuple[float, float] | None = None
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
+    # Plate-attested sloping passages cut upward from a dou's underside.
+    # Rows are (local-x centre, local-y centre, x width, y width,
+    # local-z at the row centre, dz/dy).  The slope is across local Y
+    # because a qixindou rotated onto a transverse gong receives the radial
+    # Ang/Shuai through that direction.  Unlike ``vertical_channels`` the
+    # upper bridge remains, so the bearing block is still one timber.
+    bottom_reliefs: list[
+        tuple[float, float, float, float, float, float]
+    ] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.dims_fen = {
@@ -56,6 +65,7 @@ class Dou(Component):
             "riding_pad_top": self.riding_pad_top,
             "riding_bed": list(self.riding_bed) if self.riding_bed else None,
             "vertical_channels": self.vertical_channels,
+            "bottom_reliefs": self.bottom_reliefs,
         }
 
     @property
@@ -76,31 +86,93 @@ class Dou(Component):
                 centre, size = (cx, sx) if axis == 0 else (cy, sy)
                 values |= {max(lo, centre - size / 2),
                            min(hi, centre + size / 2)}
+            for cx, cy, sx, sy, _z, _slope_y in self.bottom_reliefs:
+                centre, size = (cx, sx) if axis == 0 else (cy, sy)
+                values |= {max(lo, centre - size / 2),
+                           min(hi, centre + size / 2)}
             return sorted(v for v in values if lo <= v <= hi)
 
-        def blocked(x: float, y: float) -> bool:
+        def vertical_blocked(x: float, y: float) -> bool:
             return any(abs(x - cx) < sx / 2 and abs(y - cy) < sy / 2
                        for cx, cy, sx, sy in self.vertical_channels)
+
+        def reliefs_at(x: float, y: float):
+            return [row for row in self.bottom_reliefs
+                    if abs(x - row[0]) < row[2] / 2 + 1e-9 and
+                    abs(y - row[1]) < row[3] / 2 + 1e-9]
+
+        def relief_floor(row, y: float) -> float:
+            return row[4] + row[5] * (y - row[1])
+
+        def relief_at(x: float, y: float):
+            """Return the one continuous relief face at a sample point.
+
+            Analytic envelope segmentation emits adjacent rows which share
+            an endpoint.  A partition midpoint can land on that endpoint
+            after a tapered face is clamped.  Those two rows describe the
+            same physical plane there and are not overlapping cuts.  Truly
+            conflicting faces still fail loudly.
+            """
+
+            active = reliefs_at(x, y)
+            if len(active) <= 1:
+                return active[0] if active else None
+            values = [relief_floor(row, y) for row in active]
+            if max(values) - min(values) > 1e-5:
+                raise ValueError(
+                    f"{self.type_name}: overlapping dou bottom reliefs"
+                )
+            return active[values.index(max(values))]
 
         def add_box_cut(x0, x1, y0, y1, z0, z1):
             xs, ys = cuts(0, x0, x1), cuts(1, y0, y1)
             for xa, xb in zip(xs, xs[1:]):
                 for ya, yb in zip(ys, ys[1:]):
-                    if xb <= xa + 1e-9 or yb <= ya + 1e-9 or \
-                            blocked((xa + xb) / 2, (ya + yb) / 2):
+                    if xb <= xa + 1e-9 or yb <= ya + 1e-9:
                         continue
-                    m.add_box((xb - xa, yb - ya, z1 - z0), (xa, ya, z0))
+                    xm, ym = (xa + xb) / 2, (ya + yb) / 2
+                    if vertical_blocked(xm, ym):
+                        continue
+                    row = relief_at(xm, ym)
+                    if row is None:
+                        m.add_box((xb - xa, yb - ya, z1 - z0),
+                                  (xa, ya, z0))
+                        continue
+                    za = max(z0, relief_floor(row, ya))
+                    zb = max(z0, relief_floor(row, yb))
+                    if min(z1 - za, z1 - zb) <= 1e-9:
+                        continue
+                    if abs(za - zb) < 1e-9:
+                        m.add_box((xb - xa, yb - ya, z1 - za),
+                                  (xa, ya, za))
+                    else:
+                        m.add_prism_yz(
+                            [(ya, za), (yb, zb), (yb, z1), (ya, z1)],
+                            xa, xb,
+                        )
 
         def add_frustum_piece(bottom, top, z0, z1):
             bx, by = bottom[0] / 2, bottom[1] / 2
             tx, ty = top[0] / 2, top[1] / 2
+            # Both through-channels and underside reliefs are spatially
+            # bounded.  Their footprint edges must partition a tapered qi
+            # before midpoint classification: without these breaks, a
+            # central Shuai passage can incorrectly delete the dou's two
+            # outer bearing strips as well.
+            footprints = [
+                (cx, cy, sx, sy)
+                for cx, cy, sx, sy in self.vertical_channels
+            ] + [
+                (cx, cy, sx, sy)
+                for cx, cy, sx, sy, _zc, _slope_y in self.bottom_reliefs
+            ]
             xedges = sorted({
-                edge for cx, _cy, sx, _sy in self.vertical_channels
+                edge for cx, _cy, sx, _sy in footprints
                 for edge in (cx - sx / 2, cx + sx / 2)
                 if -max(bx, tx) < edge < max(bx, tx)
             })
             yedges = sorted({
-                edge for _cx, cy, _sx, sy in self.vertical_channels
+                edge for _cx, cy, _sx, sy in footprints
                 for edge in (cy - sy / 2, cy + sy / 2)
                 if -max(by, ty) < edge < max(by, ty)
             })
@@ -119,8 +191,19 @@ class Dou(Component):
                     trect = (txs[ix], txs[ix + 1], tys[iy], tys[iy + 1])
                     mx = sum((brect[0], brect[1], trect[0], trect[1])) / 4
                     my = sum((brect[2], brect[3], trect[2], trect[3])) / 4
-                    if blocked(mx, my):
+                    if vertical_blocked(mx, my):
                         continue
+                    row = relief_at(mx, my)
+                    if row is not None:
+                        yvalues = (brect[2], brect[3], trect[2], trect[3])
+                        floors = [relief_floor(row, y) for y in yvalues]
+                        if min(floors) >= z1 - 1e-9:
+                            continue
+                        if max(floors) > z0 + 1e-9:
+                            raise ValueError(
+                                f"{self.type_name}: bottom relief crosses a "
+                                "tapered qi band; split at the exact height"
+                            )
                     m.add_frustum_bounds(brect, trect, z0, z1)
 
         def add_frustum_cut(bottom, top, z0, z1):
@@ -148,6 +231,12 @@ class Dou(Component):
                         t = (target - a) / (b - a)
                         if 1e-9 < t < 1.0 - 1e-9:
                             ts.add(t)
+            for _cx, cy, _sx, sy, zc, slope_y in self.bottom_reliefs:
+                for y in (cy - sy / 2, cy + sy / 2):
+                    value = zc + slope_y * (y - cy)
+                    t = (value - z0) / (z1 - z0)
+                    if 1e-9 < t < 1.0 - 1e-9:
+                        ts.add(t)
             ordered = sorted(ts)
             for ta, tb in zip(ordered, ordered[1:]):
                 bot = tuple(bottom[i] + (top[i] - bottom[i]) * ta

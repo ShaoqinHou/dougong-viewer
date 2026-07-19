@@ -1,57 +1,71 @@
-"""Physical-integrity tests: assembled bracket sets must be clip-free,
-disassembly paths collision-free, and every part genuinely supported."""
+"""Release-level physical integrity: solids, contacts, paths, and evidence."""
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from dougong.assembly import PuzuoParams, build_preset, build_puzuo
-from dougong.verify import contacts, verify, verify_paths
-
-
-def test_presets_are_clip_free():
-    for n in (4, 5, 6, 7, 8):
-        clips = verify(build_preset(n))
-        assert clips == [], f"{n}铺作 clips: {clips[:5]}"
-
-
-def test_touxin_variant_is_clip_free():
-    clips = verify(build_puzuo(PuzuoParams(miao=1, ang=1, jixin=False)))
-    assert clips == [], f"偷心造 clips: {clips[:5]}"
-
-
-def test_steep_slope_variant_is_clip_free():
-    # measured-examples slope ≈0.3 (ref §4): couplings must still hold
-    clips = verify(build_puzuo(PuzuoParams(miao=1, ang=2, ang_slope=0.3)))
-    assert clips == [], f"slope 0.3 clips: {clips[:5]}"
+def test_every_canonical_set_passes_the_complete_release_audit(
+        canonical_sets, canonical_audits):
+    for n, bs in canonical_sets.items():
+        report = canonical_audits[n]
+        assert report.ok, [issue.to_dict() for issue in report.errors[:10]]
+        assert report.errors == [] and report.warnings == []
+        assert report.inventory["ok"]
+        assert len(report.joints) == len(bs.joints)
+        assert all(row["ok"] for row in report.joints)
+        assert report.paths == []
+        assert report.proof["parts_checked"] == len(bs.parts)
+        assert report.proof["motion_paths_checked"] == len(bs.parts)
+        assert report.proof["motion_segments_checked"] == sum(
+            len(part.assembly_path) - 1 for part in bs.parts
+        )
+        assert report.proof["solid_pairs_checked"] == len(bs.parts) * (len(bs.parts) - 1) // 2
 
 
-def test_disassembly_paths_are_collision_free():
-    for n in (4, 5, 7):
-        paths = verify_paths(build_preset(n), spacing=6.0)
-        assert paths == [], f"{n}铺作 path collisions: {paths[:5]}"
+def test_room_fit_variant_passes_identical_strict_contracts(
+        room_fit_eight, room_fit_eight_audit):
+    report = room_fit_eight_audit
+    assert report.ok, [issue.to_dict() for issue in report.errors[:10]]
+    assert report.inventory["ok"]
+    assert report.paths == []
+    assert report.proof["parts_checked"] == len(room_fit_eight.parts)
+    assert report.proof["motion_paths_checked"] == len(room_fit_eight.parts)
 
 
-def test_variant_paths_are_collision_free():
-    bs = build_puzuo(PuzuoParams(miao=1, ang=1, jixin=False))
-    assert verify_paths(bs, spacing=6.0) == []
-    bs2 = build_puzuo(PuzuoParams(miao=1, ang=2, ang_slope=0.3))
-    assert verify_paths(bs2, spacing=6.0) == []
+def test_load_support_is_face_based_and_line_or_point_is_never_inferred(
+        canonical_sets, canonical_audits):
+    for n, bs in canonical_sets.items():
+        by_id = {p.instance_id: p for p in bs.parts}
+        load_contracts = {joint.joint_id: joint for joint in bs.joints
+                          if joint.load_bearing}
+        rows = {row["id"]: row for row in canonical_audits[n].joints}
+        assert load_contracts
+        for joint_id, contract in load_contracts.items():
+            row = rows[joint_id]
+            assert contract.contact_dimension == 2, (
+                f"{n}-puzuo {joint_id} would rely on a line/point support"
+            )
+            assert row["unit"] == "fen²"
+            assert row["measure"] >= row["minimum"]
+            assert row["source_ids"]
+            assert row["part"] in by_id and row["mate"] in by_id
 
 
-def test_every_part_is_supported_and_key_seats_have_real_contact():
-    bs = build_preset(5)
-    rep = contacts(bs)
-    floating = [pid for pid, lst in rep.items()
-                if not lst and not pid.endswith("ludou")]  # ludou is the base
-    assert floating == [], f"unsupported parts: {floating}"
-    # the head dou sits on a level seat cut in the ang's back (归平):
-    # real face contact, not a line
+def test_key_ang_interfaces_are_positive_measured_faces(
+        canonical_sets, canonical_audits):
+    bs = canonical_sets[5]
+    report = canonical_audits[5]
     ang_id = next(p.instance_id for p in bs.parts
                   if p.component.type_name == "xiaang")
-    dou_id = next(p.instance_id for p in bs.parts
-                  if p.instance_id.endswith("jiaohudou_o2"))
-    area = next(a for oid, a in rep[dou_id] if oid == ang_id)
-    assert area >= 100.0, f"head-dou seat contact only {area} fen²"
+    required_kinds = {
+        "bearing", "qixindou-on-ang-open-mouth", "ang-worked-mouth",
+        "shuaitou-ang-bearing",
+    }
+    found = set()
+    for row in report.joints:
+        if ang_id not in (row["part"], row["mate"]):
+            continue
+        if row["kind"] in required_kinds:
+            found.add(row["kind"])
+            assert row["contact_dimension"] == 2
+            assert row["measure"] > 0
+            assert row["ok"]
+    assert found == required_kinds

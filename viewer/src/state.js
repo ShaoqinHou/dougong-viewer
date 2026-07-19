@@ -8,11 +8,9 @@ export const DATASETS = {
   puzuo6:  { file: 'data_puzuo6.js', label: '六铺作 单杪双下昂' },
   puzuo7:  { file: 'data_puzuo7.js', label: '七铺作 双杪双下昂' },
   puzuo8:  { file: 'data_puzuo8.js', label: '八铺作 双杪三下昂' },
-  touxin:  { file: 'data_touxin.js', label: '五铺作 · 偷心造' },
-  slope03: { file: 'data_slope03.js', label: '六铺作 · 昂斜率 0.3' },
 };
 
-// Deep links: ?set=7 -> puzuo7 (data_puzuo7.js), ?variant=touxin -> data_touxin.js.
+// Deep links: ?set=7 -> puzuo7 (data_puzuo7.js).
 // Returns { key, file, entry } — entry is null when the key is not a known
 // dataset (caller shows the error surface; file is still the would-be path).
 export function resolveDataset(search) {
@@ -34,10 +32,43 @@ export function localProgress(i, n, t) {
   return clamp01(t * n - i);
 }
 
-// Assembled/exploded position of a part at global progress t.
-// dist = (i+1)*gap*(1-u); clearance lift applied before slide.
+export function pathOffset(points, disassemblyProgress) {
+  if (!Array.isArray(points) || points.length < 2) return null;
+  const q = clamp01(disassemblyProgress);
+  if (q <= 0) return [...points[0]];
+  if (q >= 1) return [...points[points.length - 1]];
+  const lengths = [];
+  let total = 0;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i], b = points[i + 1];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    lengths.push(length);
+    total += length;
+  }
+  if (total <= 1e-12) return [...points[points.length - 1]];
+  const target = q * total;
+  let walked = 0;
+  for (let i = 0; i < lengths.length; i += 1) {
+    const length = lengths[i];
+    if (target <= walked + length || length <= 1e-12) {
+      const s = length <= 1e-12 ? 0 : (target - walked) / length;
+      const a = points[i], b = points[i + 1];
+      return a.map((value, axis) => value + (b[axis] - value) * s);
+    }
+    walked += length;
+  }
+  return [...points[points.length - 1]];
+}
+
+// Assembled/exploded position of a part at global progress t. New payloads
+// carry collision-checked multi-segment paths; the old clearance formula is
+// retained only for third-party/legacy datasets.
 export function partPosition(part, i, n, t, gap) {
   const u = localProgress(i, n, t);
+  const path = pathOffset(part.assembly_path, 1 - u);
+  const o = part.transform.offset;
+  if (path) return [o[0] + path[0], o[1] + path[1], o[2] + path[2]];
+
   let dist = (i + 1) * gap * (1 - u);
   let lift = 0;
   const c = part.clearance || 0;
@@ -45,7 +76,6 @@ export function partPosition(part, i, n, t, gap) {
     lift = Math.min(c, dist);
     dist -= lift;
   }
-  const o = part.transform.offset;
   const d = part.explode_dir;
   return [
     o[0] + d[0] * dist,

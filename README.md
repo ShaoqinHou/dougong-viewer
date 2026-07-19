@@ -1,103 +1,112 @@
-# Procedural Dougong (斗拱)
+# Procedural Song Dougong (斗栱)
 
-A parametric component system for Song-dynasty dougong bracket sets, built on
-the *Yingzao Fashi* (营造法式, 1103 CE) cai-fen 材分 modular system.
+A source-backed component and assembly system for four- through eight-puzuo
+external-eave intermediate bracket sets in the *Yingzao Fashi* (1103).
 
-- **Real identity** — every part (斗 dou blocks, 栱 gong arms, 昂 ang levers,
-  枋 fang ties, 替木, 耍头…) is a named, typed, parametrically generated
-  object with its documented role and dimensions — never merged geometry.
-- **Real proportions** — the cai-fen system drives everything; each number is
-  documented with a source link in [`references/REFERENCES.md`](references/REFERENCES.md).
-- **Real assembly** — bracket sets (铺作) assemble per the YZF 总铺作次序
-  stacking rules; assembly order and spatial relationships are explicit data.
-- **Explode API** — one progress parameter positions every part along its
-  real assembly path, for documentary-style take-apart / reassembly viewers.
+The model is not a merged visual prop. Every physical piece has a stable ID,
+named type, generated mesh, fen dimensions, inventory identity, final
+transform, joint contracts, evidence/source IDs, limitations, and a reversible
+collision-checked assembly path.
 
-## Quickstart
+## What is release-proven
+
+- 29 registered parametric component types; canonical assemblies contain 34,
+  54, 65, 87, and 106 physical pieces.
+- Closed juan-17 inventories for canonical 重栱计心 four–eight-puzuo sets.
+- Final solids with zero positive-volume interpenetrations and no unexplained
+  contacts.
+- Positive measured surface area for every load-bearing joint; a line or point
+  is never silently treated as a bearing face.
+- Continuous dynamic-SAT proof of every motion segment against seated and
+  already parked pieces.
+- The Python and browser viewers consume the same generated, arc-length
+  interpolated paths.
+
+Evidence, links, non-claims, and exact limitations are in
+[references/REFERENCES.md](references/REFERENCES.md). Stable machine-readable
+source records are in [references/sources.json](references/sources.json). The
+latest independent-project review is [docs/COMPETITOR_AUDIT.md](docs/COMPETITOR_AUDIT.md).
+
+## Run and verify
 
 ```bash
-python -m pytest tests/            # 27 tests: proportions, assembly, explode
-python scripts/render_components.py            # previews/components/*.png
-python scripts/render_preview.py --puzuo 5 -t 0 0.5 1   # explode sequence
-python scripts/export_all.py       # viewer/data*.js + exports/*.obj/.json
+pytest -q
+npm --prefix viewer test
+python scripts/verify_report.py
+python scripts/export_all.py
+python tools/serve.py 8017
 ```
 
-Then serve and open the viewer (three.js is vendored — no internet needed):
+Open `http://127.0.0.1:8017/viewer/index.html`. Three.js is vendored; the
+viewer itself needs no CDN.
 
-```bash
-python tools/serve.py            # statics + parametric API, default port 8017
-# http://127.0.0.1:8017/viewer/index.html       (?set=7, ?variant=touxin|slope03)
-# static-only fallback: python -m http.server 8017 --bind 127.0.0.1
-```
+The export command regenerates canonical JSON, OBJ, exploded OBJ, and viewer
+payloads. It refuses to emit any set whose strict audit fails.
 
-The viewer offers: a dataset switcher (四–八铺作 + 偷心/slope variants), a
-parametric build panel (杪/昂/runs/计心/偷心/slope/材等, strict-by-default
-verification with an expert override), a rich per-part info panel (role,
-dimensions, source links), a searchable part ledger, a captioned guided
-assembly tour, bilingual 3D labels, and an educational load-path mode
-(primary chain step-through + follow-load tracing + schematic context).
-Manual: [`docs/VIEWER.md`](docs/VIEWER.md).
-
-## Using the system
+## API
 
 ```python
-from dougong.assembly import build_preset, build_puzuo, PuzuoParams
+from dougong.assembly import PuzuoParams, build_preset, build_puzuo
 
-bs = build_preset(5)                       # 五铺作单杪单下昂 (39 parts)
-bs = build_puzuo(PuzuoParams(miao=2, ang=2, jixin=False))   # custom variant
+bracket_set = build_preset(5)
+report = bracket_set.audit()
+assert report.ok
 
-for part in bs.parts:                      # first-class part identity
-    print(part.instance_id, part.name, part.transform.offset)
+for part in sorted(bracket_set.parts, key=lambda item: item.step):
+    print(part.step, part.instance_id, part.name)
+    print(part.transform, part.assembly_path, part.component.source_ids)
 
-placements = bs.placements(t=0.42)         # explode/reassemble API
-# -> {instance_id: Transform} with every part on its real assembly path
+positions = bracket_set.placements(t=0.42)  # 0 apart, 1 assembled
+
+# Same canonical topology, fitted to different jump runs/bay stock.
+room_fit = build_puzuo(PuzuoParams(
+    miao=2,
+    ang=3,
+    runs=[30, 25, 24, 23, 22],
+    inner_runs=[27, 25, 24],
+    ang_slope=0.3,
+    grade=8,
+    fang_length=180,
+))
+assert room_fit.audit().ok
 ```
 
-Parameters: cai grade (八等材), 杪/昂 jump counts, per-jump spacing, 计心/偷心,
-ang slope (YZF deliberately fixes none — 3/11 default, see references §4).
+Strict parameters require a canonical `(miao, ang)` topology, one positive run
+per jump (at most 30 fen), a supported slope, cai grade 1–8, and the closed
+计心 inventory. The Python core can construct noncanonical research proposals
+only with `unsafe=True`; that never makes them release-valid. The browser keeps
+topology closed and uses “Unsafe inspection” only to load a physically failed,
+otherwise buildable proposal with red diagnostics.
 
-## Architecture (built to grow)
+## Architecture
 
-```
+```text
 dougong/
-  units.py        cai-fen 材分: fen/cun conversion, the eight grades
-  mesh.py         dependency-free mesh toolkit (boxes, frustums, prisms)
-  component.py    Component (type) + PartInstance (placed identity)
-  components/     dou.py gong.py fang.py ang.py — TYPES registry
-  assembly.py     PuzuoParams -> BracketSet (YZF stacking arithmetic)
-  explode.py      progress-parameter placements along assembly paths
-  export/         OBJ / JSON / viewer-data.js exporters
+  units.py          cai/fen and grade conversion
+  mesh.py           boxes, frustums, worked prisms, exact solid metadata
+  component.py      Component type and physical PartInstance identity
+  components/       dou, gong, ang, fang, concealed joinery registry
+  contracts.py      joints, inventory, evidence, validation diagnostics
+  assembly.py       canonical compiler, reciprocal fitting, path planner
+  explode.py        one progress parameter over generated waypoints
+  verify.py         solids, contacts, support, inventory, continuous motion
+  export/           JSON/viewer/OBJ adapters
+viewer/
+  index.html        3D proof lab and parameter UI
+  src/              state, renderer, ledger, evidence and build panels
+references/
+  REFERENCES.md     human-readable research decisions and limitations
+  sources.json      stable source-ID catalogue used by payloads
 ```
 
-Extension points for the future palace generator:
+New palace systems can register another `Component`, emit `PartInstance`s and
+joint/inventory contracts, then reuse the verifier, motion planner, exporters,
+and frontend. Geometry is not considered safe merely because it can be
+generated: the audit remains the release gate.
 
-- **New component families** (columns, beams, roof): subclass `Component`,
-  implement `build()`, register in `components/TYPES` — they immediately get
-  identity, parametrics and export.
-- **New building systems**: compose `PartInstance` lists like `assembly.py`
-  does; `explode.placements` and the exporters work on any such list.
-- **Viewers**: consume `placements(t)` (Python) or `viewer/data*.js`
-  (same math in JS) — see `viewer/index.html` and `scripts/render_preview.py`.
+## Viewer
 
-## Verification
-
-- `tests/` (27 tests) — documented dimensions; 五铺作 vertical arithmetic
-  layer by layer against YZF j.4; explode-path semantics; physical integrity;
-  member inventories per set against the YZF layer sequences.
-- `python scripts/verify_report.py` — three checks for every set:
-  final-fit interpenetration (zero), disassembly path collisions (zero),
-  support contacts (no floating parts; head-dou seat ≈170分² face contact).
-  Scope, stated plainly: box/box and trapezoid/box overlap are analytic,
-  trapezoid/trapezoid overlap is sampled against bounding boxes, and
-  contacts use primitive bounding boxes — a strong regression guard, not a
-  general constructive-solid proof. The same summary is embedded in
-  `viewer/data*.js` as `meta.verification` (shown as a chip in the viewer).
-- `previews/` — rendered components, assembled sets and explode sequences.
-
-## Scope & documented simplifications
-
-柱头铺作, 重栱计心造, 外跳+里跳 sides; ang slope is a parameter; fine joinery
-(斜镫口, 隔口包耳, 昂栓, 栱眼, 昂尖 wedge) is documented but not yet modeled.
-Full list with sources: [`references/REFERENCES.md`](references/REFERENCES.md)
-("Modeling decisions"). No git repo is initialized here — all deliverables
-are plain files in this folder.
+The interface exposes the canonical dataset, proof scope, physical inventory,
+searchable installation ledger, selected part, measured mates, support route,
+evidence links, limitations, actual path waypoints, guided assembly, and strict
+parameter builder. See [docs/VIEWER.md](docs/VIEWER.md).

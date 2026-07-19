@@ -146,7 +146,11 @@ class AuditReport:
                 "warnings": len(self.warnings),
                 "contacts": len(self.contacts),
                 "joints": len(self.joints),
-                "paths": len(self.paths),
+                "path_issues": len(self.paths),
+                "paths_checked": self.proof.get("motion_paths_checked", 0),
+                "path_segments_checked": self.proof.get(
+                    "motion_segments_checked", 0
+                ),
             },
         }
 

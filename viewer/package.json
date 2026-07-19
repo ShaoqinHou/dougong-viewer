@@ -3,5 +3,8 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "three.js viewer for the dougong bracket sets (static site; type=module so src/state.js + src/glossary.js are importable in plain node for logic tests)"
+  "description": "three.js viewer for the dougong bracket sets (static site; type=module so src/state.js + src/glossary.js are importable in plain node for logic tests)",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
 }

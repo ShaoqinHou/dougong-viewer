@@ -21,94 +21,105 @@ def part(bs, suffix):
     return hits[0]
 
 
-def test_all_presets_build_and_have_identity():
-    for n in (4, 5, 6, 7, 8):
-        bs = build_preset(n)
+def test_all_presets_build_and_have_identity(canonical_sets):
+    for n, bs in canonical_sets.items():
         ids = [p.instance_id for p in bs.parts]
         assert len(ids) == len(set(ids)), f"{n}铺作: duplicate ids"
-        assert [p.step for p in bs.parts] == list(range(len(bs.parts)))
-        assert bs.parts[0].component.type_name == "ludou"   # 栌斗 installs first
+        # The compiler keeps source/grouping order in ``parts`` while the
+        # physical dependency solver assigns installation ``step``.
+        assert sorted(p.step for p in bs.parts) == list(range(len(bs.parts)))
+        assert ordered(bs.parts)[0].component.type_name == "ludou"
         for p in bs.parts:                                   # identity on every part
             assert p.component.hanzi and p.component.role and p.name
+            assert p.component.source_ids
+            assert p.assembly_path[0] == (0.0, 0.0, 0.0)
+            assert len(p.assembly_path) >= 2
             m = p.component.build()
             assert m.vertices and m.faces
 
 
-def test_puzuo_counting_rule():
+def test_puzuo_counting_rule(canonical_sets):
     # 铺作数 = 出跳数 + 3 (ref §5)
     for n in (4, 5, 6, 7, 8):
-        assert build_preset(n).params.puzuo == n
+        assert canonical_sets[n].params.puzuo == n
 
 
-def test_wupuzuo_vertical_arithmetic():
+def test_wupuzuo_vertical_arithmetic(canonical_sets):
     # 五铺作单杪单下昂, 重栱计心造 — j.4 arithmetic (REFERENCES.md §6)
-    bs = build_preset(5)
+    bs = canonical_sets[5]
     z = lambda sfx: part(bs, sfx).transform.offset[2]
     x = lambda sfx: part(bs, sfx).transform.offset[0]
     assert z("ludou") == 0.0
     assert z("nidaogong") == 12.0            # 栌斗平顶 (欹8+平4)
     assert z("huagong_1") == 12.0            # 足材华栱 sits in the same mouth
-    assert z("jiaohudou_o1") == 33.0         # 交互斗 on 华栱1 head (12+21)
-    assert z("guazigong_o1") == 39.0         # 33 + dou seat 6
-    assert z("mangong_o1") == 60.0           # 39+15 瓜子栱顶 + 6 闇栔
-    assert z("luohanfang_o1") == 81.0        # 60+15 慢栱顶 + 6
-    assert z("xiaang_1") == pytest.approx(51.5)   # 瓜子栱底39+5 半搭 + 7.5 轴
+    assert z("jiaohudou_o1") == 27.0         # on 15-fen working gong body
+    assert z("guazigong_o1") == 33.0         # 27 + small-dou seat 6
+    assert z("mangong_o1") == 54.0           # gong 15 + concealed qi 6
+    assert z("luohanfang_o1") == 75.0
+    assert z("xiaang_1") == pytest.approx(55.125)
     assert x("xiaang_1") == 30.0             # 安枓处准一跳: bears at jump 1
-    assert z("jiaohudou_o2") == pytest.approx(51.5 - 30 * 3 / 11 + 7.5)
+    assert z("jiaohudou_o2") == 48.0
     assert x("jiaohudou_o2") == 60.0         # 每跳30分
-    assert z("linggong_o2") == pytest.approx(56.8182, abs=1e-3)
-    assert z("shuaitou") == pytest.approx(56.8182, abs=1e-3)  # 与令栱相交
-    assert z("timu") == pytest.approx(71.8182, abs=1e-3)
-    assert z("liaoyanfang") == pytest.approx(83.8182, abs=1e-3)
+    assert z("linggong_o") == 54.0
+    assert z("shuaitou_o") == 54.0            # physical outer half
+    assert z("timu") == 75.0
+    assert z("liaoyanfang") == 87.0
 
 
-def test_wupuzuo_inner_side():
-    bs = build_preset(5)
+def test_wupuzuo_inner_side(canonical_sets):
+    bs = canonical_sets[5]
     x = lambda sfx: part(bs, sfx).transform.offset[0]
     z = lambda sfx: part(bs, sfx).transform.offset[2]
-    assert x("jiaohudou_i1") == -30.0 and z("jiaohudou_i1") == 33.0
-    assert x("jiaohudou_i2") == -60.0 and z("jiaohudou_i2") == 60.0
-    assert z("linggong_i2") == 66.0
+    assert x("jiaohudou_i1") == -30.0 and z("jiaohudou_i1") == 27.0
+    assert x("jiaohudou_i2") == -60.0 and z("jiaohudou_i2") == 48.0
+    assert z("linggong_i") == 54.0
 
 
-def test_sipuzuo_is_shorter_and_miao_only():
-    bs = build_preset(4)
-    assert bs.meta()["parts_by_type"].get("xiaang", 0) == 0
+def test_sipuzuo_uses_the_documented_inserted_ang(canonical_sets):
+    bs = canonical_sets[4]
+    assert bs.meta()["parts_by_type"].get("charu_ang", 0) == 1
     assert part(bs, "jiaohudou_o1").transform.offset[0] == 30.0
 
 
-def test_explode_on_real_assembly():
-    bs = build_preset(7)
+def test_explode_on_real_assembly(canonical_sets):
+    bs = canonical_sets[7]
     parts = bs.parts
     ps = ordered(parts)
     # t=1: every part exactly at its assembly transform
     pl = placements(parts, 1.0)
     for p in parts:
         assert pl[p.instance_id] == p.transform
-    # t=0: every part offset along its path (clearance lift + slide),
-    # path length increasing with step
+    # t=0: every part is exactly at its generated, proof-checked parking
+    # endpoint—not a second hand-authored explode transform.
     pl0 = placements(parts, 0.0)
-    for i, p in enumerate(ps):
+    for p in ps:
         off = pl0[p.instance_id].offset
         home = p.transform.offset
         d = (off[0] - home[0], off[1] - home[1], off[2] - home[2])
-        mag = (d[0] ** 2 + d[1] ** 2 + d[2] ** 2) ** 0.5
-        total = (i + 1) * 25.0
-        lift = min(p.clearance, total)
-        slide = total - lift
-        assert mag == pytest.approx((slide ** 2 + lift ** 2) ** 0.5)
-        assert d[2] == pytest.approx(p.explode_dir[2] * slide + lift)
+        assert d == pytest.approx(p.assembly_path[-1])
+    # The compact gallery is legible; a linear lane per piece used to exceed
+    # nine thousand fen and made the exploded view effectively blank.
+    parked = [p.assembly_path[-1] for p in ps]
+    assert max(q[0] for q in parked) - min(q[0] for q in parked) < 1800
+    assert max(q[1] for q in parked) - min(q[1] for q in parked) < 1800
     # mid-progress: arrived parts form a prefix of the install order
     plm = placements(parts, 0.5)
     arrived = [p.instance_id for p in ps if plm[p.instance_id] == p.transform]
     assert arrived == [p.instance_id for p in ps][: len(arrived)]
 
 
-def test_parametric_variants_produce_different_sets():
-    a = build_puzuo(PuzuoParams(miao=1, ang=1))                    # 五铺作
-    b = build_puzuo(PuzuoParams(miao=1, ang=1, jixin=False))       # 偷心
-    c = build_puzuo(PuzuoParams(miao=2, ang=2))                    # 七铺作(30s)
-    assert a.meta()["n_parts"] > b.meta()["n_parts"]   # 偷心 drops cross gongs
-    assert c.meta()["n_parts"] > a.meta()["n_parts"]
-    assert a.meta()["parts_by_type"]["guazigong"] > \
-           b.meta()["parts_by_type"].get("guazigong", 0)
+def test_strict_topology_and_parametric_room_fit(canonical_sets, room_fit_eight):
+    with pytest.raises(ValueError, match="requires miao/ang"):
+        PuzuoParams(miao=0, ang=2)
+    with pytest.raises(ValueError, match="偷心 requires unsafe"):
+        PuzuoParams(miao=1, ang=1, jixin=False)
+    with pytest.raises(ValueError, match="at most 30 fen"):
+        PuzuoParams(miao=1, ang=1, runs=[31, 30])
+
+    custom = room_fit_eight
+    canonical = canonical_sets[8]
+    assert custom.meta()["n_parts"] == canonical.meta()["n_parts"]
+    custom_outer = max(p.transform.offset[0] for p in custom.parts)
+    canonical_outer = max(p.transform.offset[0] for p in canonical.parts)
+    assert custom_outer < canonical_outer
+    assert custom.params.grade == 8 and custom.params.fang_length == 180

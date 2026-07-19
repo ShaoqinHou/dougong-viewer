@@ -1,122 +1,60 @@
-# Educational mode — headless review (pre-redesign)
+# Interaction and visual review
 
-Reviewed: 2026-07-18, via the rebuilt E2E harness (Playwright chromium headless,
-`tools/e2e/shots/j-edu.png`, plus payload analysis of `viewer/data.js` = 五铺作).
+Reviewed 2026-07-18 against the final local service and freshly regenerated
+viewer datasets. The browser was used as a first-time visitor at narrow mobile
+and 1050-pixel tablet widths; source hooks were not substituted for the visible
+flows.
 
-## What the current mode does
+## User journeys exercised
 
-Toggle 教育模式 load path → for every part, its single strongest support edge
-(max contact area from `meta.support_edges`) is drawn as an arrow from the
-part's center to its supporter's center; a grey cylinder ("column") and a
-translucent slab ("roof") appear as context; `eduNote` explains the colors.
+| journey | observed result |
+|---|---|
+| Open default five-puzuo | 54 named parts, 130 joint contracts, strict pass, 0 errors/path issues |
+| Open full proof | exact Juan 17 inventory, 54 single solids, 130 measured joints, 54 continuous paths, proof-kernel description |
+| Select `xiaang` from ledger | identity, limitation, five-segment withdrawal, 12 mates, measured areas, support chain, grades and source links visible |
+| Mobile ledger → detail handoff | selected-part evidence opens and scrolls directly to the timber instead of the assembly summary |
+| Scrub to 50% | 27/54 seated; the installed prefix remains at home and the remainder follows exported paths |
+| Frame full explode | 0/54 seated in the compact X–Y parking gallery; no release path issue |
+| Guided assembly | step 1 shows only 栌斗, its role caption, one active highlight, and previous/next/play/follow/exit controls |
+| Play from 0% | reaches 100%, `Assembled`, and 54/54 seated |
+| Switch to canonical eight-puzuo | 106 named parts, 228 joints, 106 paths, strict pass |
+| Unsafe four-puzuo fit (24-fen runs) | strict mode refuses it with one named final overlap and 29 path issues (32 errors total) |
+| Same fit with explicit unsafe opt-in | proposal loads with a red blocking chip and retains all diagnostics; it is never presented as valid |
+| Non-default eight-puzuo room fit | `30,25,24,23,22` outer runs, `27,25,24` inner runs, slope `.3`, grade 8 and 180-fen ties pass and load: 106 parts, 236 joints, 5,565 pairs, 530 segments |
 
-## What's confusing (evidence)
+The final browser console was empty. Static dataset switching, proof opening,
+ledger search/selection, parameter entry, checkbox policy, range scrubbing,
+guided stepping, and full playback were exercised through visible controls.
 
-1. **Arrows are invisible.** They connect part *centers*, so the shafts are
-   buried inside solid timber. In `shots/j-edu.png` (edu mode ON) not one
-   arrow is discernible — the old test only asserted the group's visibility
-   flag, never that anything can be seen.
-2. **No readable path.** Even if visible, "best edge per part" is a forest of
-   disconnected hops, not the primary chain (roof → 撩檐方 → 替木/令栱 →
-   昂/华栱 → 交互斗 → 栌斗 → 柱) the explainer text describes. The user
-   cannot trace load from eave to column.
-3. **Context geometry reads wrong.** The "column" renders as an unlabeled grey
-   rod floating off the set's lower side; the "roof" is a dark streak
-   top-left. Neither says what it is; nothing marks them as 示意/context.
-4. **The support graph is sparse and does NOT reach the column.**
-   五铺作: 21 edges over 39 parts; no edge has 栌斗 as supporter, so a pure
-   graph-walk from any part can never arrive at 栌斗/柱. ~18 parts have no
-   support edge at all (they are held sideways by half-laps, not stacked by
-   gravity). A redesign must therefore build the primary chain from the edges
-   *plus* the canonical assembly structure (types + install steps), and say so.
-5. **No labels, no guidance.** Parts are unnamed in 3D; there is no way to
-   step through the assembly or the chain one piece at a time; the only
-   explanation is one static paragraph for the whole mode.
+## Visual issues found and fixed during the review
 
-## Redesign requirements (from the phase spec)
+1. **End-on ties dominated the first camera.** A global bounding sphere made
+   long 方 members look like vertical slabs and left the bracket stack tiny.
+   The camera now fits per-member world bounds in camera space, looks mainly
+   down the building axis, and reserves the actual header/rail/motion-bar area.
+2. **Selected evidence was hidden on mobile.** Selection already changed the
+   sheet, but left it scrolled at the model summary. It now lands at the
+   selected timber and its first contact rows.
+3. **Inspection leaked into guide mode.** A previously selected path could
+   obscure the guided first piece. Guide entry now clears ordinary selection;
+   an empty model click also clears inspection.
+4. **Narrow headers clipped controls.** Mobile and tablet widths now use
+   intentional two-row control groups. No horizontal scrollbar or unreachable
+   rightmost action remains at the tested widths.
+5. **Slope wording implied a universal default.** The ang role now says the
+   canonical presets use 3/5, 3/8, or 3/11, matching the source/reconstruction
+   policy and generated presets.
 
-- Show the PRIMARY load chain, not every edge; step through it, and follow
-  load from any clicked part down to the column.
-- Toggleable bilingual (中文+EN) labels on key parts in the 3D view.
-- Guided step-through assembly: one part at a time, one-line explanation per
-  part from its `role` text.
-- Column/roof clearly marked as context. Schematic/technical visual language,
-  layered so a realism pass can come later.
+## Evidence shown in the interface
 
-*(Redesign notes appended below after implementation.)*
+The selected-part panel distinguishes source-backed claims, plate-derived
+reconstruction and mechanical inference; lists explicit limitations; displays
+the actual path waypoints; reports every mate's measured contact area and
+minimum; and links to the source catalog. The proof panel separately states
+what the solid, contact and continuous-motion kernels establish. This avoids
+using a visual green badge as an unspecified historical or physical claim.
 
-## Redesign notes (2026-07-18, implemented)
-
-Edu mode was rebuilt around the **primary load chain** instead of the raw
-support-edge forest. New pure module `viewer/src/educhain.js` (no three.js/DOM,
-node-tested) computes routes; `viewer/src/scene3d.js` renders them; `main.js`
-wires the UI; `index.html` adds the 标注 labels / 导览 guide buttons, the
-`#chainBar` / `#guideBar` caption bars and label CSS. Labels use the single
-vendored `viewer/vendor/three/addons/renderers/CSS2DRenderer.js` (three r160).
-How each review point was resolved:
-
-1. **Invisible arrows → raised arc tubes outside the timber.** Each link is a
-   quadratic-bezier arc whose control point is pushed horizontally away from
-   the model axis (lift 18–30 fen, scaled by hop length) and lifted, with a
-   cone arrowhead at the supporter end. Recorded contacts are solid tubes,
-   inferred links dashed tube segments (8 dashes), the active link pulses
-   (yellow ↔ light yellow, yellow band chosen so pixel tests match at any
-   phase). Endpoints come from the two parts' AABBs (`contactPoints`), not
-   part centers. Test (v) proves visibility by GL pixel readback along the
-   projected arc (`sampleActiveLink()` hook: arrow-colored pixels along the
-   shaft, apex third sampled separately). Evidence: `shots/edu-chain-step.png`,
-   `shots/edu-overview.png`.
-2. **No readable path → primary chain + step-through.** `primaryChain()`
-   yields roof(示意) → 撩檐方 → 替木 → outer 令栱 → 交互斗 → 昂/华栱 → … →
-   栌斗 → 柱(示意) for every dataset (四–八铺作, 偷心, slope03; ang-less sets
-   pass 华栱). ◀ ▶ buttons and ← → keys walk link by link: current part
-   emissive-highlighted (cool blue 0x2f6fb0, distinct from selection
-   0x7a4a12), the edge flowing into it pulses, `#chainBar` shows
-   `n / N · name` plus a bilingual one-line caption (hanzi + type + EN gloss +
-   one-line `role`) and the link kind (实线 recorded / 虚线 inferred / 示意
-   context). Clicking any part in edu mode traces **its** load path
-   (`followLoad`) as an animated route with a sweeping highlight; clicking it
-   again or empty space returns to the chain. Evidence: `shots/edu-chain-step.png`,
-   `shots/edu-follow-load.png`; tests (q), (s).
-3. **Context geometry reads wrong → marked schematic context.** The column is
-   now a square post (26×26×100) standing directly under the 栌斗 (top face at
-   z = 0 = 栌斗 bottom; verified in screenshots, model is Z-up), flat
-   desaturated semi-transparent material + dashed 12-edge outline, labelled
-   `柱 column · 示意 context (非 YZF 构件 not a YZF member)`; the roof is a
-   small translucent slab held clearly above the eave tie (no more dipping
-   into the set) with dashed outline and `屋面 roof · 示意 context` label; a
-   subtle grid floor sits at the column base; camera framing includes the
-   context in edu mode. Evidence: `shots/edu-overview.png`; test (u).
-4. **Sparse graph → canonical bridging, marked as such.** The chain/follow
-   routes use recorded `support_edges` where they exist (solid) and bridge
-   dead-ends via the canonical assembly structure: per-type descent rules
-   (令栱→its jump-head 交互斗 by x-line, 交互斗→the 华栱/昂 whose back carries
-   it, member→next head block inward on the eave side, else 栌斗), then a
-   geometric fallback (flush / 斗口-seat / slot-wrap contact search over
-   AABBs). Follow-load walks recorded edges first (max area), then the chain
-   rule, then the geometric fallback; visited-set + cap guarantee termination.
-   Inferred links are dashed and the caption says so
-   (`虚线环节由铺作结构推断 · dashed links inferred`). Node tests assert chain
-   shape for all 7 datasets and follow-load termination at 栌斗→柱 from
-   assorted parts including no-edge parts. Evidence: `shots/edu-follow-load.png`;
-   `tools/e2e/educhain.test.mjs`.
-5. **No labels, no guidance → bilingual 3D labels + guide mode.** 标注 labels
-   toggle (independent, on by default in edu mode): CSS2D labels
-   `中文 pinyin · EN gloss` anchored to each part (eave face for most parts,
-   inner tail for 华栱/昂), fanned left/right via inner-div transforms so they
-   never pile up; in edu mode chain parts only, outside edu mode the major
-   type representatives (栌斗/华栱/昂/令栱/替木/撩檐方/耍头) plus the selected
-   part. 导览 guide mode assembles one part at a time in install order
-   (quantized wrapper over the existing `applyT` slider machinery) with a
-   bilingual one-line caption per part from its `role`; prev/next + play/pause
-   + exit (exit restores t=1). Schematic visual language in edu mode:
-   non-chain parts desaturate to grey, chain parts keep warm family colors,
-   background slightly lighter + grid floor — all material swaps + overlay
-   groups, no shaders/textures. Evidence: `shots/edu-labels-on.png`,
-   `shots/guide-step.png`; tests (r), (t).
-
-Test state after redesign: `tools/e2e/run_tests.js` = **44/44** (32 previous +
-6 node-level educhain tests + 6 browser tests q–v; test (j) updated to assert
-the primary-chain route). `python -m pytest tests/ -q` = 27 passed;
-`python scripts/verify_report.py` = all CLEAN; `node --check` clean on all JS.
-
+The primary load-chain mode remains deliberately schematic: column and roof
+are marked external context, recorded contacts are distinct from inferred
+bridges, and the user can trace a selected timber to the base. It does not turn
+an inferred context hop into a generated dougong component.

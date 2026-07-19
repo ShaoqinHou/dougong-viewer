@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .component import PartInstance
 from .components import create
@@ -87,20 +87,28 @@ class PuzuoParams:
             raise ValueError("the closed juan 17 presets are 重栱计心; 偷心 requires unsafe=True")
         if self.inner_jumps is None:
             self.inner_jumps = _INNER[self.puzuo]
+        elif self.inner_jumps != _INNER[self.puzuo] and not self.unsafe:
+            raise ValueError(
+                f"{self.puzuo}-puzuo closed inventory requires "
+                f"inner_jumps={_INNER[self.puzuo]}"
+            )
         if self.runs is None:
             self.runs = list(_OUTER_RUNS[self.puzuo])
         if self.inner_runs is None:
             self.inner_runs = list(_INNER_RUNS[self.puzuo])
         if len(self.runs) != self.jumps or len(self.inner_runs) != self.inner_jumps:
             raise ValueError("one run is required for every outer/inner jump")
-        if any(run <= 0 or run > 30 for run in [*self.runs, *self.inner_runs]):
+        if any(not math.isfinite(run) or run <= 0 or run > 30
+               for run in [*self.runs, *self.inner_runs]):
             raise ValueError("juan 4 limits every jump centre run to at most 30 fen")
         if self.ang_slope is None:
             self.ang_slope = _SLOPE[self.puzuo]
-        if not 0.15 <= self.ang_slope <= 0.65:
+        if not math.isfinite(self.ang_slope) or not 0.15 <= self.ang_slope <= 0.65:
             raise ValueError("ang_slope is outside the documented/reconstructed range")
         if not 1 <= self.grade <= 8:
             raise ValueError("cai grade must be 1..8")
+        if not math.isfinite(self.fang_length) or self.fang_length <= 0:
+            raise ValueError("fang_length must be a positive finite fen value")
 
     @property
     def jumps(self) -> int:
@@ -293,25 +301,64 @@ class _Builder:
 
         margin = 30.0
         max_h = max(hi[2] - lo[2] for lo, hi in bounds.values())
-        max_y = max(hi[1] - lo[1] for lo, hi in bounds.values())
-        z_lane = max_h + margin
-        park_stride = max_y + margin
+        # Removed pieces remain visible, so their parking transforms are part
+        # of the physical motion contract too.  Pack them in a gallery grid
+        # beyond the eave instead of giving every piece an ever more distant
+        # diagonal lane (which was safe but made the full exploded state
+        # unreadably vast).  Every cell is separated by the maximum member
+        # extent plus a margin.  Column widths and row heights come from the
+        # actual pieces assigned to them (not the single longest ang repeated
+        # across every cell), keeping seven/eight-puzuo galleries legible.
+        # Motion first uses one clear staging plane, crosses above the parked
+        # gallery, then descends into its unique cell.
+        grid_cols = max(1, math.ceil(math.sqrt(len(by_id))))
+        grid_rows = math.ceil(len(by_id) / grid_cols)
+        grid_order = sorted(by_id, key=lambda pid: (old_step[pid], pid))
+        grid_slot = {pid: (index % grid_cols, index // grid_cols)
+                     for index, pid in enumerate(grid_order)}
+        col_widths = [margin] * grid_cols
+        row_heights = [margin] * grid_rows
+        for pid, (col, row) in grid_slot.items():
+            lo, hi = bounds[pid]
+            col_widths[col] = max(col_widths[col], hi[0] - lo[0] + margin)
+            row_heights[row] = max(row_heights[row], hi[1] - lo[1] + margin)
+        col_centres: list[float] = []
+        cursor = all_hi[0] + margin
+        for width in col_widths:
+            col_centres.append(cursor + width / 2)
+            cursor += width
+        total_gallery_y = sum(row_heights)
+        row_centres: list[float] = []
+        cursor = (all_lo[1] + all_hi[1] - total_gallery_y) / 2
+        for height in row_heights:
+            row_centres.append(cursor + height / 2)
+            cursor += height
+        gallery_bottom = all_hi[2] + margin
+        transit_bottom = gallery_bottom + max_h + margin
         remaining = set(by_id)
         removal_order: list[str] = []
         chosen_paths: dict[str, tuple[Vec, ...]] = {}
 
         def finish_path(part: PartInstance, escape: tuple[Vec, ...], lane: int):
-            """Route an already-cleared member to a disjoint parking lane."""
+            """Route an already-cleared member to a compact disjoint cell."""
 
             lo, hi = bounds[part.instance_id]
-            lane_bottom = all_hi[2] + margin + (lane + 1) * z_lane
-            dz = lane_bottom - lo[2]
+            del lane  # cell identity is stable even if the removal schedule changes
+            col, row = grid_slot[part.instance_id]
+            centre_x = (lo[0] + hi[0]) / 2
             centre_y = (lo[1] + hi[1]) / 2
-            park_y = all_hi[1] + margin + (lane + 1) * park_stride
-            dy = park_y - centre_y
+            target_x = col_centres[col]
+            target_y = row_centres[row]
+            dx = target_x - centre_x
+            dy = target_y - centre_y
+            transit_dz = transit_bottom - lo[2]
+            park_dz = gallery_bottom - lo[2]
             points = list(escape)
             ex, ey, _ez = points[-1]
-            for point in ((ex, ey, dz), (ex, dy, dz), (0.0, dy, dz)):
+            for point in ((ex, ey, transit_dz),
+                          (ex, dy, transit_dz),
+                          (dx, dy, transit_dz),
+                          (dx, dy, park_dz)):
                 if math.dist(points[-1], point) > 1e-9:
                     points.append(point)
             return path_points(*points)
@@ -537,6 +584,15 @@ def _local_length_coordinate(part: PartInstance, point: Vec) -> float:
     return math.cos(theta) * dx + math.sin(theta) * dy
 
 
+def _local_width_coordinate(part: PartInstance, point: Vec) -> float:
+    """World point expressed on a placed member's local cross-stock axis."""
+
+    dx = point[0] - part.transform.offset[0]
+    dy = point[1] - part.transform.offset[1]
+    theta = math.radians(part.transform.rz)
+    return -math.sin(theta) * dx + math.cos(theta) * dy
+
+
 def _compile_orthogonal_timber_fits(B: _Builder) -> None:
     """Compile the juan-4 crossing-mouth rule into actual reciprocal cuts.
 
@@ -547,7 +603,7 @@ def _compile_orthogonal_timber_fits(B: _Builder) -> None:
     crossings split their real overlap at a deterministic seam.
     """
 
-    from .verify import _pair_overlap, part_prims
+    from .verify import _combined, _pair_overlap, part_prims
 
     existing = {frozenset((j.part_id, j.mate_id)) for j in B.joints}
     for i, a in enumerate(B.parts):
@@ -560,27 +616,62 @@ def _compile_orthogonal_timber_fits(B: _Builder) -> None:
             delta = min(delta, 180.0 - delta)
             if abs(delta - 90.0) > 1e-6:
                 continue
-            volume, _exact = _pair_overlap(part_prims(a), part_prims(b))
+            aprims, bprims = part_prims(a), part_prims(b)
+            volume, _exact = _pair_overlap(aprims, bprims)
             if volume <= 1e-4:
                 continue
             transverse, longitudinal = (
                 (a, b) if abs(a.transform.rz % 180.0) < 1e-6 else (b, a)
             )
             tc, lc = transverse.component, longitudinal.component
+            # A split Shuai's explicit worked profile is already the final
+            # timber, not a rectangular placeholder.  Its multi-member
+            # nodes are compiled transactionally after Ang fitting; adding
+            # another generic square mouth here can sever that one-fen web.
+            if getattr(tc, "solid_profile_spans", []) or \
+                    getattr(lc, "solid_profile_spans", []):
+                continue
             hybrid_pair = hasattr(tc, "notch_centers") and hasattr(lc, "notches")
             if (not hasattr(tc, "notches") and not hybrid_pair) or \
                     not hasattr(lc, "notches"):
                 continue
             tb, lb = transverse.mesh().bounds(), longitudinal.mesh().bounds()
-            zlo, zhi = max(tb[0][2], lb[0][2]), min(tb[1][2], lb[1][2])
+            # Solve the seam from the *actual intersecting primitives*, not
+            # whole-part bounds.  At a three-member ang/gong/shuaitou node,
+            # a prior sloped mouth raises the local overlap several fen above
+            # the stock base; a nominal seam there would erase one member.
+            cells: list[tuple[float, float]] = []
+            for ap in aprims:
+                aa = _combined([ap])
+                for bp in bprims:
+                    cell_volume, _ = _pair_overlap([ap], [bp])
+                    if cell_volume <= 1e-6:
+                        continue
+                    bb = _combined([bp])
+                    cells.append((max(aa[0][2], bb[0][2]),
+                                  min(aa[1][2], bb[1][2])))
+            if not cells:
+                continue
+            # A constant horizontal half-lap must lie inside every local
+            # overlap cell.  Where no common interval exists, this grammar
+            # cannot safely manufacture a stepped seam.
+            zlo, zhi = max(row[0] for row in cells), \
+                min(row[1] for row in cells)
             if zhi <= zlo + 1e-6:
                 continue
 
             gong_pair = transverse.component.type_name in _PRESCRIBED_GONG_LAP and \
                 longitudinal.component.type_name in _PRESCRIBED_GONG_LAP
             preferred = transverse.transform.offset[2] + 5.0
-            seam = preferred if zlo + 1e-6 < preferred < zhi - 1e-6 \
-                else (zlo + zhi) / 2
+            # One side of a canonical 5/10-fen gong crossing is often
+            # already authored by its component factory.  The residual
+            # overlap then ends *at* the prescribed seam.  Treat that exact
+            # boundary as the missing reciprocal mouth, not as evidence for
+            # an invented 2.5/12.5 split.
+            prescribed_boundary = gong_pair and \
+                zlo - 1e-6 <= preferred <= zhi + 1e-6
+            seam = preferred if prescribed_boundary or \
+                zlo + 1e-6 < preferred < zhi - 1e-6 else (zlo + zhi) / 2
             theight = float(getattr(tc, "height", getattr(tc, "body_height", 0.0)))
             crossing = (longitudinal.transform.offset[0],
                         transverse.transform.offset[1], seam)
@@ -707,21 +798,105 @@ def _ang_at(prims, x: float) -> tuple[float, float] | None:
     return (min(lows), max(highs)) if lows else None
 
 
-def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
-    """Cut continuous, explicit passages wherever a documented ang crosses.
+def _ang_envelope_segments(prims, x0: float, x1: float) -> list[tuple]:
+    """Piecewise-linear outside envelope of an ang across a world-X band.
 
-    Longitudinal gongs/fangs receive a through passage driven by the real
-    sloping envelope.  Dous, which cannot be severed into two anonymous
-    solids, instead receive a flat bearing by cutting the adjacent top or
-    bottom face of the ang.  Parallel shuaitou/chenfang timbers are handled
-    by the documented 放过昂身 sloping underside profile.
+    The first-ang bearing pad intentionally puts a kink in the natural
+    sloping underside.  Sampling just the two ends turns that real surface
+    into one false diagonal.  This routine retains every primitive boundary
+    and every lower/upper-envelope switch, so the generated receiver mouth
+    is face-coincident over its complete width.
     """
 
-    from .verify import _pair_overlap, part_prims
+    specs: list[tuple[float, float, float, float, float, float]] = []
+    for kind, prim in prims:
+        if kind == "box":
+            lo, hi = prim
+            a, b = max(x0, lo[0]), min(x1, hi[0])
+            if b > a + 1e-9:
+                specs.append((a, b, lo[2], lo[2], hi[2], hi[2]))
+        elif kind == "xtrap":
+            xa, xb, _y0, _y1, b0, b1, t0, t1 = prim
+            a, b = max(x0, xa), min(x1, xb)
+            if b <= a + 1e-9:
+                continue
+
+            def at(v0, v1, x):
+                return v0 if abs(xb - xa) < 1e-12 else \
+                    v0 + (v1 - v0) * (x - xa) / (xb - xa)
+
+            specs.append((a, b, at(b0, b1, a), at(b0, b1, b),
+                          at(t0, t1, a), at(t0, t1, b)))
+    if not specs:
+        return []
+
+    def value(spec, upper: bool, x: float) -> float:
+        a, b = spec[0], spec[1]
+        v0, v1 = spec[4:6] if upper else spec[2:4]
+        q = 0.0 if b <= a + 1e-12 else (x - a) / (b - a)
+        return v0 + (v1 - v0) * q
+
+    cuts = {x0, x1}
+    for spec in specs:
+        cuts |= {spec[0], spec[1]}
+    for i, left in enumerate(specs):
+        for right in specs[i + 1:]:
+            a, b = max(left[0], right[0]), min(left[1], right[1])
+            if b <= a + 1e-12:
+                continue
+            for upper in (False, True):
+                d0 = value(left, upper, a) - value(right, upper, a)
+                d1 = value(left, upper, b) - value(right, upper, b)
+                if d0 * d1 < -1e-12:
+                    cuts.add(a + (b - a) * (-d0) / (d1 - d0))
+
+    result: list[tuple] = []
+    xs = sorted(x for x in cuts if x0 - 1e-9 <= x <= x1 + 1e-9)
+    for a, b in zip(xs, xs[1:]):
+        if b <= a + 1e-9:
+            continue
+        mid = (a + b) / 2
+        active = [spec for spec in specs
+                  if spec[0] - 1e-9 < mid < spec[1] + 1e-9]
+        if not active:
+            continue
+        result.append((
+            a, b,
+            min(value(spec, False, a) for spec in active),
+            min(value(spec, False, b) for spec in active),
+            max(value(spec, True, a) for spec in active),
+            max(value(spec, True, b) for spec in active),
+        ))
+    return result
+
+
+def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> list[str]:
+    """Cut continuous, explicit passages wherever a documented ang crosses.
+
+    Longitudinal gongs receive the documented ``随所用`` replacement mouth:
+    a reciprocal sloping top or underside which is face-coincident with the
+    ang.  It replaces the ordinary square half-lap at that station instead
+    of stacking a through slot on it.  Dous, which cannot be severed into
+    anonymous solids, receive a fitted ang face.  Parallel
+    shuaitou/chenfang timbers are handled by the documented 放过昂身 profile.
+    """
+
+    from .verify import (
+        _combined,
+        _pair_overlap,
+        pair_contact_axes,
+        part_prims,
+        solid_component_count,
+    )
 
     if not ang_parts:
-        return
+        return []
+    issues: list[str] = []
     existing = {frozenset((j.part_id, j.mate_id)) for j in B.joints}
+    declared = {
+        frozenset((joint.part_id, joint.mate_id)): joint
+        for joint in B.joints
+    }
     deferred: dict[str, list[PartInstance]] = defaultdict(list)
     for ang in ang_parts:
         aprims = part_prims(ang)
@@ -745,86 +920,1029 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
             az0, az1 = band
             oc = other.component
             pair = frozenset((ang.instance_id, other.instance_id))
-            if hasattr(oc, "slots") and abs(other.transform.rz % 180.0 - 90.0) < 1e-6:
+            if hasattr(oc, "ang_fits") and \
+                    abs(other.transform.rz % 180.0 - 90.0) < 1e-6:
+                # Replace an ordinary square crossing with a complete
+                # face-open fitted mouth.  At a three-member dou/gong/Ang
+                # node the gong's ordinary dou mouth must remain; removing it
+                # would put the gong back through the dou.  If that mouth has
+                # left only the prescribed two-fen web, keep it and shape its
+                # exposed face to the Ang rather than boring a closed tunnel
+                # through either intact timber.
+                preserve_ordinary_mouth = False
+                if hasattr(oc, "center_notch"):
+                    cells = []
+                    for ap in aprims:
+                        aa = _combined([ap])
+                        for op in part_prims(other):
+                            cell_volume, _ = _pair_overlap([ap], [op])
+                            if cell_volume <= 1e-6:
+                                continue
+                            oo = _combined([op])
+                            cells.append((
+                                tuple(max(aa[0][axis], oo[0][axis])
+                                      for axis in range(3)),
+                                tuple(min(aa[1][axis], oo[1][axis])
+                                      for axis in range(3)),
+                            ))
+                    if cells:
+                        world_lo = tuple(min(row[0][axis] for row in cells)
+                                         for axis in range(3))
+                        world_hi = tuple(max(row[1][axis] for row in cells)
+                                         for axis in range(3))
+                        web_depth = world_hi[2] - world_lo[2]
+                        if web_depth <= 2.0 + 1e-6:
+                            preserve_ordinary_mouth = True
+                            axis_x, _axis_y, axis_z = ang.transform.offset
+                            centre = (world_lo[0] + world_hi[0]) / 2 - axis_x
+                            mouth_run = world_hi[0] - world_lo[0]
+                            old_top = list(ang.component.top_clearances)
+                            old_bottom = list(ang.component.bottom_clearances)
+                            proposals = sorted((
+                                (az1 - world_hi[2], "bottom",
+                                 world_hi[2] - axis_z),
+                                (world_lo[2] - az0, "top",
+                                 world_lo[2] - axis_z),
+                            ), reverse=True)
+                            accepted = None
+                            for _web, mouth_side, value in proposals:
+                                ang.component.top_clearances = list(old_top)
+                                ang.component.bottom_clearances = list(old_bottom)
+                                target = ang.component.bottom_clearances \
+                                    if mouth_side == "bottom" else \
+                                    ang.component.top_clearances
+                                row = (centre, mouth_run, value)
+                                if row not in target:
+                                    target.append(row)
+                                ang.component.__post_init__()
+                                residual, _ = _pair_overlap(
+                                    part_prims(ang), part_prims(other),
+                                )
+                                axes = pair_contact_axes(ang, other)
+                                structural = {
+                                    axis: area for axis, area in axes.items()
+                                    if axis in {2, 3}
+                                }
+                                if solid_component_count(ang) == 1 and \
+                                        residual <= 1e-4 and structural:
+                                    contact_axis, area = max(
+                                        structural.items(),
+                                        key=lambda item: item[1],
+                                    )
+                                    if area >= 1.0 - 1e-6:
+                                        accepted = mouth_side, contact_axis, area
+                                        break
+                            if accepted is not None:
+                                mouth_side, contact_axis, area = accepted
+                                aprims = part_prims(ang)
+                                abounds = ang.mesh().bounds()
+                                if mouth_side == "bottom":
+                                    carried, mate = ang, other
+                                    sequence = "gong and its dou precede the Ang"
+                                else:
+                                    carried, mate = other, ang
+                                    sequence = "Ang precedes the crossing gong"
+                                note = (
+                                    "逐跳计心造: face-open square/oblique Ang "
+                                    f"mouth receives the {web_depth:.3f}-fen "
+                                    f"surviving gong web; {sequence}"
+                                )
+                                replacement = next((
+                                    index for index, joint in enumerate(B.joints)
+                                    if frozenset((joint.part_id,
+                                                  joint.mate_id)) == pair
+                                ), None)
+                                if replacement is not None:
+                                    B.joints[replacement] = replace(
+                                        B.joints[replacement],
+                                        part_id=carried.instance_id,
+                                        mate_id=mate.instance_id,
+                                        kind="ang-square-open-mouth",
+                                        min_area=1.0, axis=contact_axis,
+                                        contact_dimension=2,
+                                        load_bearing=True,
+                                        evidence="prescribed",
+                                        source_ids=("YZF-J4-ANG",),
+                                        note=note,
+                                    )
+                                else:
+                                    B.joint(
+                                        carried, mate,
+                                        "ang-square-open-mouth",
+                                        min_area=1.0, axis=contact_axis,
+                                        dimension=2, load=True,
+                                        evidence="prescribed",
+                                        sources=("YZF-J4-ANG",), note=note,
+                                    )
+                                    existing.add(pair)
+
+                                # In this counted-heart sandwich the Gong web
+                                # occupies the central sloping dou bed.  The
+                                # dou still laterally registers the Ang, but
+                                # the vertical load path is dou -> gong -> Ang.
+                                # Record that explicit three-member topology
+                                # instead of demanding two solids occupy the
+                                # same central support surface.
+                                for index, joint in enumerate(B.joints):
+                                    if joint.kind != "riding-notch" or \
+                                            ang.instance_id not in {
+                                                joint.part_id, joint.mate_id}:
+                                        continue
+                                    dou_id = joint.mate_id if \
+                                        joint.part_id == ang.instance_id else \
+                                        joint.part_id
+                                    dou = next((part for part in B.parts
+                                                if part.instance_id == dou_id),
+                                               None)
+                                    if dou is None:
+                                        continue
+                                    db = dou.mesh().bounds()
+                                    if min(db[1][0], world_hi[0]) <= \
+                                            max(db[0][0], world_lo[0]) + 1e-6:
+                                        continue
+                                    supporting_pair = frozenset((
+                                        dou.instance_id, other.instance_id,
+                                    ))
+                                    if not any(
+                                        j.load_bearing and
+                                        frozenset((j.part_id, j.mate_id)) ==
+                                        supporting_pair for j in B.joints
+                                    ):
+                                        issues.append(
+                                            f"{ang.instance_id}: counted-heart "
+                                            "Gong web has no load-bearing dou"
+                                        )
+                                        continue
+                                    registration = pair_contact_axes(ang, dou)
+                                    if registration:
+                                        reg_axis, reg_area = max(
+                                            registration.items(),
+                                            key=lambda item: item[1],
+                                        )
+                                        dimension, minimum = 2, min(4.0, reg_area)
+                                    else:
+                                        reg_axis, dimension, minimum = None, 0, 0.0
+                                    B.joints[index] = replace(
+                                        joint,
+                                        kind="riding-dou-registration",
+                                        min_area=minimum, axis=reg_axis,
+                                        contact_dimension=dimension,
+                                        load_bearing=False,
+                                        note=("counted-heart Gong web occupies "
+                                              "the central sloping bed; load "
+                                              "path is dou→gong→Ang"),
+                                    )
+                                continue
+
+                            ang.component.top_clearances = old_top
+                            ang.component.bottom_clearances = old_bottom
+                            ang.component.__post_init__()
+
                 local_x = _local_length_coordinate(
                     other, (ang.transform.offset[0], ang.transform.offset[1], 0.0)
                 )
-                z0 = max(0.0, az0 - other.transform.offset[2])
-                z1 = min(float(getattr(oc, "height", obounds[1][2] - obounds[0][2])),
-                         az1 - other.transform.offset[2])
-                if z1 > z0 + 1e-6:
-                    row = (local_x, float(ang.component.width), z0, z1)
-                    if row not in oc.slots:
-                        oc.slots.append(row)
-                        oc.__post_init__()
-                    if pair not in existing:
-                        receiver_height = float(getattr(
-                            oc, "height", obounds[1][2] - obounds[0][2],
-                        ))
-                        # An open-top mouth permits the ang to be lowered
-                        # after the receiver and hoisted out first.  An
-                        # open-bottom mouth instead belongs to a later upper
-                        # member, which must be removed before the ang.  This
-                        # face-derived order avoids treating a fitted notch as
-                        # a fictitious through-tunnel.
-                        if z1 >= receiver_height - 1e-6:
-                            carried, mate = ang, other
-                            sequence = "open-top receiver; ang lowered/hoisted"
-                        else:
-                            carried, mate = other, ang
-                            sequence = "open-bottom receiver; upper member removed first"
-                        B.joint(
-                            carried, mate, "ang-passage", min_area=0.0,
-                            axis=None, dimension=0, load=False,
-                            evidence="prescribed",
-                            sources=("YZF-J4-ANG", "YZF-J4-JOINERY"),
-                            note=("face-bounded ang mouth compiled from the placed "
-                                  f"envelope; {sequence}"),
-                        )
-                        existing.add(pair)
-                continue
-
-            # A dou is retained whole; make a level receiving face on the
-            # ang at the nearer side of the dou envelope.
-            if hasattr(oc, "face_l"):
-                centre = (x0 + x1) / 2 - ang.transform.offset[0]
-                run = x1 - x0
-                axis_z = ang.transform.offset[2]
-                if obounds[0][2] > az0 + 1e-6:
-                    row = (centre, run, obounds[0][2] - axis_z)
-                    if row not in ang.component.top_clearances:
-                        ang.component.top_clearances.append(row)
-                elif obounds[1][2] < az1 - 1e-6:
-                    row = (centre, run, obounds[1][2] - axis_z)
-                    if row not in ang.component.bottom_clearances:
-                        ang.component.bottom_clearances.append(row)
-                else:
+                run = float(ang.component.width)
+                receiver_x0, receiver_x1 = obounds[0][0], obounds[1][0]
+                envelope_spans = _ang_envelope_segments(
+                    aprims, receiver_x0, receiver_x1,
+                )
+                if not envelope_spans or \
+                        envelope_spans[0][0] > receiver_x0 + 1e-6 or \
+                        envelope_spans[-1][1] < receiver_x1 - 1e-6 or any(
+                            right[0] > left[1] + 1e-6
+                            for left, right in zip(envelope_spans,
+                                                   envelope_spans[1:])
+                        ):
+                    issues.append(
+                        f"{other.instance_id} × {ang.instance_id}: ang envelope "
+                        "does not span the complete gong width"
+                    )
                     continue
-                ang.component.__post_init__()
-                aprims = part_prims(ang)
-                abounds = ang.mesh().bounds()
-                if pair not in existing:
-                    # This is a fitted passage for a crossing member.  The
-                    # named head-dou contracts carry the actual vertical
-                    # load; treating every incidental ang crossing as a
-                    # second bearing produced false support claims.
+
+                base = other.transform.offset[2]
+                height = float(getattr(
+                    oc, "height", obounds[1][2] - obounds[0][2],
+                ))
+                top_face = [value - base for span in envelope_spans
+                            for value in span[4:6]]
+                bottom_face = [value - base for span in envelope_spans
+                               for value in span[2:4]]
+                bottom_web = min(height - value for value in top_face)
+                top_web = min(bottom_face)
+                viable = []
+                if bottom_web > 0.05:
+                    viable.append((bottom_web, "bottom"))
+                if top_web > 0.05:
+                    viable.append((top_web, "top"))
+                if not viable:
+                    issues.append(
+                        f"{other.instance_id} × {ang.instance_id}: no connected "
+                        "top/bottom stock remains for a 随所用 ang mouth"
+                    )
+                    continue
+                # Usually only one face is physically possible.  If a very
+                # shallow intersection permits both, retain the larger web;
+                # this is a deterministic material-preservation rule, not a
+                # display heuristic.
+                _web, side = max(viable, key=lambda row: row[0])
+
+                old_center = getattr(oc, "center_notch", None)
+                old_notches = list(getattr(oc, "notches", []))
+                old_slots = list(getattr(oc, "slots", []))
+                old_fits = list(oc.ang_fits)
+
+                def overlaps(center: float, width: float) -> bool:
+                    return min(center + width / 2, local_x + run / 2) > \
+                        max(center - width / 2, local_x - run / 2) + 1e-7
+
+                if not preserve_ordinary_mouth and old_center and overlaps(
+                        float(getattr(oc, "notch_x", 0.0)),
+                        float(getattr(oc, "center_notch_w", 0.0))):
+                    oc.center_notch = None
+                if not preserve_ordinary_mouth:
+                    oc.notches = [
+                        row for row in old_notches
+                        if not overlaps(float(row[0]), float(row[2]))
+                    ]
+                    oc.slots = [
+                        row for row in old_slots
+                        if not overlaps(float(row[0]), float(row[1]))
+                    ]
+                fits = []
+                for wx0, wx1, low0, low1, high0, high1 in envelope_spans:
+                    y0 = _local_width_coordinate(
+                        other, (wx0, other.transform.offset[1], 0.0),
+                    )
+                    y1 = _local_width_coordinate(
+                        other, (wx1, other.transform.offset[1], 0.0),
+                    )
+                    z0, z1 = (high0, high1) if side == "bottom" else \
+                        (low0, low1)
+                    if y1 < y0:
+                        y0, y1, z0, z1 = y1, y0, z1, z0
+                    fits.append((local_x, run, side, y0, y1,
+                                 z0 - base, z1 - base))
+                for fit in fits:
+                    if fit not in oc.ang_fits:
+                        oc.ang_fits.append(fit)
+                oc.__post_init__()
+
+                if solid_component_count(other) != 1:
+                    oc.center_notch = old_center
+                    oc.notches = old_notches
+                    oc.slots = old_slots
+                    oc.ang_fits = old_fits
+                    oc.__post_init__()
+                    issues.append(
+                        f"{other.instance_id} × {ang.instance_id}: fitted ang "
+                        "mouth would disconnect the receiver"
+                    )
+                    continue
+                residual, _exact = _pair_overlap(part_prims(other), aprims)
+                if residual > 1e-4:
+                    oc.center_notch = old_center
+                    oc.notches = old_notches
+                    oc.slots = old_slots
+                    oc.ang_fits = old_fits
+                    oc.__post_init__()
+                    issues.append(
+                        f"{other.instance_id} × {ang.instance_id}: fitted ang "
+                        f"mouth leaves {residual:.4f} fen³ interference"
+                    )
+                    continue
+                if side == "bottom":
+                    carried, mate = other, ang
+                    sequence = "gong lifted from fitted ang back"
+                else:
+                    carried, mate = ang, other
+                    sequence = "ang hoisted from fitted gong mouth"
+                axes = {
+                    axis: area for axis, area in
+                    pair_contact_axes(other, ang).items()
+                    if axis in {2, 3}
+                }
+                if not axes or max(axes.values()) < 1.0 - 1e-6:
+                    issues.append(
+                        f"{other.instance_id} × {ang.instance_id}: "
+                        "worked mouth clears the solids but leaves no "
+                        "positive face registration"
+                    )
+                    continue
+                contact_axis, contact_area = max(
+                    axes.items(), key=lambda row: row[1]
+                )
+                note = (
+                    "随所用 reciprocal face compiled from the placed ang, "
+                    "including level bearing shoulders where the plate "
+                    f"profile kinks; exact face {contact_area:.3f} fen²; "
+                    f"{sequence}"
+                )
+                replacement = next((
+                    index for index, joint in enumerate(B.joints)
+                    if frozenset((joint.part_id, joint.mate_id)) == pair
+                ), None)
+                if replacement is not None:
+                    B.joints[replacement] = replace(
+                        B.joints[replacement],
+                        part_id=carried.instance_id,
+                        mate_id=mate.instance_id,
+                        kind="ang-worked-mouth", min_area=1.0,
+                        axis=contact_axis, contact_dimension=2,
+                        load_bearing=True, evidence="prescribed",
+                        source_ids=("YZF-J4-ANG", "YZF-J4-JOINERY"),
+                        note=note,
+                    )
+                else:
                     B.joint(
-                        other, ang, "ang-passage", min_area=0.0,
-                        axis=None, dimension=0, load=False,
-                        evidence="prescribed", sources=("YZF-J4-ANG",),
+                        carried, mate, "ang-worked-mouth", min_area=1.0,
+                        axis=contact_axis, dimension=2, load=True,
+                        evidence="prescribed",
+                        sources=("YZF-J4-ANG", "YZF-J4-JOINERY"),
+                        note=note,
                     )
                     existing.add(pair)
+                continue
+
+            # A named head/bearing dou already owns a generated seat on the
+            # ang; do not reinterpret that load interface as a collision.
+            # At an incidental counted-heart qixin crossing the ang receives
+            # an OPEN square/oblique mouth from the appropriate face.  Juan 4
+            # says ``于昂身开方斜口``; it does not describe a closed internal
+            # hole around an already seated dou.  The latter may look clear
+            # when assembled but is mechanically impossible to insert or
+            # withdraw as one timber.
+            if hasattr(oc, "face_l"):
+                if pair in existing:
+                    joint = declared.get(pair)
+                    if joint is not None and joint.kind == "bearing" and \
+                            joint.part_id == other.instance_id:
+                        centre = (x0 + x1) / 2 - ang.transform.offset[0]
+                        run = x1 - x0
+                        row = (centre, run,
+                               obounds[0][2] - ang.transform.offset[2])
+                        old_rows = list(ang.component.top_clearances)
+                        if row not in ang.component.top_clearances:
+                            ang.component.top_clearances.append(row)
+                        ang.component.__post_init__()
+                        residual, _ = _pair_overlap(
+                            part_prims(ang), part_prims(other),
+                        )
+                        if solid_component_count(ang) != 1 or residual > 1e-4:
+                            ang.component.top_clearances = old_rows
+                            ang.component.__post_init__()
+                            issues.append(
+                                f"{ang.instance_id} × {other.instance_id}: "
+                                "level head-dou seat disconnects the ang or "
+                                f"leaves {residual:.4f} fen³ interference"
+                            )
+                        else:
+                            aprims = part_prims(ang)
+                            abounds = ang.mesh().bounds()
+                    continue
+                axis_x, _axis_y, axis_z = ang.transform.offset
+                centre = (x0 + x1) / 2 - axis_x
+                run = x1 - x0
+                old_top = list(ang.component.top_clearances)
+                old_bottom = list(ang.component.bottom_clearances)
+
+                # Score by the smallest nominal web left on the opposite
+                # face.  Every proposal is still checked against the exact
+                # generated solid, so a taper that pinches out is rejected.
+                candidates = sorted((
+                    (az1 - obounds[1][2], "bottom",
+                     obounds[1][2] - axis_z),
+                    (obounds[0][2] - az0, "top",
+                     obounds[0][2] - axis_z),
+                ), reverse=True)
+                accepted = None
+                for _web, side, value in candidates:
+                    ang.component.top_clearances = list(old_top)
+                    ang.component.bottom_clearances = list(old_bottom)
+                    target = ang.component.bottom_clearances \
+                        if side == "bottom" else ang.component.top_clearances
+                    row = (centre, run, value)
+                    if row not in target:
+                        target.append(row)
+                    ang.component.__post_init__()
+                    residual, _ = _pair_overlap(
+                        part_prims(ang), part_prims(other),
+                    )
+                    axes = pair_contact_axes(ang, other)
+                    area = axes.get(2, 0.0)
+                    if solid_component_count(ang) == 1 and \
+                            residual <= 1e-4 and area >= 4.0 - 1e-6:
+                        accepted = side, area
+                        break
+
+                if accepted is None:
+                    ang.component.top_clearances = old_top
+                    ang.component.bottom_clearances = old_bottom
+                    ang.component.__post_init__()
+                    residual, _ = _pair_overlap(
+                        part_prims(ang), part_prims(other),
+                    )
+                    issues.append(
+                        f"{ang.instance_id} × {other.instance_id}: no open "
+                        "connected ang/dou mouth eliminates the crossing; "
+                        f"residual={residual:.4f} fen³"
+                    )
+                    continue
+
+                side, area = accepted
+                aprims = part_prims(ang)
+                abounds = ang.mesh().bounds()
+                if side == "bottom":
+                    carried, mate = ang, other
+                    kind = "ang-on-qixindou-open-mouth"
+                    sequence = "qixindou seated before ang is lowered"
+                else:
+                    carried, mate = other, ang
+                    kind = "qixindou-on-ang-open-mouth"
+                    sequence = "ang seated before qixindou is lowered"
+                B.joint(
+                    carried, mate, kind, min_area=min(16.0, area),
+                    axis=2, dimension=2, load=True,
+                    evidence="prescribed",
+                    sources=("YZF-J4-ANG", "YZF-J4-DOU",
+                             "YZF-J4-SEQUENCE"),
+                    note=("open square/oblique counted-heart mouth compiled "
+                          "from the placed dou; both parts remain connected; "
+                          + sequence),
+                )
+                existing.add(pair)
 
     # Sloping worked faces for 耍头/衬方头.  The two halves of the two-ended
     # shuaitou occupy opposite sides of the ang: the inner half is cut down
     # *under* the rising ang tail, while the outer half is cut up *over* the
     # descending ang body.  Treating both as an underside cut erased most of
-    # the inner member in seven/eight-puzuo.  The four-puzuo unsplit stock
-    # switches faces at the wall line.  Chenfangtou remains an underside fit.
+    # the inner member in seven/eight-puzuo.  Four-puzuo is the documented
+    # exception: its one unsplit 耍头 sits wholly above the short 插昂
+    # (the ang is 夹于华头子与耍头间), so its underside follows the ang on
+    # both sides of the wall line.  Switching faces inside one timber severs
+    # it.  Chenfangtou likewise remains an underside fit.
     by_id = {p.instance_id: p for p in B.parts}
     for pid, obstacles in deferred.items():
         receiver = by_id[pid]
         rb = receiver.mesh().bounds()
+        split_shuai = receiver.component.type_name == "shuaitou" and not (
+            receiver.transform.offset[0] - receiver.component.length / 2 < 0.0 <
+            receiver.transform.offset[0] + receiver.component.length / 2
+        )
+        # The explicit solid-profile compiler is reintroduced only after the
+        # reciprocal dou/linggong node is solved as one transaction.  Running
+        # it here, before the fixed-point mouth passes, lets later generic
+        # clearances cut the finished timber a second time.  Until that node
+        # compiler owns both sides, use the conservative span-bounded worked
+        # faces below (which still undergo topology and overlap validation).
+        if split_shuai:
+            # Juan 17 says the nominal two-ended shuaitou is made as two
+            # physical pieces following the upper/lower ang trends.  Juan 30
+            # depicts these as head-anchored worked wedges/bands, not as two
+            # horizontal blocks with an ang-shaped tunnel removed.  Compile
+            # the surviving timber itself from the placed ang faces.
+            from .verify import (pair_contact_axes, _pair_overlap, part_prims,
+                                 solid_component_count)
+
+            rc = receiver.component
+            old_notches = list(rc.notches)
+            old_profile = list(getattr(rc, "solid_profile_spans", []))
+            # 开口与华栱同 prescribes the 20×5 underside mouth at the
+            # terminal linggong.  Earlier generic fixed-point passes may
+            # have proposed extra dou/gong reliefs against the imaginary
+            # rectangular stock; discard those before solving the real
+            # worked profile.  Residual meetings are compiled again from the
+            # finished solid later and cannot be silently ignored.
+            rc.notches = [
+                row for row in rc.notches
+                if row[1] == "bottom" and
+                abs(float(row[2]) - 20.0) < 1e-7 and
+                abs(float(row[3]) - 5.0) < 1e-7
+            ]
+            worked_notches = list(rc.notches)
+
+            centre = receiver.transform.offset[0]
+            world_left = centre - rc.length / 2
+            world_right = centre + rc.length / 2
+            base = receiver.transform.offset[2]
+            height = float(rc.height)
+            # Use the complete ang family, not only members which happened
+            # to overlap the initial rectangular placeholder.  A worked
+            # wedge can move into the next ang's elevation even when that
+            # ang did not touch the placeholder, and every final face still
+            # has to be checked.
+            ranked = sorted(ang_parts, key=lambda part: (
+                part.transform.offset[2], part.step, part.instance_id,
+            ))
+
+            cuts = {world_left, world_right}
+            for nx, _side, width, _depth in rc.notches:
+                cuts |= {
+                    max(world_left, centre + nx - float(width) / 2),
+                    min(world_right, centre + nx + float(width) / 2),
+                }
+            obstacle_profiles = {part.instance_id: part_prims(part)
+                                 for part in ranked}
+            for prims in obstacle_profiles.values():
+                for span in _ang_envelope_segments(
+                        prims, world_left, world_right):
+                    cuts |= {span[0], span[1]}
+
+            inner = world_right <= 1e-7
+            if inner:
+                # The two split pieces follow opposite sides of the Ang
+                # family: the outer Shuai rides its upper face, while the
+                # inner Shuai stays below the *lowest* Ang.  Plate 14-1's
+                # inner member has a level lower datum and worked upper
+                # outline; putting it between Ang tiers truncated N6/N7
+                # before the terminal Linggong.
+                lower_ang = ranked[0]
+                lower_prims = obstacle_profiles[lower_ang.instance_id]
+                finished_inner = _ang_envelope_segments(
+                    lower_prims, world_left, world_right,
+                )
+                raw_inner = []
+                ac = lower_ang.component
+                if all(hasattr(ac, name) for name in (
+                        "effective_rear", "front_x", "top_z", "height")):
+                    lo = max(world_left, lower_ang.transform.offset[0] -
+                             float(ac.effective_rear))
+                    hi = min(world_right, lower_ang.transform.offset[0] +
+                             float(ac.front_x))
+                    if hi > lo + 1e-9:
+                        raw_inner.append((
+                            lo, hi,
+                            lower_ang.transform.offset[2] + ac.top_z(
+                                lo - lower_ang.transform.offset[0]) -
+                            float(ac.height),
+                            lower_ang.transform.offset[2] + ac.top_z(
+                                hi - lower_ang.transform.offset[0]) -
+                            float(ac.height),
+                        ))
+
+                for spec in finished_inner:
+                    cuts |= {spec[0], spec[1]}
+                for spec in raw_inner:
+                    cuts |= {spec[0], spec[1]}
+
+                def lower_value(spec, x, *, raw=False):
+                    a, b = spec[:2]
+                    if raw:
+                        v0, v1 = spec[2:4]
+                    else:
+                        v0, v1 = spec[2:4]
+                    q = 0.0 if b <= a + 1e-12 else (x - a) / (b - a)
+                    return v0 + (v1 - v0) * q
+
+                def inner_depth(world_x):
+                    return max((float(row[3]) for row in rc.notches
+                                if row[1] == "bottom" and
+                                abs(world_x - (centre + row[0])) <=
+                                float(row[2]) / 2 + 1e-9), default=0.0)
+
+                # Split exactly where the Ang underside reaches the level
+                # 21-fen back or the one-fen post-mouth topology floor.
+                probe = sorted(x for x in cuts
+                               if world_left - 1e-9 <= x <=
+                               world_right + 1e-9)
+                for xa, xb in zip(probe, probe[1:]):
+                    mid = (xa + xb) / 2
+                    # Follow the continuous analytic stock underside across
+                    # mortises and seats.  A Shuai does not jump between the
+                    # disconnected faces left by holes in the Ang; finished
+                    # primitives are only a fallback outside that raw line.
+                    active = [spec for spec in raw_inner
+                              if spec[0] - 1e-9 < mid < spec[1] + 1e-9]
+                    raw = True
+                    if not active:
+                        active = [spec for spec in finished_inner
+                                  if spec[0] - 1e-9 < mid < spec[1] + 1e-9]
+                        raw = False
+                    for spec in active:
+                        for target0, target1 in (
+                                (base + height, base + height),
+                                (base + inner_depth(xa) + 1.0,
+                                 base + inner_depth(xb) + 1.0)):
+                            d0 = lower_value(spec, xa, raw=raw) - target0
+                            d1 = lower_value(spec, xb, raw=raw) - target1
+                            if d0 * d1 < -1e-12:
+                                cuts.add(xa + (xb - xa) *
+                                         (-d0) / (d1 - d0))
+
+                spans = []
+                xs = sorted(x for x in cuts
+                            if world_left - 1e-9 <= x <=
+                            world_right + 1e-9)
+                for xa, xb in zip(xs, xs[1:]):
+                    if xb <= xa + 1e-9:
+                        continue
+                    mid = (xa + xb) / 2
+                    active = [spec for spec in raw_inner
+                              if spec[0] - 1e-9 < mid < spec[1] + 1e-9]
+                    raw = True
+                    if not active:
+                        active = [spec for spec in finished_inner
+                                  if spec[0] - 1e-9 < mid < spec[1] + 1e-9]
+                        raw = False
+                    if active:
+                        face0 = min(lower_value(spec, xa, raw=raw)
+                                    for spec in active)
+                        face1 = min(lower_value(spec, xb, raw=raw)
+                                    for spec in active)
+                        t0, t1 = min(base + height, face0), \
+                            min(base + height, face1)
+                    else:
+                        t0 = t1 = base + height
+                    b0 = min(base, t0 - inner_depth(xa) - 1.0)
+                    b1 = min(base, t1 - inner_depth(xb) - 1.0)
+                    if max(t0 - b0, t1 - b1) <= 1e-8:
+                        continue
+                    spans.append((
+                        xa - centre, xb - centre,
+                        b0 - base, b1 - base, t0 - base, t1 - base,
+                    ))
+
+                rc.fit_bottom_controls = []
+                rc.fit_bottom_spans = []
+                rc.fit_top_controls = []
+                rc.fit_top_spans = []
+                rc.solid_profile_spans = spans
+                rc.__post_init__()
+                residual = {
+                    obstacle.instance_id: _pair_overlap(
+                        part_prims(receiver), part_prims(obstacle),
+                    )[0]
+                    for obstacle in ranked
+                }
+                candidate_islands = solid_component_count(receiver)
+                terminal_ling = None
+                by_candidate_id = {part.instance_id: part for part in B.parts}
+                for joint in B.joints:
+                    if receiver.instance_id not in {
+                            joint.part_id, joint.mate_id}:
+                        continue
+                    other_id = joint.mate_id if \
+                        joint.part_id == receiver.instance_id else joint.part_id
+                    other = by_candidate_id.get(other_id)
+                    if other is not None and \
+                            other.component.type_name == "linggong":
+                        terminal_ling = other
+                        break
+                terminal_meet = False
+                if terminal_ling is not None:
+                    terminal_volume, _ = _pair_overlap(
+                        part_prims(receiver), part_prims(terminal_ling),
+                    )
+                    terminal_meet = terminal_volume > 1e-4 or bool(
+                        pair_contact_axes(receiver, terminal_ling)
+                    )
+                valid = bool(spans) and candidate_islands == 1 and \
+                    terminal_meet and \
+                    all(value <= 1e-4 for value in residual.values())
+                if not valid:
+                    # Fall through to the alternate between-Ang candidate
+                    # with the same source-prescribed mouth set, not with
+                    # stale placeholder cuts from the pre-profile pass.
+                    rc.notches = list(worked_notches)
+                    rc.solid_profile_spans = old_profile
+                    rc.__post_init__()
+                else:
+                    for obstacle in ranked:
+                        pair = frozenset((receiver.instance_id,
+                                          obstacle.instance_id))
+                        axes = pair_contact_axes(receiver, obstacle)
+                        slope_area = axes.get(3, 0.0)
+                        if pair in existing or slope_area <= 1e-6:
+                            continue
+                        B.joint(
+                            receiver, obstacle,
+                            "shuaitou-ang-worked-face",
+                            min_area=min(5.0, slope_area), axis=3,
+                            dimension=2, load=False,
+                            evidence="plate-derived",
+                            sources=("YZF-J17-INVENTORY",
+                                     "YZF-PLATE-14-1"),
+                            note=("inner split Shuai upper face follows the "
+                                  "lowest Ang underside"),
+                        )
+                        existing.add(pair)
+                    continue
+            if inner and len(ranked) < 2:
+                # A single-ang inner piece is already handled correctly by
+                # the ordinary face rule below; its lower-side shape is not
+                # enough evidence to invent a second boundary.
+                rc.notches = old_notches
+                rc.solid_profile_spans = old_profile
+                rc.__post_init__()
+            else:
+                if inner:
+                    lower_prims = obstacle_profiles[ranked[0].instance_id]
+                    upper_prims = obstacle_profiles[ranked[1].instance_id]
+                    # Insert every exact place where the six-fen corridor
+                    # opens/closes.  This makes the point/shoulder at the
+                    # worked end an analytic vertex rather than a sample.
+                    initial = sorted(cuts)
+                    for xa, xb in zip(initial, initial[1:]):
+                        if xb <= xa + 1e-9:
+                            continue
+                        epsilon = (xb - xa) * 1e-7
+                        la = _ang_at(lower_prims, xa + epsilon)
+                        lb = _ang_at(lower_prims, xb - epsilon)
+                        ua = _ang_at(upper_prims, xa + epsilon)
+                        ub = _ang_at(upper_prims, xb - epsilon)
+                        if None in (la, lb, ua, ub):
+                            continue
+                        d0, d1 = ua[0] - la[1], ub[0] - lb[1]
+                        if d0 * d1 < -1e-12:
+                            cuts.add(xa + (xb - xa) * (-d0) / (d1 - d0))
+                    # The overlapping Ang corridor can end before the
+                    # terminal Linggong.  Juan 4 still requires a 25-fen
+                    # Shuai head at that terminal; omitting every interval
+                    # with only one/no Ang truncated N6/N7 at the wall side.
+                    inner_corridor_start = world_right
+                    probe = sorted(x for x in cuts
+                                   if world_left - 1e-9 <= x <=
+                                   world_right + 1e-9)
+                    for xa, xb in zip(probe, probe[1:]):
+                        mid = (xa + xb) / 2
+                        ma = _ang_at(lower_prims, mid)
+                        mb = _ang_at(upper_prims, mid)
+                        if ma is not None and mb is not None and \
+                                mb[0] > ma[1] + 1e-7:
+                            inner_corridor_start = min(inner_corridor_start,
+                                                       xa)
+                    inner_transition_start = inner_corridor_start
+                    inner_join = None
+                    inner_transition_origin = (base, base + height)
+                    if inner_corridor_start < world_right - 1e-8:
+                        lower_join = _ang_at(lower_prims,
+                                             inner_corridor_start)
+                        upper_join = _ang_at(upper_prims,
+                                             inner_corridor_start)
+                        if lower_join is not None and upper_join is not None:
+                            inner_join = (lower_join[1], upper_join[0])
+                            separation = max(
+                                0.0,
+                                base - inner_join[1],
+                                inner_join[0] - (base + height),
+                            )
+                            slope = max((float(getattr(part.component,
+                                                       "slope", 0.0))
+                                         for part in ranked), default=0.0)
+                            if separation > 1e-8 and slope > 1e-8:
+                                inner_transition_start = max(
+                                    world_left,
+                                    inner_corridor_start - separation / slope,
+                                )
+                                cuts.add(inner_transition_start)
+                            lower_origin = _ang_at(
+                                lower_prims, inner_transition_start,
+                            )
+                            origin_bottom = base if lower_origin is None else \
+                                max(base, lower_origin[1])
+                            origin_depth = max((
+                                float(row[3]) for row in rc.notches
+                                if row[1] == "bottom" and
+                                abs(inner_transition_start -
+                                    (centre + row[0])) <=
+                                float(row[2]) / 2 + 1e-9
+                            ), default=0.0)
+                            inner_transition_origin = (
+                                origin_bottom,
+                                max(base + height,
+                                    origin_bottom + origin_depth + 1.0),
+                            )
+                else:
+                    face_prims = [primitive
+                                  for values in obstacle_profiles.values()
+                                  for primitive in values]
+                    # A Shuai follows the continuous Ang *stock trend*, not
+                    # the holes subsequently cut through that stock.  Exact
+                    # finished envelopes preserve pads and shoulders, while
+                    # the natural analytic top lines bridge mortises which
+                    # would otherwise split one Shuai into several islands.
+                    finished_outer = _ang_envelope_segments(
+                        face_prims, world_left, world_right,
+                    )
+                    raw_outer = []
+                    for obstacle in ranked:
+                        ac = obstacle.component
+                        if not all(hasattr(ac, name) for name in (
+                                "effective_rear", "front_x", "top_z")):
+                            continue
+                        lo = max(world_left, obstacle.transform.offset[0] -
+                                 float(ac.effective_rear))
+                        hi = min(world_right, obstacle.transform.offset[0] +
+                                 float(ac.front_x))
+                        if hi <= lo + 1e-9:
+                            continue
+                        raw_outer.append((
+                            lo, hi, 0.0, 0.0,
+                            obstacle.transform.offset[2] + ac.top_z(
+                                lo - obstacle.transform.offset[0]),
+                            obstacle.transform.offset[2] + ac.top_z(
+                                hi - obstacle.transform.offset[0]),
+                        ))
+                    outer_faces = [*finished_outer, *raw_outer]
+                    for spec in outer_faces:
+                        cuts |= {spec[0], spec[1]}
+                    for nx, _side, width, _depth in rc.notches:
+                        cuts |= {centre + nx - width / 2,
+                                 centre + nx + width / 2}
+
+                    def mouth_depth(world_x):
+                        return max((float(row[3]) for row in rc.notches
+                                    if row[1] == "bottom" and
+                                    abs(world_x - (centre + row[0])) <=
+                                    float(row[2]) / 2 + 1e-9),
+                                   default=0.0)
+
+                    def outer_value(spec, x):
+                        a, b, _lo0, _lo1, hi0, hi1 = spec
+                        q = 0.0 if b <= a + 1e-12 else (x - a) / (b - a)
+                        return hi0 + (hi1 - hi0) * q
+
+                    # Insert every switch of the max-envelope.  This keeps
+                    # each generated prism exactly planar rather than
+                    # approximating a max of two slopes across one span.
+                    for i, left in enumerate(outer_faces):
+                        for right in outer_faces[i + 1:]:
+                            xa, xb = max(left[0], right[0]), \
+                                min(left[1], right[1])
+                            if xb <= xa + 1e-12:
+                                continue
+                            d0 = outer_value(left, xa) - outer_value(right, xa)
+                            d1 = outer_value(left, xb) - outer_value(right, xb)
+                            if d0 * d1 < -1e-12:
+                                cuts.add(xa + (xb - xa) * (-d0) / (d1 - d0))
+
+                    initial = sorted(x for x in cuts
+                                     if world_left - 1e-9 <= x <=
+                                     world_right + 1e-9)
+                    for xa, xb in zip(initial, initial[1:]):
+                        if xb <= xa + 1e-9:
+                            continue
+                        mid = (xa + xb) / 2
+                        active = [spec for spec in finished_outer
+                                  if spec[0] - 1e-9 < mid <
+                                  spec[1] + 1e-9]
+                        if not active:
+                            active = [spec for spec in raw_outer
+                                      if spec[0] - 1e-9 < mid <
+                                      spec[1] + 1e-9]
+                        for target0, target1 in (
+                                (base, base),
+                                (base + height - mouth_depth(xa),
+                                 base + height - mouth_depth(xb))):
+                            for spec in active:
+                                d0 = outer_value(spec, xa) - target0
+                                d1 = outer_value(spec, xb) - target1
+                                if d0 * d1 < -1e-12:
+                                    cuts.add(xa + (xb - xa) *
+                                             (-d0) / (d1 - d0))
+
+                spans = []
+                profile_cuts = sorted(x for x in cuts
+                                      if world_left - 1e-9 <= x <=
+                                      world_right + 1e-9)
+                for xa, xb in zip(profile_cuts, profile_cuts[1:]):
+                    if xb <= xa + 1e-9:
+                        continue
+                    mid = (xa + xb) / 2
+
+                    def endpoint(prims, x):
+                        value = _ang_at(prims, x)
+                        if value is None:
+                            value = _ang_at(prims, x + (mid - x) * 1e-7)
+                        return value
+
+                    if inner:
+                        ma, mb = _ang_at(lower_prims, mid), \
+                            _ang_at(upper_prims, mid)
+                        if ma is None or mb is None or mb[0] <= ma[1] + 1e-7:
+                            if mid >= inner_corridor_start - 1e-7:
+                                continue
+                            if inner_join is not None and \
+                                    mid >= inner_transition_start - 1e-7 and \
+                                    inner_corridor_start > \
+                                    inner_transition_start + 1e-9:
+                                def join_value(start_value, end_value, x):
+                                    q = (x - inner_transition_start) / \
+                                        (inner_corridor_start -
+                                         inner_transition_start)
+                                    return start_value + \
+                                        (end_value - start_value) * q
+                                b0 = join_value(inner_transition_origin[0],
+                                                inner_join[0], xa)
+                                b1 = join_value(inner_transition_origin[0],
+                                                inner_join[0], xb)
+                                t0 = join_value(inner_transition_origin[1],
+                                                inner_join[1], xa)
+                                t1 = join_value(inner_transition_origin[1],
+                                                inner_join[1], xb)
+                            elif ma is None:
+                                b0 = b1 = base
+                            else:
+                                la, lb = endpoint(lower_prims, xa), \
+                                    endpoint(lower_prims, xb)
+                                if la is None or lb is None:
+                                    continue
+                                # Beyond the two-Ang corridor, the Shuai
+                                # head continues above the surviving lower
+                                # Ang on the same worked face.
+                                b0, b1 = max(base, la[1]), max(base, lb[1])
+                            if not (inner_join is not None and
+                                    mid >= inner_transition_start - 1e-7 and
+                                    inner_corridor_start >
+                                    inner_transition_start + 1e-9):
+                                def inner_mouth_depth(world_x):
+                                    return max((float(row[3])
+                                                for row in rc.notches
+                                                if row[1] == "bottom" and
+                                                abs(world_x -
+                                                    (centre + row[0])) <=
+                                                float(row[2]) / 2 + 1e-9),
+                                               default=0.0)
+                                t0 = max(base + height,
+                                         b0 + inner_mouth_depth(xa) + 1.0)
+                                t1 = max(base + height,
+                                         b1 + inner_mouth_depth(xb) + 1.0)
+                        else:
+                            la, lb = endpoint(lower_prims, xa), \
+                                endpoint(lower_prims, xb)
+                            ua, ub = endpoint(upper_prims, xa), \
+                                endpoint(upper_prims, xb)
+                            if None in (la, lb, ua, ub):
+                                continue
+                            b0, b1, t0, t1 = la[1], lb[1], ua[0], ub[0]
+                    else:
+                        active = [spec for spec in finished_outer
+                                  if spec[0] - 1e-9 < mid <
+                                  spec[1] + 1e-9]
+                        if not active:
+                            active = [spec for spec in raw_outer
+                                      if spec[0] - 1e-9 < mid <
+                                      spec[1] + 1e-9]
+                        b0 = max([base, *(outer_value(spec, xa)
+                                          for spec in active)])
+                        b1 = max([base, *(outer_value(spec, xb)
+                                          for spec in active)])
+                        # Plate 14-1 and juan 5 keep the Shuai back level for
+                        # the chenfangtou; only its underside follows the Ang.
+                        t0 = t1 = base + height
+                    if max(t0 - b0, t1 - b1) <= 1e-8:
+                        continue
+                    spans.append((
+                        xa - centre, xb - centre,
+                        b0 - base, b1 - base, t0 - base, t1 - base,
+                    ))
+
+                rc.fit_bottom_controls = []
+                rc.fit_bottom_spans = []
+                rc.fit_top_controls = []
+                rc.fit_top_spans = []
+                rc.solid_profile_spans = spans
+                rc.__post_init__()
+                residual = {
+                    obstacle.instance_id: _pair_overlap(
+                        part_prims(receiver), part_prims(obstacle),
+                    )[0]
+                    for obstacle in ranked
+                }
+                candidate_islands = solid_component_count(receiver)
+                valid = bool(spans) and candidate_islands == 1 \
+                    and all(value <= 1e-4 for value in residual.values())
+                if not valid:
+                    rc.notches = old_notches
+                    rc.solid_profile_spans = old_profile
+                    rc.__post_init__()
+                    issues.append(
+                        f"{receiver.instance_id}: plate-derived split-shuaitou "
+                        "profile is not one collision-free timber "
+                        f"(spans={len(spans)}, islands="
+                        f"{candidate_islands}, residual="
+                        f"{ {key: round(value, 4) for key, value in residual.items() if value > 1e-4} })"
+                    )
+                else:
+                    for obstacle in ranked:
+                        pair = frozenset((receiver.instance_id,
+                                          obstacle.instance_id))
+                        axes = pair_contact_axes(receiver, obstacle)
+                        slope_area = axes.get(3, 0.0)
+                        if pair in existing or slope_area <= 1e-6:
+                            continue
+                        B.joint(
+                            receiver, obstacle, "shuaitou-ang-worked-face",
+                            min_area=min(5.0, slope_area), axis=3,
+                            dimension=2, load=False,
+                            evidence="plate-derived",
+                            sources=("YZF-J17-INVENTORY",
+                                     "YZF-PLATE-14-1"),
+                            note=("split Shuai solid follows the upper/lower "
+                                  "ang trend; analytic face contact, not a "
+                                  "display overlap"),
+                        )
+                        existing.add(pair)
+                continue
         cuts = {rb[0][0], rb[1][0]}
         if rb[0][0] < 0.0 < rb[1][0]:
             cuts.add(0.0)
@@ -832,11 +1950,20 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
         for obstacle in obstacles:
             prims = part_prims(obstacle)
             obstacle_prims.extend(prims)
-            for kind, prim in prims:
-                if kind == "box":
-                    cuts |= {max(rb[0][0], prim[0][0]), min(rb[1][0], prim[1][0])}
-                elif kind == "xtrap":
-                    cuts |= {max(rb[0][0], prim[0]), min(rb[1][0], prim[1])}
+            for xa, xb, lo0, lo1, hi0, hi1 in \
+                    _ang_envelope_segments(prims, rb[0][0], rb[1][0]):
+                cuts |= {xa, xb}
+                # Add the exact entry/exit points where the ang envelope
+                # crosses a receiver face.  Midpoint classification alone
+                # misses a small triangular interference when that crossing
+                # falls inside one verifier trapezoid (seen at the far tail
+                # of the seven-puzuo first ang).
+                for v0, v1, target in (
+                        (lo0, lo1, rb[1][2]),
+                        (hi0, hi1, rb[0][2])):
+                    d0, d1 = v0 - target, v1 - target
+                    if d0 * d1 < -1e-12:
+                        cuts.add(xa + (xb - xa) * (-d0) / (d1 - d0))
         xs = sorted(x for x in cuts if rb[0][0] <= x <= rb[1][0])
         bottom_spans: list[tuple[float, float, float, float]] = []
         top_spans: list[tuple[float, float, float, float]] = []
@@ -858,9 +1985,10 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
             # the outer half and chenfangtou remain above it.  This is a
             # stock-side decision, not a "widest leftover" heuristic: the
             # latter can jump sides and silently split one timber into two.
-            preserve_below = (
-                receiver.component.type_name == "shuaitou" and mid < 0.0
-            )
+            unsplit_shuaitou = receiver.component.type_name == "shuaitou" and \
+                rb[0][0] < 0.0 < rb[1][0]
+            preserve_below = receiver.component.type_name == "shuaitou" and \
+                not unsplit_shuaitou and mid < 0.0
             values = []
             for x in (a, b):
                 local = _local_length_coordinate(receiver, (x, 0.0, 0.0))
@@ -914,6 +2042,44 @@ def _compile_ang_fits(B: _Builder, ang_parts: list[PartInstance]) -> None:
                     )
                     existing.add(pair)
 
+    # A one-fen gong-eye or a level shoulder can become face-coincident with
+    # an ang only after all reciprocal fits have been applied.  Those contacts
+    # are not accidental: juan 4's 随所用 rule explicitly makes the crossing
+    # member follow the placed ang.  Register every such final, orthogonal
+    # gong/fang face so the strict audit distinguishes it from an undeclared
+    # clip, while keeping it non-load-bearing.
+    cross_types = {
+        "nidaogong", "guazigong", "mangong", "linggong",
+        "sufang", "zhutoufang", "luohanfang", "suantifang",
+        "timu", "anqi",
+    }
+    for ang in ang_parts:
+        for other in B.parts:
+            if other is ang or other.component.type_name not in cross_types:
+                continue
+            pair = frozenset((ang.instance_id, other.instance_id))
+            if pair in existing:
+                continue
+            if abs((other.transform.rz - ang.transform.rz) % 180.0 - 90.0) > 1e-6:
+                continue
+            axes = pair_contact_axes(other, ang)
+            if not axes:
+                continue
+            contact_axis, contact_area = max(axes.items(), key=lambda row: row[1])
+            if contact_area < 1.0 - 1e-6:
+                continue
+            B.joint(
+                other, ang, "ang-worked-registration", min_area=1.0,
+                axis=contact_axis, dimension=2, load=False,
+                evidence="mechanical",
+                sources=("YZF-J4-ANG", "YZF-J4-JOINERY"),
+                note=("final positive face created by the prescribed 随所用 "
+                      "crossing fit; registration only, not a gravity path"),
+            )
+            existing.add(pair)
+
+    return issues
+
 
 def _member_span_for_bounds(member: PartInstance, bounds) -> tuple[float, float]:
     values = [
@@ -932,7 +2098,7 @@ def _compile_dou_clearances(B: _Builder, _remaining: int = 4) -> None:
     new row is emitted.
     """
 
-    from .verify import _pair_overlap, part_prims
+    from .verify import _pair_overlap, part_prims, solid_component_count
 
     existing = {frozenset((j.part_id, j.mate_id)) for j in B.joints}
     changed_any = False
@@ -944,6 +2110,8 @@ def _compile_dou_clearances(B: _Builder, _remaining: int = 4) -> None:
                 continue
             mc = member.component
             if not (hasattr(mc, "notches") or hasattr(mc, "top_notches")):
+                continue
+            if getattr(mc, "solid_profile_spans", []):
                 continue
             dprims, mprims = part_prims(dou), part_prims(member)
             volume, _exact = _pair_overlap(dprims, mprims)
@@ -972,21 +2140,41 @@ def _compile_dou_clearances(B: _Builder, _remaining: int = 4) -> None:
                 continue
             lo, hi = min(row[0] for row in spans), max(row[1] for row in spans)
             centre, width = (lo + hi) / 2, hi - lo
+            full_lo, full_hi = _member_span_for_bounds(member, db)
+            bands = [(centre, width)]
+            full_band = ((full_lo + full_hi) / 2, full_hi - full_lo)
+            if abs(full_band[0] - centre) > 1e-7 or \
+                    abs(full_band[1] - width) > 1e-7:
+                bands.append(full_band)
             row = None
             if hasattr(mc, "notches"):
                 local_dou_bottom = db[0][2] - member.transform.offset[2]
+                local_dou_top = db[1][2] - member.transform.offset[2]
+                candidates = []
                 if 0 < local_dou_bottom < mc.height:
                     depth = mc.height - local_dou_bottom
                     if 0 < depth < mc.height:
-                        row = (centre, "top", width, depth)
-                elif db[0][2] <= member.transform.offset[2] < db[1][2]:
-                    depth = db[1][2] - member.transform.offset[2]
-                    if 0 < depth < mc.height:
-                        row = (centre, "bottom", width, depth)
-                if row is not None and row not in mc.notches:
-                    mc.notches.append(row)
+                        candidates += [(cx, "top", band_width, depth)
+                                       for cx, band_width in bands]
+                if 0 < local_dou_top < mc.height:
+                    candidates += [(cx, "bottom", band_width, local_dou_top)
+                                   for cx, band_width in bands]
+                old_notches = list(mc.notches)
+                for candidate in candidates:
+                    mc.notches = list(old_notches)
+                    if candidate not in mc.notches:
+                        mc.notches.append(candidate)
                     mc.__post_init__()
-                    changed_any = True
+                    residual, _ = _pair_overlap(
+                        part_prims(dou), part_prims(member),
+                    )
+                    if solid_component_count(member) == 1 and residual <= 1e-4:
+                        row = candidate
+                        changed_any |= candidate not in old_notches
+                        break
+                if row is None:
+                    mc.notches = old_notches
+                    mc.__post_init__()
             elif hasattr(mc, "top_notches") and \
                     member.transform.offset[2] < db[0][2] < mb[1][2] + 1e-6:
                 ceiling = db[0][2] - member.transform.offset[2]
@@ -1011,11 +2199,936 @@ def _compile_dou_clearances(B: _Builder, _remaining: int = 4) -> None:
         _compile_dou_clearances(B, _remaining - 1)
 
 
-def _compile_anqi_crossings(B: _Builder) -> None:
-    """Keep the six-fen anqi band while removing only the crossing qi."""
+def _repair_disconnected_dou_reliefs(B: _Builder) -> list[str]:
+    """Flip an earlier dou relief when a later primary fit removes its web.
 
-    from .verify import _pair_overlap, part_prims
+    Dou reliefs are initially compiled before ang faces so riding-dou/gong
+    nodes remain visible to the fit kernel.  A later 放过昂身 cut can remove
+    the very side that an earlier relief preserved.  This post-pass examines
+    only declared dou-relief pairs, replaces the attributable top/bottom row
+    transactionally, and accepts it only when the member is one solid and
+    the dou interference remains zero.
+    """
 
+    from .verify import _pair_overlap, part_prims, solid_component_count
+
+    by_id = {part.instance_id: part for part in B.parts}
+    issues: list[str] = []
+    for member in B.parts:
+        if solid_component_count(member) == 1 or \
+                not hasattr(member.component, "notches"):
+            continue
+        reliefs = [joint for joint in B.joints
+                   if joint.kind == "dou-relief" and
+                   member.instance_id in (joint.part_id, joint.mate_id)]
+        repaired = False
+        current_islands = solid_component_count(member)
+        for joint in reliefs:
+            other_id = joint.mate_id if joint.part_id == member.instance_id \
+                else joint.part_id
+            dou = by_id[other_id]
+            if not hasattr(dou.component, "face_l"):
+                continue
+            db = dou.mesh().bounds()
+            lo, hi = _member_span_for_bounds(member, db)
+            centre, width = (lo + hi) / 2, hi - lo
+            base = member.transform.offset[2]
+            height = float(member.component.height)
+            candidates = []
+            if 0 < db[0][2] - base < height:
+                candidates.append((centre, "top", width,
+                                   base + height - db[0][2]))
+            if 0 < db[1][2] - base < height:
+                candidates.append((centre, "bottom", width,
+                                   db[1][2] - base))
+            old = list(member.component.notches)
+            attributable = [row for row in old if len(row) >= 4 and
+                            abs(float(row[0]) - centre) < 1e-5 and any(
+                                row[1] == candidate[1] and
+                                abs(float(row[3]) - candidate[3]) < 1e-5
+                                for candidate in candidates
+                            )]
+            for prior in attributable:
+                baseline = list(old)
+                baseline.remove(prior)
+                for candidate in candidates:
+                    if candidate[1] == prior[1]:
+                        continue
+                    member.component.notches = list(baseline)
+                    member.component.notches.append(candidate)
+                    member.component.__post_init__()
+                    residual, _ = _pair_overlap(
+                        part_prims(dou), part_prims(member),
+                    )
+                    islands = solid_component_count(member)
+                    # A no-worse zero-overlap flip can open the vertical
+                    # corridor that the following ang-stack solver needs,
+                    # even when this single edit cannot yet join all islands.
+                    if islands <= current_islands and residual <= 1e-4:
+                        repaired = True
+                        current_islands = islands
+                        break
+                if repaired:
+                    break
+            if repaired:
+                break
+            member.component.notches = old
+            member.component.__post_init__()
+    return issues
+
+
+def _repair_sloped_corridors(B: _Builder) -> list[str]:
+    """Find one continuous timber corridor through parallel ang envelopes.
+
+    A fixed "inner-below / outer-above" rule is sufficient for one or two
+    angs, but eight-puzuo places the inner shuaitou between the second and
+    third ang.  This solver treats the side elevation as a parametric 2-D
+    arrangement: at every exact profile interval it enumerates the clear
+    vertical gaps, then uses dynamic programming to select a gap sequence
+    whose boundary sections overlap by positive height.  The selected lower
+    and upper faces become bounded sloped spans.  The generated 3-D timber
+    still has to be one solid and zero-overlap before the repair is accepted.
+    """
+
+    from .verify import _pair_overlap, part_prims, solid_component_count
+
+    by_id = {part.instance_id: part for part in B.parts}
+    issues: list[str] = []
+    slope_pairs: dict[str, list[PartInstance]] = defaultdict(list)
+    for joint in B.joints:
+        if joint.kind != "slope-clearance":
+            continue
+        part = by_id[joint.part_id]
+        mate = by_id[joint.mate_id]
+        receiver, obstacle = (part, mate) if \
+            part.component.type_name in {"shuaitou", "chenfangtou"} else \
+            (mate, part)
+        slope_pairs[receiver.instance_id].append(obstacle)
+
+    for pid, obstacles in slope_pairs.items():
+        receiver = by_id[pid]
+        has_overlap = any(_pair_overlap(
+            part_prims(receiver), part_prims(obstacle),
+        )[0] > 1e-4 for obstacle in obstacles)
+        if solid_component_count(receiver) == 1 and not has_overlap:
+            continue
+
+        rc = receiver.component
+        old_bottom_controls = list(getattr(rc, "fit_bottom_controls", []))
+        old_bottom_spans = list(getattr(rc, "fit_bottom_spans", []))
+        old_top_controls = list(getattr(rc, "fit_top_controls", []))
+        old_top_spans = list(getattr(rc, "fit_top_spans", []))
+        rc.fit_bottom_controls = []
+        rc.fit_bottom_spans = []
+        if hasattr(rc, "fit_top_controls"):
+            rc.fit_top_controls = []
+        if hasattr(rc, "fit_top_spans"):
+            rc.fit_top_spans = []
+        rc.__post_init__()
+
+        raw_prims = part_prims(receiver)
+        obstacle_prims = [part_prims(obstacle) for obstacle in obstacles]
+        rb = receiver.mesh().bounds()
+        cuts = {rb[0][0], rb[1][0]}
+        for prims in [raw_prims, *obstacle_prims]:
+            for span in _ang_envelope_segments(prims, rb[0][0], rb[1][0]):
+                cuts |= {span[0], span[1]}
+
+        # Split again wherever any two profile boundaries exchange order.
+        initial = sorted(cuts)
+        for xa, xb in zip(initial, initial[1:]):
+            if xb <= xa + 1e-9:
+                continue
+            mid = (xa + xb) / 2
+            active = [("rlo", raw_prims, 0), ("rhi", raw_prims, 1)]
+            for index, prims in enumerate(obstacle_prims):
+                if _ang_at(prims, mid) is not None:
+                    active += [(f"o{index}l", prims, 0),
+                               (f"o{index}h", prims, 1)]
+            for i, (_na, pa, ia) in enumerate(active):
+                ea0, ea1 = _ang_at(pa, xa), _ang_at(pa, xb)
+                if ea0 is None or ea1 is None:
+                    continue
+                for _nb, pb, ib in active[i + 1:]:
+                    eb0, eb1 = _ang_at(pb, xa), _ang_at(pb, xb)
+                    if eb0 is None or eb1 is None:
+                        continue
+                    d0, d1 = ea0[ia] - eb0[ib], ea1[ia] - eb1[ib]
+                    if d0 * d1 < -1e-12:
+                        cuts.add(xa + (xb - xa) * (-d0) / (d1 - d0))
+
+        def candidates(xa: float, xb: float):
+            mid = (xa + xb) / 2
+            raw_mid = _ang_at(raw_prims, mid)
+            raw_a, raw_b = _ang_at(raw_prims, xa), _ang_at(raw_prims, xb)
+            if raw_mid is None or raw_a is None or raw_b is None:
+                return []
+            active = []
+            for index, prims in enumerate(obstacle_prims):
+                em = _ang_at(prims, mid)
+                ea, eb = _ang_at(prims, xa), _ang_at(prims, xb)
+                if em is None or ea is None or eb is None or \
+                        em[1] <= raw_mid[0] + 1e-7 or \
+                        em[0] >= raw_mid[1] - 1e-7:
+                    continue
+                active.append((index, em, ea, eb))
+            active.sort(key=lambda row: row[1][0])
+
+            # Merge vertically overlapping ang intervals.  Boundary-order
+            # crossings were inserted above, so the same source remains the
+            # lower/upper union face throughout this X interval.
+            groups = []
+            for row in active:
+                if not groups or row[1][0] >= groups[-1][-1][1][1] - 1e-7:
+                    groups.append([row])
+                else:
+                    groups[-1].append(row)
+
+            def lower(group, endpoint):
+                return min(group, key=lambda row: row[endpoint][0])[endpoint][0]
+
+            def upper(group, endpoint):
+                return max(group, key=lambda row: row[endpoint][1])[endpoint][1]
+
+            out = []
+            for gap in range(len(groups) + 1):
+                if gap == 0:
+                    b0, b1 = raw_a[0], raw_b[0]
+                else:
+                    b0, b1 = upper(groups[gap - 1], 2), \
+                        upper(groups[gap - 1], 3)
+                if gap == len(groups):
+                    t0, t1 = raw_a[1], raw_b[1]
+                else:
+                    t0, t1 = lower(groups[gap], 2), lower(groups[gap], 3)
+                b0, b1 = max(b0, raw_a[0]), max(b1, raw_b[0])
+                t0, t1 = min(t0, raw_a[1]), min(t1, raw_b[1])
+                if min(t0 - b0, t1 - b1) > 0.05:
+                    out.append((xa, xb, b0, b1, t0, t1))
+            return out
+
+        xs = sorted(cuts)
+        ranges = [(a, b) for a, b in zip(xs, xs[1:])
+                  if b > a + 1e-9]
+        layers = [candidates(a, b) for a, b in ranges]
+        if not layers or any(not layer for layer in layers):
+            chosen = []
+        else:
+            states: list[dict[int, tuple[tuple[float, float], int | None]]] = []
+            first = {}
+            for index, row in enumerate(layers[0]):
+                thickness = min(row[4] - row[2], row[5] - row[3])
+                first[index] = ((thickness,
+                                 (row[1] - row[0]) * thickness), None)
+            states.append(first)
+            for layer_index in range(1, len(layers)):
+                current = {}
+                for ci, row in enumerate(layers[layer_index]):
+                    thickness = min(row[4] - row[2], row[5] - row[3])
+                    best = None
+                    for pi, (score, _parent) in states[-1].items():
+                        prior = layers[layer_index - 1][pi]
+                        overlap = min(prior[5], row[4]) - \
+                            max(prior[3], row[2])
+                        if overlap <= 0.05:
+                            continue
+                        candidate_score = (
+                            min(score[0], thickness, overlap),
+                            score[1] + (row[1] - row[0]) * thickness,
+                        )
+                        if best is None or candidate_score > best[0]:
+                            best = (candidate_score, pi)
+                    if best is not None:
+                        current[ci] = best
+                states.append(current)
+                if not current:
+                    break
+            if len(states) != len(layers) or not states[-1]:
+                chosen = []
+            else:
+                index = max(states[-1], key=lambda key: states[-1][key][0])
+                chosen = []
+                for layer_index in range(len(layers) - 1, -1, -1):
+                    chosen.append(layers[layer_index][index])
+                    index = states[layer_index][index][1]
+                    if index is None and layer_index:
+                        chosen = []
+                        break
+                chosen.reverse()
+
+        base = receiver.transform.offset[2]
+        bottom_spans, top_spans = [], []
+        for xa, xb, b0, b1, t0, t1 in chosen:
+            x0 = _local_length_coordinate(receiver, (xa, 0.0, 0.0))
+            x1 = _local_length_coordinate(receiver, (xb, 0.0, 0.0))
+            if x1 < x0:
+                x0, x1, b0, b1, t0, t1 = x1, x0, b1, b0, t1, t0
+            bottom_spans.append((x0, x1, b0 - base, b1 - base))
+            top_spans.append((x0, x1, t0 - base, t1 - base))
+
+        if chosen:
+            rc.fit_bottom_spans = bottom_spans
+            if hasattr(rc, "fit_top_spans"):
+                rc.fit_top_spans = top_spans
+            rc.__post_init__()
+        valid = bool(chosen) and solid_component_count(receiver) == 1 and all(
+            _pair_overlap(part_prims(receiver), part_prims(obstacle))[0] <= 1e-4
+            for obstacle in obstacles
+        )
+        if not valid:
+            rc.fit_bottom_controls = old_bottom_controls
+            rc.fit_bottom_spans = old_bottom_spans
+            if hasattr(rc, "fit_top_controls"):
+                rc.fit_top_controls = old_top_controls
+            if hasattr(rc, "fit_top_spans"):
+                rc.fit_top_spans = old_top_spans
+            rc.__post_init__()
+            if not chosen:
+                empty = next((index for index, layer in enumerate(layers)
+                              if not layer), None)
+                detail = (f"empty clear section at X={ranges[empty][0]:.3f}.."
+                          f"{ranges[empty][1]:.3f}") if empty is not None else \
+                    "clear sections do not connect"
+            else:
+                overlaps = [
+                    obstacle.instance_id for obstacle in obstacles
+                    if _pair_overlap(part_prims(receiver),
+                                     part_prims(obstacle))[0] > 1e-4
+                ]
+                detail = (f"3-D validation failed; residual={overlaps}, "
+                          f"islands={solid_component_count(receiver)}")
+            issues.append(
+                f"{receiver.instance_id}: no continuous positive-area timber "
+                f"corridor exists through the placed ang stack ({detail})"
+            )
+    return issues
+
+
+def _compile_split_shuaitou_nodes(B: _Builder) -> list[str]:
+    """Finish the reciprocal nodes around a plate-derived split 耍头.
+
+    Juan 17 makes the two-ended shuaitou two physical timbers following the
+    upper/lower Ang trends; juan 4 still requires the terminal Linggong mouth
+    and says obstructing stock is worked to ``放过昂身``.  Once the surviving
+    sloping timber has been generated, a rectangular-stock relief is no
+    longer meaningful: the other half of each node has to be solved from the
+    finished face.  This pass performs those reciprocal operations and accepts
+    each one only when both solids remain connected and their exact overlap is
+    zero.
+    """
+
+    from .verify import (_combined, _pair_overlap, pair_contact_axes, part_prims,
+                         solid_component_count)
+
+    issues: list[str] = []
+    # Node operations are deliberately transactional, but a failed early
+    # proposal can be made unnecessary by a later reciprocal seam at the same
+    # three-member node.  Keep those failures paired with their solids and
+    # report only overlaps that still exist on the finished assembly.
+    pending_overlaps: list[tuple[PartInstance, PartInstance, str]] = []
+    shuais = [part for part in B.parts
+              if part.component.type_name == "shuaitou" and
+              getattr(part.component, "solid_profile_spans", [])]
+    if not shuais:
+        return issues
+
+    def inverse_xy(part: PartInstance, world_x: float,
+                   world_y: float) -> tuple[float, float]:
+        angle = math.radians(part.transform.rz)
+        c, s = math.cos(angle), math.sin(angle)
+        dx = world_x - part.transform.offset[0]
+        dy = world_y - part.transform.offset[1]
+        return c * dx + s * dy, -s * dx + c * dy
+
+    def set_joint(carried: PartInstance, mate: PartInstance, kind: str,
+                  area: float, *, load: bool = True,
+                  note: str) -> None:
+        pair = frozenset((carried.instance_id, mate.instance_id))
+        axes = pair_contact_axes(carried, mate)
+        if axes:
+            axis, measured = max(axes.items(), key=lambda row: row[1])
+            minimum = min(area, measured)
+            dimension = 2
+        else:
+            axis, minimum, dimension = None, 0.0, 0
+        for index, joint in enumerate(B.joints):
+            if frozenset((joint.part_id, joint.mate_id)) != pair:
+                continue
+            B.joints[index] = replace(
+                joint, part_id=carried.instance_id, mate_id=mate.instance_id,
+                kind=kind, min_area=max(0.0, minimum), axis=axis,
+                contact_dimension=dimension, load_bearing=load,
+                evidence="plate-derived",
+                source_ids=("YZF-J4-SHUAITOU", "YZF-J17-INVENTORY",
+                            "YZF-PLATE-14-1"),
+                note=note,
+            )
+            return
+        B.joint(
+            carried, mate, kind, min_area=max(0.0, minimum), axis=axis,
+            dimension=dimension, load=load, evidence="plate-derived",
+            sources=("YZF-J4-SHUAITOU", "YZF-J17-INVENTORY",
+                     "YZF-PLATE-14-1"), note=note,
+        )
+
+    def world_segments(part: PartInstance, lo: float, hi: float):
+        return _ang_envelope_segments(part_prims(part), lo, hi)
+
+    def raise_shuai_over_dou(shuai: PartInstance,
+                             dou: PartInstance) -> bool:
+        """Retain a thin continuous Shuai web on a level dou top."""
+
+        component = shuai.component
+        old = list(component.fit_bottom_spans)
+        db = dou.mesh().bounds()
+        sb = shuai.mesh().bounds()
+        xa, xb = max(db[0][0], sb[0][0]), min(db[1][0], sb[1][0])
+        if xb <= xa + 1e-8:
+            return False
+        x0 = _local_length_coordinate(shuai, (xa, 0.0, 0.0))
+        x1 = _local_length_coordinate(shuai, (xb, 0.0, 0.0))
+        if x1 < x0:
+            x0, x1 = x1, x0
+        floor = db[1][2] - shuai.transform.offset[2]
+        component.fit_bottom_spans = [*old, (x0, x1, floor, floor)]
+        component.__post_init__()
+        residual, _ = _pair_overlap(part_prims(shuai), part_prims(dou))
+        valid = solid_component_count(shuai) == 1 and residual <= 1e-4
+        if not valid:
+            component.fit_bottom_spans = old
+            component.__post_init__()
+            return False
+        axes = pair_contact_axes(shuai, dou)
+        set_joint(
+            shuai, dou, "shuaitou-dou-bearing",
+            min(20.0, max(axes.values(), default=0.0)),
+            note=("finished Shuai underside rises to the level qixindou top; "
+                  "the accepted web is one exact solid"),
+        )
+        return True
+
+    def undercut_dou_over_shuai(shuai: PartInstance,
+                                dou: PartInstance) -> bool:
+        """Keep a qixindou's upper bridge above the sloping Shuai."""
+
+        component = dou.component
+        if not hasattr(component, "bottom_reliefs"):
+            return False
+        old = list(component.bottom_reliefs)
+        db, sb = dou.mesh().bounds(), shuai.mesh().bounds()
+        xa, xb = max(db[0][0], sb[0][0]), min(db[1][0], sb[1][0])
+        if xb <= xa + 1e-8:
+            return False
+
+        # The radial Shuai width becomes local X in a 90-degree qixindou.
+        local_x = [inverse_xy(dou, dou.transform.offset[0], y)[0]
+                   for y in (sb[0][1], sb[1][1])]
+        cx, sx = sum(local_x) / 2, abs(local_x[1] - local_x[0])
+        rows = []
+        for wx0, wx1, _lo0, _lo1, hi0, hi1 in world_segments(
+                shuai, xa, xb):
+            ya = inverse_xy(dou, wx0, 0.0)[1]
+            yb = inverse_xy(dou, wx1, 0.0)[1]
+            za = hi0 - dou.transform.offset[2]
+            zb = hi1 - dou.transform.offset[2]
+            if yb < ya:
+                ya, yb, za, zb = yb, ya, zb, za
+            if yb <= ya + 1e-8:
+                continue
+            cy, sy = (ya + yb) / 2, yb - ya
+            slope_y = (zb - za) / sy
+            rows.append((cx, cy, sx, sy, (za + zb) / 2, slope_y))
+        if not rows:
+            return False
+        component.bottom_reliefs = [*old, *rows]
+        component.__post_init__()
+        try:
+            residual, _ = _pair_overlap(part_prims(shuai), part_prims(dou))
+            valid = solid_component_count(dou) == 1 and residual <= 1e-4
+        except ValueError:
+            valid = False
+        if not valid:
+            component.bottom_reliefs = old
+            component.__post_init__()
+            return False
+        axes = pair_contact_axes(dou, shuai)
+        set_joint(
+            dou, shuai, "dou-over-shuaitou",
+            min(12.0, max(axes.values(), default=0.0)),
+            note=("qixindou underside is obliquely relieved over the finished "
+                  "Shuai while its upper ear bridge remains connected"),
+        )
+        # The earlier Ang pass may have recorded a face on the unrelieved
+        # dou.  Once this compound passage is opened, the Ang and dou are
+        # intentionally separated by the Shuai-shaped void.  Preserve that
+        # mechanical relationship as an explicit zero-contact clearance;
+        # never ask the validator to measure an obsolete intermediate face.
+        for index, joint in enumerate(B.joints):
+            if joint.load_bearing or joint.kind != "ang-dou-mortise":
+                continue
+            if dou.instance_id not in {joint.part_id, joint.mate_id}:
+                continue
+            other_id = joint.mate_id if joint.part_id == dou.instance_id \
+                else joint.part_id
+            other = next((part for part in B.parts
+                          if part.instance_id == other_id), None)
+            if other is None or other.component.type_name not in {
+                    "xiaang", "charu_ang"}:
+                continue
+            if pair_contact_axes(dou, other):
+                continue
+            B.joints[index] = replace(
+                joint, kind="compound-shuaitou-ang-clearance",
+                min_area=0.0, axis=None, contact_dimension=0,
+                note=(joint.note + "; finished qixindou/Shuai passage "
+                      "supersedes the intermediate Ang face"),
+            )
+        return True
+
+    def fit_shuai_below_gong(shuai: PartInstance,
+                             gong: PartInstance) -> bool:
+        """Work a thin connected Shuai web below an obstructing Linggong.
+
+        At the highest inner node the five-fen Shuai mouth already leaves
+        its underside below the Linggong stock.  Cutting the Linggong down to
+        that face would divide it into two pieces.  Juan 4 instead directs
+        obstructed Shuai stock to follow the Ang trend (``斜杀，放过昂身``),
+        and the plate records one-fen 子荫 work.  Cap the Shuai at the
+        finished Linggong underside and accept that operation only if the
+        radial member retains one continuous positive-thickness web.
+        """
+
+        component = shuai.component
+        if not hasattr(component, "fit_top_spans"):
+            return False
+        old = list(component.fit_top_spans)
+        gb, sb = gong.mesh().bounds(), shuai.mesh().bounds()
+        xa, xb = max(gb[0][0], sb[0][0]), min(gb[1][0], sb[1][0])
+        if xb <= xa + 1e-8:
+            return False
+        x0 = _local_length_coordinate(shuai, (xa, 0.0, 0.0))
+        x1 = _local_length_coordinate(shuai, (xb, 0.0, 0.0))
+        if x1 < x0:
+            x0, x1 = x1, x0
+        ceiling = gb[0][2] - shuai.transform.offset[2]
+        component.fit_top_spans = [*old, (x0, x1, ceiling, ceiling)]
+        component.__post_init__()
+        try:
+            residual, _ = _pair_overlap(part_prims(shuai), part_prims(gong))
+            valid = solid_component_count(shuai) == 1 and residual <= 1e-4
+        except ValueError:
+            valid = False
+        if not valid:
+            component.fit_top_spans = old
+            component.__post_init__()
+            return False
+        axes = pair_contact_axes(gong, shuai)
+        if gong.component.type_name in {"timu", "suantifang"}:
+            # These terminal ties have their own three-fen bottom mouth over
+            # the Linggong.  The capped Shuai ends at the Linggong top while
+            # the recessed centre of the tie remains deliberately clear; a
+            # fabricated load face here would double-count its real support.
+            set_joint(
+                gong, shuai, "shuaitou-under-tie-clearance", 0.0,
+                load=False,
+                note=("finished Shuai clears the recessed centre of the "
+                      "terminal tie; the adjacent Linggong carries that tie"),
+            )
+        else:
+            set_joint(
+                gong, shuai, "linggong-on-worked-shuaitou",
+                min(20.0, max(axes.values(), default=0.0)),
+                note=("highest inner Shuai retains a connected worked web "
+                      "below the intact Linggong; their finished faces meet "
+                      "exactly"),
+            )
+        return True
+
+    def cap_shuai_under_dou(shuai: PartInstance,
+                            dou: PartInstance) -> bool:
+        """Finish the Shuai top at the underside of a carried qixindou.
+
+        At a crowded inner three-member node there may be no connected ear
+        bridge left for another oblique dou relief.  Juan 4 places the Shuai
+        at the qixindou/linggong node, so the mechanically valid reciprocal
+        is a bounded horizontal Shuai shoulder directly under the intact
+        dou—not a generic gong cut applied to a dou-shaped component.
+        """
+
+        component = shuai.component
+        if not hasattr(component, "fit_top_spans"):
+            return False
+        old = list(component.fit_top_spans)
+        db, sb = dou.mesh().bounds(), shuai.mesh().bounds()
+        xa, xb = max(db[0][0], sb[0][0]), min(db[1][0], sb[1][0])
+        if xb <= xa + 1e-8:
+            return False
+        ceiling = db[0][2] - shuai.transform.offset[2]
+        # This proposal is meaningful only when the dou actually cuts the
+        # Shuai's upper stock and leaves positive timber below it.
+        if ceiling <= sb[0][2] - shuai.transform.offset[2] + 0.5 or \
+                ceiling >= sb[1][2] - shuai.transform.offset[2] - 1e-8:
+            return False
+        x0 = _local_length_coordinate(shuai, (xa, 0.0, 0.0))
+        x1 = _local_length_coordinate(shuai, (xb, 0.0, 0.0))
+        if x1 < x0:
+            x0, x1 = x1, x0
+        component.fit_top_spans = [*old, (x0, x1, ceiling, ceiling)]
+        component.__post_init__()
+        try:
+            residual, _ = _pair_overlap(part_prims(shuai), part_prims(dou))
+            valid = solid_component_count(shuai) == 1 and residual <= 1e-4
+        except ValueError:
+            valid = False
+        if not valid:
+            component.fit_top_spans = old
+            component.__post_init__()
+            return False
+        axes = pair_contact_axes(dou, shuai)
+        set_joint(
+            dou, shuai, "dou-on-worked-shuaitou",
+            min(20.0, axes.get(2, 0.0)),
+            note=("intact qixindou is carried on the bounded horizontal "
+                  "shoulder of one connected finished Shuai"),
+        )
+        return True
+
+    def fit_gong_below_shuai(shuai: PartInstance,
+                             gong: PartInstance) -> bool:
+        """Work an orthogonal timber top to the finished Shuai underside.
+
+        This is the ordinary ordering at intermediate jump stacks: the
+        transverse gong/fang remains below and the radial Shuai is carried
+        over it.  The highest inner Linggong is the inverse edge case; this
+        proposal then disconnects the gong and is rolled back so
+        ``fit_shuai_below_gong`` can solve the opposite ordering.
+        """
+
+        component = gong.component
+        if not hasattr(component, "ang_fits"):
+            return False
+        old = list(component.ang_fits)
+        gb, sb = gong.mesh().bounds(), shuai.mesh().bounds()
+        xa, xb = max(gb[0][0], sb[0][0]), min(gb[1][0], sb[1][0])
+        if xb <= xa + 1e-8:
+            return False
+        local_x = [inverse_xy(gong, gong.transform.offset[0], y)[0]
+                   for y in (sb[0][1], sb[1][1])]
+        cx, width = sum(local_x) / 2, abs(local_x[1] - local_x[0])
+        rows = []
+        for wx0, wx1, lo0, lo1, _hi0, _hi1 in world_segments(
+                shuai, xa, xb):
+            ya = inverse_xy(gong, wx0, 0.0)[1]
+            yb = inverse_xy(gong, wx1, 0.0)[1]
+            za = lo0 - gong.transform.offset[2]
+            zb = lo1 - gong.transform.offset[2]
+            if yb < ya:
+                ya, yb, za, zb = yb, ya, zb, za
+            if yb <= ya + 1e-8:
+                continue
+            rows.append((cx, width, "top", ya, yb, za, zb))
+        if not rows:
+            return False
+        component.ang_fits = [*old, *rows]
+        component.__post_init__()
+        try:
+            residual, _ = _pair_overlap(part_prims(shuai), part_prims(gong))
+            valid = solid_component_count(gong) == 1 and residual <= 1e-4
+        except ValueError:
+            valid = False
+        if not valid:
+            component.ang_fits = old
+            component.__post_init__()
+            return False
+        axes = pair_contact_axes(shuai, gong)
+        set_joint(
+            shuai, gong, "shuaitou-on-worked-gong",
+            min(20.0, max(axes.values(), default=0.0)),
+            note=("orthogonal timber top follows the finished underside of "
+                  "the carried Shuai; both members remain connected"),
+        )
+        return True
+
+    def half_lap_gong_shuai(shuai: PartInstance,
+                            gong: PartInstance) -> bool:
+        """Solve a reciprocal seam when both timbers share one Ang seat."""
+
+        sc, gc = shuai.component, gong.component
+        if not hasattr(sc, "fit_bottom_spans") or \
+                not hasattr(gc, "ang_fits"):
+            return False
+        cells = []
+        for sp in part_prims(shuai):
+            sa = _combined([sp])
+            for gp in part_prims(gong):
+                volume, _ = _pair_overlap([sp], [gp])
+                if volume <= 1e-6:
+                    continue
+                ga = _combined([gp])
+                cells.append((
+                    max(sa[0][2], ga[0][2]),
+                    min(sa[1][2], ga[1][2]),
+                ))
+        if not cells:
+            return False
+        zlo = max(row[0] for row in cells)
+        zhi = min(row[1] for row in cells)
+        if zhi <= zlo + 0.2:
+            return False
+        seam = (zlo + zhi) / 2
+
+        sb, gb = shuai.mesh().bounds(), gong.mesh().bounds()
+        xa, xb = max(sb[0][0], gb[0][0]), min(sb[1][0], gb[1][0])
+        if xb <= xa + 1e-8:
+            return False
+        sx0 = _local_length_coordinate(shuai, (xa, 0.0, 0.0))
+        sx1 = _local_length_coordinate(shuai, (xb, 0.0, 0.0))
+        if sx1 < sx0:
+            sx0, sx1 = sx1, sx0
+
+        local_x = [inverse_xy(gong, gong.transform.offset[0], y)[0]
+                   for y in (sb[0][1], sb[1][1])]
+        cx, width = sum(local_x) / 2, abs(local_x[1] - local_x[0])
+        ya = inverse_xy(gong, xa, 0.0)[1]
+        yb = inverse_xy(gong, xb, 0.0)[1]
+        if yb < ya:
+            ya, yb = yb, ya
+
+        old_floor = list(sc.fit_bottom_spans)
+        old_fits = list(gc.ang_fits)
+        sc.fit_bottom_spans = [
+            *old_floor,
+            (sx0, sx1, seam - shuai.transform.offset[2],
+             seam - shuai.transform.offset[2]),
+        ]
+        gc.ang_fits = [
+            *old_fits,
+            (cx, width, "top", ya, yb,
+             seam - gong.transform.offset[2],
+             seam - gong.transform.offset[2]),
+        ]
+        sc.__post_init__()
+        gc.__post_init__()
+        try:
+            residual, _ = _pair_overlap(part_prims(shuai), part_prims(gong))
+            valid = solid_component_count(shuai) == 1 and \
+                solid_component_count(gong) == 1 and residual <= 1e-4
+        except ValueError:
+            valid = False
+        if not valid:
+            sc.fit_bottom_spans = old_floor
+            gc.ang_fits = old_fits
+            sc.__post_init__()
+            gc.__post_init__()
+            return False
+        axes = pair_contact_axes(shuai, gong)
+        set_joint(
+            shuai, gong, "reciprocal-shuaitou-half-lap",
+            min(20.0, max(axes.values(), default=0.0)),
+            note=("both timbers share an Ang seat; their exact common solid "
+                  "interval is divided at one reciprocal analytic seam"),
+        )
+        return True
+
+    def cap_shuai_under_parallel(shuai: PartInstance,
+                                 upper: PartInstance) -> bool:
+        """Keep a parallel packing timber on the finished Shuai top."""
+
+        component = shuai.component
+        old = list(component.fit_top_spans)
+        sb, ub = shuai.mesh().bounds(), upper.mesh().bounds()
+        xa, xb = max(sb[0][0], ub[0][0]), min(sb[1][0], ub[1][0])
+        if xb <= xa + 1e-8:
+            return False
+        x0 = _local_length_coordinate(shuai, (xa, 0.0, 0.0))
+        x1 = _local_length_coordinate(shuai, (xb, 0.0, 0.0))
+        if x1 < x0:
+            x0, x1 = x1, x0
+        ceiling = ub[0][2] - shuai.transform.offset[2]
+        component.fit_top_spans = [*old, (x0, x1, ceiling, ceiling)]
+        component.__post_init__()
+        try:
+            residual, _ = _pair_overlap(part_prims(shuai), part_prims(upper))
+            valid = solid_component_count(shuai) == 1 and residual <= 1e-4
+        except ValueError:
+            valid = False
+        if not valid:
+            component.fit_top_spans = old
+            component.__post_init__()
+            return False
+        axes = pair_contact_axes(upper, shuai)
+        set_joint(
+            upper, shuai, "packing-timber-on-shuaitou",
+            min(30.0, max(axes.values(), default=0.0)),
+            note=("parallel packing timber remains level on a bounded "
+                  "finished Shuai top face"),
+        )
+        return True
+
+    for shuai in shuais:
+        sb = shuai.mesh().bounds()
+        inner = sb[1][0] <= 1e-6
+
+        # Resolve bearing blocks first; changing the Shuai floor can remove
+        # a downstream gong overlap without any second cut.
+        for dou in [part for part in B.parts
+                    if part is not shuai and hasattr(part.component, "face_l")]:
+            volume, _ = _pair_overlap(part_prims(shuai), part_prims(dou))
+            if volume <= 1e-4:
+                continue
+            # Relative height, not "inner/outer" naming, decides which
+            # member receives the passage.  Prefer the textually described
+            # dou-over-Shuai relief; if it cannot retain the dou's upper
+            # bridge, transactionally roll it back and try a level dou seat
+            # under the Shuai instead.
+            solved = undercut_dou_over_shuai(shuai, dou)
+            if not solved:
+                solved = raise_shuai_over_dou(shuai, dou)
+            if not solved:
+                solved = cap_shuai_under_dou(shuai, dou)
+            if not solved:
+                pending_overlaps.append((
+                    shuai, dou,
+                    f"{shuai.instance_id} × {dou.instance_id}: no connected "
+                    "reciprocal Shuai/dou relief eliminates the exact overlap",
+                ))
+
+        # Remaining orthogonal timber intersections receive a bounded
+        # tunnel in the carried gong.  Parallel Angs are handled below.
+        for other in B.parts:
+            if other is shuai or other.component.type_name in {
+                    "xiaang", "charu_ang", "angshuan", "anqi_pin"}:
+                continue
+            # Dous have already gone through the two dedicated connected-
+            # solid proposals above.  Treating one as a generic gong here
+            # can overwrite the semantic dou contract and mislabel a late
+            # three-member resolution as a Linggong/Shuai joint.
+            if hasattr(other.component, "face_l"):
+                continue
+            volume, _ = _pair_overlap(part_prims(shuai), part_prims(other))
+            if volume <= 1e-4:
+                continue
+            solved = False
+            angle = abs((other.transform.rz - shuai.transform.rz) % 180.0)
+            if abs(angle - 90.0) < 1e-6:
+                solved = half_lap_gong_shuai(shuai, other)
+                if not solved:
+                    solved = fit_gong_below_shuai(shuai, other)
+                if not solved:
+                    solved = fit_shuai_below_gong(shuai, other)
+            elif min(angle, 180.0 - angle) < 1e-6 and \
+                    other.component.type_name == "chenfangtou":
+                solved = cap_shuai_under_parallel(shuai, other)
+            if not solved:
+                pending_overlaps.append((
+                    shuai, other,
+                    f"{shuai.instance_id} × {other.instance_id}: finished "
+                    f"split-Shuai node retains {volume:.3f} fen³",
+                ))
+
+        # A reciprocal gong seam can expose a valid Shuai shoulder that did
+        # not exist during the first dou proposal.  Re-run only the dedicated
+        # dou grammar on any exact residual; this is a deterministic fixed
+        # point, not a generic component-type fallback.
+        for dou in [part for part in B.parts
+                    if part is not shuai and hasattr(part.component, "face_l")]:
+            volume, _ = _pair_overlap(part_prims(shuai), part_prims(dou))
+            if volume <= 1e-4:
+                continue
+            solved = undercut_dou_over_shuai(shuai, dou)
+            if not solved:
+                solved = cap_shuai_under_dou(shuai, dou)
+            if not solved:
+                pending_overlaps.append((
+                    shuai, dou,
+                    f"{shuai.instance_id} × {dou.instance_id}: final "
+                    "Shuai/dou fixed-point pass cannot retain two connected "
+                    "solids",
+                ))
+
+        # The lower worked face is a real bearing on the Ang whose upper
+        # envelope generated it; upper-envelope meetings remain registered
+        # clearances.  Determine direction from the finished analytic faces,
+        # never from part names or bounding-box height.
+        supported = False
+        for ang in [part for part in B.parts
+                    if part.component.type_name in {"xiaang", "charu_ang"}]:
+            axes = pair_contact_axes(shuai, ang)
+            if axes.get(3, 0.0) <= 1e-4:
+                continue
+            ab, current = ang.mesh().bounds(), shuai.mesh().bounds()
+            xa, xb = max(ab[0][0], current[0][0]), min(ab[1][0], current[1][0])
+            lower = False
+            if xb > xa + 1e-8:
+                for x in (xa + (xb - xa) * q for q in (0.2, 0.5, 0.8)):
+                    se = _ang_at(part_prims(shuai), x)
+                    ae = _ang_at(part_prims(ang), x)
+                    if se is not None and ae is not None and \
+                            abs(se[0] - ae[1]) <= 5e-4:
+                        lower = True
+                        break
+            if lower:
+                set_joint(
+                    shuai, ang, "shuaitou-ang-bearing",
+                    min(30.0, axes[3]),
+                    note=("lower worked Shuai face is generated from and "
+                          "bears on this Ang envelope"),
+                )
+                supported = True
+        if not supported and inner:
+            # The plate-derived below-Ang candidate is restrained by the Ang
+            # above but carried at its terminal Linggong/dou node.  Accept a
+            # real positive face from an existing load contract; do not
+            # mislabel the upper Ang clearance as gravity support.
+            by_id = {part.instance_id: part for part in B.parts}
+            for joint in B.joints:
+                if not joint.load_bearing or shuai.instance_id not in {
+                        joint.part_id, joint.mate_id}:
+                    continue
+                other_id = joint.mate_id if \
+                    joint.part_id == shuai.instance_id else joint.part_id
+                other = by_id.get(other_id)
+                if other is None:
+                    continue
+                axes = pair_contact_axes(shuai, other)
+                if max(axes.values(), default=0.0) >= \
+                        max(1e-4, joint.min_area - 1e-6):
+                    supported = True
+                    break
+        if not supported:
+            issues.append(
+                f"{shuai.instance_id}: finished split Shuai has no positive-"
+                "area lower Ang bearing"
+            )
+
+        if solid_component_count(shuai) != 1:
+            issues.append(
+                f"{shuai.instance_id}: reciprocal node split the Shuai into "
+                f"{solid_component_count(shuai)} solid islands"
+            )
+
+    for first, second, message in pending_overlaps:
+        residual, _ = _pair_overlap(part_prims(first), part_prims(second))
+        if residual > 1e-4:
+            issues.append(f"{message}; final residual={residual:.3f} fen³")
+    return issues
+
+
+def _compile_anqi_crossings(B: _Builder) -> list[str]:
+    """Compile connected anqi crossings from the finished nearby solids.
+
+    Ordinarily the six-fen concealed qi stays whole and the crossing timber
+    receives a top mouth.  At the four-puzuo ang/shuaitou/anqi node that
+    full-depth rule would sever the already worked shuaitou.  There the two
+    surviving webs receive a reciprocal seam inside their *actual* common
+    solid interval.  Both outcomes are transactional: disconnected timber
+    or residual volume is rejected rather than blessed as joinery.
+    """
+
+    from .verify import (_combined, _pair_overlap, part_prims,
+                         solid_component_count)
+
+    issues: list[str] = []
     existing = {frozenset((j.part_id, j.mate_id)) for j in B.joints}
     anqis = [p for p in B.parts if p.component.type_name == "anqi"]
     for qi in anqis:
@@ -1034,6 +3147,9 @@ def _compile_anqi_crossings(B: _Builder) -> None:
             lo, hi = _member_span_for_bounds(member, qb)
             centre, width = (lo + hi) / 2, hi - lo
             changed = False
+            old_notches = list(getattr(mc, "notches", []))
+            old_top_notches = list(getattr(mc, "top_notches", []))
+            old_qi_fits = list(getattr(qi.component, "ang_fits", []))
             if hasattr(mc, "notches") and mb[0][2] < qb[0][2] < mb[1][2]:
                 depth = member.transform.offset[2] + mc.height - qb[0][2]
                 if 0 < depth < mc.height:
@@ -1047,6 +3163,69 @@ def _compile_anqi_crossings(B: _Builder) -> None:
             if not changed:
                 continue
             mc.__post_init__()
+            residual, _ = _pair_overlap(part_prims(qi), part_prims(member))
+            valid = solid_component_count(member) == 1 and residual <= 1e-4
+
+            if not valid and hasattr(mc, "notches") and \
+                    hasattr(qi.component, "ang_fits"):
+                # Roll back the unilateral six-fen opening and solve a
+                # reciprocal half-lap inside every primitive intersection.
+                mc.notches = old_notches
+                mc.__post_init__()
+                cells = []
+                for qp in part_prims(qi):
+                    qa = _combined([qp])
+                    for mp in part_prims(member):
+                        cell_volume, _ = _pair_overlap([qp], [mp])
+                        if cell_volume <= 1e-6:
+                            continue
+                        ma = _combined([mp])
+                        cells.append((max(qa[0][2], ma[0][2]),
+                                      min(qa[1][2], ma[1][2])))
+                if cells:
+                    zlo = max(row[0] for row in cells)
+                    zhi = min(row[1] for row in cells)
+                else:
+                    zlo = zhi = 0.0
+                if zhi > zlo + 0.1:
+                    seam = (zlo + zhi) / 2
+                    member_depth = member.transform.offset[2] + mc.height - seam
+                    member_row = (centre, "top", width, member_depth)
+                    qi_x = _local_length_coordinate(
+                        qi, (member.transform.offset[0],
+                             member.transform.offset[1], 0.0),
+                    )
+                    qi_width = float(qi.component.width)
+                    qi_value = seam - qi.transform.offset[2]
+                    qi_row = (
+                        qi_x, float(getattr(mc, "width", 10.0)), "bottom",
+                        -qi_width / 2, qi_width / 2, qi_value, qi_value,
+                    )
+                    mc.notches.append(member_row)
+                    if qi_row not in qi.component.ang_fits:
+                        qi.component.ang_fits.append(qi_row)
+                    mc.__post_init__()
+                    qi.component.__post_init__()
+                    residual, _ = _pair_overlap(
+                        part_prims(qi), part_prims(member),
+                    )
+                    valid = solid_component_count(member) == 1 and \
+                        solid_component_count(qi) == 1 and residual <= 1e-4
+
+            if not valid:
+                if hasattr(mc, "notches"):
+                    mc.notches = old_notches
+                if hasattr(mc, "top_notches"):
+                    mc.top_notches = old_top_notches
+                if hasattr(qi.component, "ang_fits"):
+                    qi.component.ang_fits = old_qi_fits
+                mc.__post_init__()
+                qi.component.__post_init__()
+                issues.append(
+                    f"{qi.instance_id} × {member.instance_id}: no connected "
+                    "reciprocal anqi crossing can be compiled"
+                )
+                continue
             pair = frozenset((qi.instance_id, member.instance_id))
             if pair not in existing:
                 B.joint(
@@ -1055,6 +3234,7 @@ def _compile_anqi_crossings(B: _Builder) -> None:
                     sources=("YZF-PLATE-14-2", "YZF-J4-CAI"),
                 )
                 existing.add(pair)
+    return issues
 
 
 def _compile_pin_channels(B: _Builder) -> list[str]:
@@ -1146,9 +3326,14 @@ def _declare_closed_final_contacts(B: _Builder) -> None:
         frozenset(("fourth_inner_huagong", "xiaang")): ("slope", ("YZF-J17-INVENTORY", "YZF-PLATE-07-2")),
         frozenset(("jiaohudou", "xiaang")): ("registration", ("YZF-J4-ANG", "YZF-PLATE-07-2")),
         frozenset(("guazigong", "jiaohudou")): ("stack", ("YZF-J4-DOU", "YZF-PLATE-07-2")),
+        frozenset(("guazigong", "shuaitou")): ("registration", ("YZF-J4-SHUAITOU", "YZF-PLATE-07-2")),
         frozenset(("luohanfang", "xiaang")): ("registration", ("YZF-J4-ANG",)),
+        frozenset(("luohanfang", "shuaitou")): ("registration", ("YZF-J4-SHUAITOU", "YZF-PLATE-07-2")),
         frozenset(("mangong", "xiaang")): ("registration", ("YZF-J4-ANG",)),
         frozenset(("mangong", "shuaitou")): ("registration", ("YZF-J4-SHUAITOU",)),
+        frozenset(("shuaitou", "shuaitou")): ("registration", ("YZF-J17-INVENTORY", "YZF-PLATE-14-1")),
+        frozenset(("shuaitou", "suantifang")): ("stack", ("YZF-J4-SHUAITOU", "YZF-J4-SEQUENCE")),
+        frozenset(("shuaitou", "timu")): ("stack", ("YZF-J4-SHUAITOU", "YZF-J5-TIMU")),
         frozenset(("chenfangtou", "mangong")): ("registration", ("YZF-J5-CHENFANGTOU",)),
     }
     by_id = {p.instance_id: p for p in B.parts}
@@ -1201,6 +3386,210 @@ def _declare_closed_final_contacts(B: _Builder) -> None:
             note="closed final-contact grammar; unknown type pairs remain errors",
         )
         existing.add(pair)
+
+
+def _reconcile_finished_nonload_faces(B: _Builder) -> list[str]:
+    """Bind worked-mouth contracts to the *finished* generated surfaces.
+
+    Ang fitting is followed by reciprocal dou, anqi and pin-channel passes.
+    Those passes may split a sloping contact into a level shoulder or side
+    face without changing the intended non-load registration.  A contract
+    recorded before them would measure the obsolete intermediate mesh.  This
+    final pass therefore rebinds only the two non-load worked-mouth kinds to
+    the strongest real face on the completed solids; it never repairs or
+    relaxes a gravity-bearing joint.
+    """
+
+    from .verify import _pair_overlap, pair_contact_axes, part_prims
+
+    by_id = {part.instance_id: part for part in B.parts}
+    issues: list[str] = []
+    kinds = {"ang-worked-mouth", "ang-worked-registration"}
+    for index, joint in enumerate(B.joints):
+        if joint.kind not in kinds:
+            continue
+        if joint.load_bearing:
+            # Load-bearing fitted mouths are reconciled separately and may
+            # become clearance only after another proven support path has
+            # replaced them.
+            continue
+        part = by_id[joint.part_id]
+        mate = by_id[joint.mate_id]
+        axes = pair_contact_axes(part, mate)
+        if not axes or max(axes.values()) < 1.0 - 1e-6:
+            residual, _ = _pair_overlap(part_prims(part), part_prims(mate))
+            if residual <= 1e-4:
+                # A later Ang tier can deepen the opposite face of the same
+                # transverse member, changing an earlier shallow registration
+                # into a bounded pass-through corridor.  Preserve that exact
+                # final relationship as clearance; do not demand a fictitious
+                # face from the obsolete intermediate mesh.
+                B.joints[index] = replace(
+                    joint, kind="superseded-ang-clearance", min_area=0.0,
+                    axis=None, contact_dimension=0, load_bearing=False,
+                    note=(joint.note + "; later fitted Ang tier leaves an "
+                          "intentional exact zero-overlap corridor"),
+                )
+                continue
+            issues.append(
+                f"{part.instance_id} × {mate.instance_id}: final worked ang "
+                f"registration retains {residual:.3f} fen³ but has no "
+                "positive face"
+            )
+            continue
+        axis, area = max(axes.items(), key=lambda row: row[1])
+        B.joints[index] = replace(
+            joint,
+            axis=axis,
+            min_area=1.0,
+            note=(joint.note +
+                  f"; rebound to finished analytic face {area:.3f} fen²"),
+        )
+    return issues
+
+
+def _reconcile_finished_load_mouths(B: _Builder) -> list[str]:
+    """Keep final Ang-mouth load paths explicit after later tier work.
+
+    A denser preset can add a second Ang or counted-heart Gong at the same
+    station after an earlier open mouth was recorded.  If that later member
+    replaces the first support face, the old relation may become a side
+    registration or a true clearance—but only when the formerly carried part
+    has another measured load-bearing contract.  This prevents a stale joint
+    from failing while also preventing the compiler from silently orphaning a
+    structural member.
+    """
+
+    from .verify import _pair_overlap, pair_contact_axes, part_prims
+
+    kinds = {
+        "ang-worked-mouth", "ang-square-open-mouth",
+        "ang-on-qixindou-open-mouth", "qixindou-on-ang-open-mouth",
+    }
+    by_id = {part.instance_id: part for part in B.parts}
+    issues: list[str] = []
+
+    def measured(joint: JointContract) -> float:
+        part = by_id[joint.part_id]
+        mate = by_id[joint.mate_id]
+        axes = pair_contact_axes(part, mate)
+        if joint.contact_dimension != 2:
+            return 0.0
+        if joint.axis is not None:
+            return axes.get(joint.axis, 0.0)
+        return max(axes.values(), default=0.0)
+
+    for index, joint in enumerate(B.joints):
+        if not joint.load_bearing or joint.kind not in kinds:
+            continue
+        part = by_id[joint.part_id]
+        mate = by_id[joint.mate_id]
+        axes = pair_contact_axes(part, mate)
+        structural = {
+            axis: area for axis, area in axes.items() if axis in {2, 3}
+        }
+        if structural:
+            axis, area = max(structural.items(), key=lambda item: item[1])
+        else:
+            axis, area = None, 0.0
+        if area + 1e-9 >= joint.min_area:
+            B.joints[index] = replace(
+                joint, axis=axis,
+                note=(joint.note +
+                      f"; final structural face {area:.3f} fen²"),
+            )
+            continue
+
+        alternative = next((
+            candidate for candidate in B.joints
+            if candidate is not joint and candidate.load_bearing and
+            candidate.part_id == joint.part_id and
+            measured(candidate) + 1e-9 >= candidate.min_area
+        ), None)
+        residual, _ = _pair_overlap(part_prims(part), part_prims(mate))
+        if alternative is None or residual > 1e-4:
+            issues.append(
+                f"{part.instance_id} × {mate.instance_id}: final "
+                f"{joint.kind} has {area:.3f} fen² structural contact and "
+                f"{residual:.3f} fen³ overlap; no alternate proven support"
+            )
+            continue
+
+        if axes and max(axes.values()) >= 4.0 - 1e-6:
+            reg_axis, reg_area = max(axes.items(), key=lambda item: item[1])
+            kind, dimension, minimum = \
+                "superseded-ang-registration", 2, 4.0
+        else:
+            reg_axis, reg_area = None, 0.0
+            kind, dimension, minimum = \
+                "superseded-ang-clearance", 0, 0.0
+        B.joints[index] = replace(
+            joint, kind=kind, min_area=minimum, axis=reg_axis,
+            contact_dimension=dimension, load_bearing=False,
+            note=(joint.note + "; later tier supersedes this load face; "
+                  f"{alternative.joint_id} carries the part; final "
+                  f"registration {reg_area:.3f} fen²"),
+        )
+    return issues
+
+
+def _reconcile_finished_shuaitou_faces(B: _Builder) -> list[str]:
+    """Re-measure split-Shuai contracts on the final analytic solids.
+
+    These contracts are first created while the reciprocal node is being
+    compiled.  Subsequent pin channels and neighbouring three-member seams
+    may trim that same face.  The final contract therefore keeps a documented
+    nominal minimum and is rebound to its intended face direction; it is not
+    relaxed to whatever incidental contact happens to survive.
+
+    The 9.5-fen² dou threshold represents the one-fen 子荫 working face shown
+    on the Shuai plate across nominal ten-fen stock, with only the verifier's
+    analytic tolerance.  Other thresholds retain the compiler's established
+    face-area contracts.
+    """
+
+    from .verify import pair_contact_axes
+
+    # kind: (intended face axis, required finished area).  ``None`` selects
+    # the strongest generated relief face: depending on its station, a dou
+    # can bear on the oblique passage itself or on its horizontal shoulders.
+    requirements = {
+        "shuaitou-dou-bearing": (2, 9.5),
+        "dou-over-shuaitou": (None, 9.5),
+        "dou-on-worked-shuaitou": (2, 20.0),
+        "reciprocal-shuaitou-half-lap": (2, 20.0),
+        "linggong-on-worked-shuaitou": (2, 20.0),
+        "shuaitou-on-worked-gong": (2, 20.0),
+        "packing-timber-on-shuaitou": (2, 30.0),
+        "shuaitou-ang-bearing": (3, 30.0),
+    }
+    by_id = {part.instance_id: part for part in B.parts}
+    issues: list[str] = []
+    for index, joint in enumerate(B.joints):
+        requirement = requirements.get(joint.kind)
+        if requirement is None:
+            continue
+        intended_axis, minimum = requirement
+        part = by_id[joint.part_id]
+        mate = by_id[joint.mate_id]
+        axes = pair_contact_axes(part, mate)
+        if intended_axis is None and axes:
+            intended_axis, area = max(axes.items(), key=lambda row: row[1])
+        else:
+            area = axes.get(intended_axis, 0.0)
+        B.joints[index] = replace(
+            joint, axis=intended_axis, contact_dimension=2,
+            min_area=minimum,
+            note=(joint.note +
+                  f"; final intended face measures {area:.3f} fen²"),
+        )
+        if area + 1e-9 < minimum:
+            issues.append(
+                f"{part.instance_id} × {mate.instance_id}: finished "
+                f"{joint.kind} face is {area:.3f} fen²; documented contract "
+                f"requires {minimum:.3f} fen²"
+            )
+    return issues
 
 def _inventory(n: int) -> InventoryContract:
     counts = {
@@ -1716,11 +4105,14 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
     # juan 17 explicitly orders it split along the ang slopes.
     shuai_parts: list[PartInstance] = []
     if n == 4:
-        left, right = xi[-1] - 14.0, xo[-1] + 25.0
+        left, right = xi[-1] - 25.0, xo[-1] + 25.0
         center = (left + right) / 2
         z = terminal["o"]["z"]
         comp = create("shuaitou", length=right - left, center_notch=None,
-                      eyes=False, ziyin=True, notches=[
+                      eyes=False, ziyin=True,
+                      beak=[(xi[-1] - center, left - center, 6.0, 5.0, 2.0),
+                            (xo[-1] - center, right - center, 6.0, 5.0, 2.0)],
+                      notches=[
                           (0.0 - center, "bottom", 20.0, 5.0),
                           (xi[-1] - center, "bottom", 20.0, 5.0),
                           (xo[-1] - center, "bottom", 20.0, 5.0),
@@ -1732,21 +4124,46 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
         shuai_parts.append(part)
     else:
         ranges = {
-            "i": (xi[-1] - 14.0, 0.0),
+            "i": (xi[-1] - 25.0, 0.0),
             "o": (0.0, xo[-1] + 25.0),
         }
         for side in ("i", "o"):
             left, right = ranges[side]
             center = (left + right) / 2
+            # The split pieces terminate against their respective linggong;
+            # unlike the unsplit four-puzuo stock they do not cross the wall
+            # line.  Their one prescribed 华栱-style mouth is therefore at
+            # that terminal crossing, not at a fictitious X=0 crossing.
+            shuai_notches = [
+                (
+                terminal[side]["ling"].transform.offset[0] - center,
+                "bottom", 20.0, 5.0,
+                ),
+            ]
+            head_profile = (
+                terminal[side]["ling"].transform.offset[0] - center,
+                (left if side == "i" else right) - center,
+                6.0, 5.0, 2.0,
+            )
+            # In eight-puzuo the third ang occupies the inner head envelope.
+            # Applying the ordinary 鹊台 cut there severs the already required
+            # 随昂势 profile into two solids.  Juan 4 explicitly makes the
+            # ang-following relief govern where the two conflict; retain the
+            # continuous structural face and expose the omitted decorative
+            # head cut as an instance limitation instead of inventing timber.
+            omit_inner_head = n == 8 and side == "i"
             comp = create(
                 "shuaitou", length=right - left, center_notch=None,
                 eyes=False, ziyin=True, inventory_units=0.5,
-                notches=[
-                    (0.0 - center, "bottom", 20.0, 5.0),
-                    (terminal[side]["ling"].transform.offset[0] - center,
-                     "bottom", 20.0, 5.0),
-                ],
+                beak=None if omit_inner_head else head_profile,
+                notches=shuai_notches,
             )
+            if omit_inner_head:
+                comp.limitations = (*comp.limitations,
+                    "Eight-puzuo inner 鹊台 head carving is not reconstructed: "
+                    "the third-ang 随昂势 structural relief occupies that "
+                    "envelope, and the identified plate does not resolve a "
+                    "continuous combined decorative profile.")
             part = B.add(comp, f"shuaitou_{side}",
                          (center, 0.0, terminal[side]["z"]))
             if n == 8 and side == "i":
@@ -1779,9 +4196,18 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
             sources=("YZF-J5-CHENFANGTOU", "YZF-J17-INVENTORY"))
 
     _compile_orthogonal_timber_fits(B)
-    _compile_ang_fits(B, ang_parts)
     _compile_dou_clearances(B)
-    _compile_anqi_crossings(B)
+    unresolved.extend(_compile_ang_fits(B, ang_parts))
+    # Re-solve coincident three-member nodes from the finished ang faces.
+    # The first pass establishes ordinary gong/fang mouths; ang fitting may
+    # replace one at the same station, after which the surviving timbers need
+    # a new seam inside their actual residual overlap.
+    _compile_orthogonal_timber_fits(B)
+    _compile_dou_clearances(B)
+    unresolved.extend(_compile_anqi_crossings(B))
+    unresolved.extend(_repair_disconnected_dou_reliefs(B))
+    unresolved.extend(_repair_sloped_corridors(B))
+    unresolved.extend(_compile_split_shuaitou_nodes(B))
 
     # 昂栓 are solved against the *finished* ang solids.  Earlier placement
     # used their raw stock bounds; subsequent worked clearances could remove
@@ -1822,6 +4248,9 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
                                 sources=("YZF-J4-ANG", "YZF-J17-INVENTORY",
                                          "YZF-PLATE-14-1"))
     unresolved.extend(_compile_pin_channels(B))
+    unresolved.extend(_reconcile_finished_nonload_faces(B))
+    unresolved.extend(_reconcile_finished_load_mouths(B))
+    unresolved.extend(_reconcile_finished_shuaitou_faces(B))
     _declare_closed_final_contacts(B)
     unresolved.extend(B.plan_paths())
     return BracketSet(

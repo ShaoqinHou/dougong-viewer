@@ -1,137 +1,108 @@
-# Viewer manual — 斗拱 Dougong exploded-assembly viewer
+# Construction Proof Lab viewer
 
-Open (from the project root):
+Run `python tools/serve.py 8017`, then open
+`http://127.0.0.1:8017/viewer/index.html`.
 
-```bash
-python tools/serve.py        # statics + parametric API, default port 8017
-# then browse to http://127.0.0.1:8017/viewer/index.html
-# (static-only fallback: python -m http.server 8017 --bind 127.0.0.1)
+## Reading the screen
+
+- The centre is the finished-solid model. Drag to orbit, wheel to zoom, and
+  use **Frame** after changing assembly progress.
+- The left rail states the exact model scope, part/jump/joint counts, strict
+  result, family inventory, and selected-part proof.
+- The right ledger is the real installation sequence. Each row is a physical
+  `PartInstance`, including split stock and pins—not a grouped display layer.
+- The bottom control is the assembly API: 0% is the compact exploded gallery;
+  100% is the final resting assembly. Only one part travels per sequence
+  window.
+
+## Inspecting a component
+
+Select a timber in the model or ledger. The left rail shows:
+
+- ID, type, install step, inventory identity/units, and generated dimensions;
+- evidence grade and explicit limitations;
+- the actual seated-to-parking waypoints and motion kind;
+- every declared mate, interface kind, measured contact dimension/area,
+  required minimum, pass/fail state, load status, evidence grade, and source
+  IDs;
+- a support route from that member to the ludou/column interface;
+- direct source links from the payload's machine-readable catalogue.
+
+With **Joints** enabled, the selected path is cyan and declared mates receive a
+separate highlight. Clicking a mate row selects that physical neighbour.
+
+## Proof panel
+
+The green badge is only shown when the embedded complete audit passes. Open it
+to inspect:
+
+- checked parts and all solid pairs;
+- joint/load-joint counts and measured interfaces;
+- motion path/segment counts;
+- exact required/generated juan-17 inventory;
+- blocking diagnostics for any unsafe proposal.
+
+Static payloads without an audit never inherit a green state. A build with any
+overlap, unexplained/insufficient contact, unsupported part, inventory/evidence
+problem, or path collision is blocked.
+
+## Motion and guide
+
+**Assemble**, **Disassemble**, the play button, and the slider all drive the
+same exported paths. Waypoints are interpolated by arc length. The path planner
+uses the physical withdrawal appropriate to each member (lift, grain slide,
+ang slide, or pin slide), moves above a clear staging plane, then parks the
+piece in a unique gallery cell beyond the eave.
+
+The release audit checks complete swept segments with continuous dynamic SAT.
+It includes parts already parked in the gallery; they do not disappear from
+the physical problem.
+
+**Guide** walks one installation step at a time and can follow the active part.
+**Load** traces the measured support chain. Roof/column context is visibly
+marked schematic and is not counted as bracket-set timber.
+
+## Parameter builder
+
+The browser calls `/api/build` and receives the same payload/audit used by
+static exports. Supported controls are:
+
+- canonical puzuo 4–8 (which closes the miao/ang inventory);
+- one outer and inner run per jump, each in `(0, 30]` fen;
+- ang slope in the documented/reconstructed range;
+- cai grade 1–8;
+- building/bay fang length.
+
+Strict mode refuses both invalid parameters and buildable-but-failed geometry.
+**Unsafe inspection** is an explicit diagnostic gate: it may load a failed
+proposal with a red proof panel, never as a valid set. Unsupported topology is
+rejected before construction rather than dressed as a preset.
+
+Example:
+
+```text
+/api/build?miao=2&ang=3&runs=30,25,24,23,22&inner_runs=27,25,24&slope=.3&grade=8&fang_length=180
 ```
 
-(The viewer vendors three.js locally under `viewer/vendor/` — no internet
-needed. If datasets are missing, run `python scripts/export_all.py` first.)
+## Deep links and static deployment
 
-## Datasets (set switcher, top-left)
+`?set=4` through `?set=8` select release-audited canonical datasets. Removed
+experimental links such as `?variant=touxin` deliberately resolve to an error
+instead of stale green geometry.
 
-| option | what it is |
-|---|---|
-| 四铺作 单杪 | 1 jump, no ang — the simplest cantilevered set |
-| 五铺作 单杪单下昂 | 2 jumps: one 抄 + one 下昂 (default) |
-| 六铺作 单杪双下昂 | 3 jumps: one 抄 + two 下昂 |
-| 七铺作 双杪双下昂 | 4 jumps: two 抄 + two 下昂 (30/26/26/26 spacing) |
-| 八铺作 双杪三下昂 | 5 jumps: two 抄 + three 下昂 — the YZF maximum |
-| 五铺作 · 偷心造 | variant: no cross-gongs on the jumps (计心造 vs 偷心造) |
-| 六铺作 · 昂斜率 0.3 | variant: measured ang slope ≈0.3 vs the 3/11 "ideal" — YZF deliberately leaves slope unfixed |
+Static hosting can display exported canonical sets. The parameter builder
+requires the Python server/API. Asset revision queries are pinned in source so
+new deployments do not mix a new UI with stale geometry payloads.
 
-Deep links: `index.html?set=7`, `index.html?variant=touxin`, `index.html?variant=slope03`.
+## Automated frontend proof
 
-## Controls
+```bash
+npm --prefix viewer test
+```
 
-- **Explode slider / ▶ assemble** — one progress parameter drives every part
-  along its real disassembly path (verified collision-free): reverse install
-  order, half-lapped members lift 5分 to clear the lap before sliding out.
-- **Part list (right)** — install order, top to bottom. Parts still in flight
-  are greyed; click to inspect. A **search box** on top filters the rows by
-  hanzi, pinyin, EN gloss, type or id (view-only: numbering/greying are
-  untouched; `Esc` or clearing restores, no-match shows 无匹配 no match).
-- **Click any part** — info panel shows: name (hanzi + pinyin), install step,
-  documented role, full dimension table (分°), a **传力路径 support path**
-  section (the part's load route down to 栌斗 → 柱, solid = recorded contact,
-  dashed = inferred — same marking as the edu arcs), and **source links** for
-  every number (《营造法式》 chapters, collations, measured studies — the same
-  links as `references/REFERENCES.md`). The **分°⇄mm** toggle in the panel
-  header adds a display-only `mm ≈` column (converted via the dataset's cai
-  grade; counts/ratios stay unitless) — fen stays authoritative 分°为准.
-- **关于 about** — what this bracket-set type is, with the counting rule
-  (铺作数 = 出跳数 + 3) and reference links.
-- **图例 legend (top-left)** — part counts by family (斗 blocks / 栱 arms /
-  昂 cantilevers / 方 ties / 其他 other), keyed to the part colors.
-- **校验 chip (HUD)** — verification state of the current dataset: green
-  `校验 CLEAN ✓` (tooltip: fit / paths / contacts, checked date, scope) for
-  the static datasets; amber `警告 warnings ⚠` for expert-loaded illegal API
-  builds; grey `未校验 unverified` for legacy payloads without the field.
-- **内→外 indicator** — the small overlay chip under the HUD marks the
-  interior (−X) → eave (+X) direction, bilingual.
-- **格网 grid** — toggleable jump-lattice floor grid: schematic lines every
-  30分 along X (the jump rhythm) on the base plane, the column line x = 0
-  highlighted. Off by default, ON by default in edu mode (still toggleable).
-- **取景 frame** — re-frame the camera on the assembled set (auto-framed once
-  per dataset load, elevated exterior-front quarter overview; the slider
-  never moves the camera).
-- **Layout states** — loading overlay while a dataset builds; a clear error
-  panel if a dataset file is missing; below ~1100 px the part list collapses
-  into a ☰ drawer, and at ≤760 px the HUD becomes a single scrollable row
-  and the part list a drag-to-close bottom sheet (max 55 vh).
-
-## 参数 param (parametric build)
-
-Requires the API server (`python tools/serve.py`; with plain `http.server`
-the panel says so and the static datasets keep working).
-
-- Form: 杪 hua-gong jumps 0–2, 昂 count 0–3, per-jump runs (comma list),
-  计心/偷心, 昂斜率 slope (ideal 3/11 ≈ 0.2727), 材等 cai grade 1–8,
-  方长 fang length; preset buttons （四–八铺作 + 偷心) quick-fill the form.
-- **生成 build** → `GET /api/build?...`: builds and verifies server-side
-  (fit + disassembly paths + support contacts), then loads like any dataset
-  (registered in the switcher as 参数 custom).
-- **Strict by default** — parameter combos that fail verification are
-  rejected with the violated rules shown (part × part, fen³). The
-  **专家 allow illegal** toggle loads the set anyway with the verifier's
-  warnings listed inline. Out-of-range inputs return HTTP 400 with the
-  constraint named.
-
-## 教育模式 (load path)
-
-Toggles the educational overlay (routes show only in the assembled state, t = 1).
-Edu and guide modes are **mutually exclusive** — entering one exits the other.
-
-- **Primary load chain** — roof → 撩檐方 → 替木 → 令栱 → 交互斗 → 昂/华栱 →
-  … → 栌斗 → 柱, computed per dataset from the recorded support edges bridged
-  via the canonical assembly structure (`viewer/src/educhain.js`). Solid arcs
-  = measured contacts, dashed = inferred (the support graph is sparse).
-- **Step-through** — ◀ ▶ buttons or ← → keys walk the chain link by link:
-  the current part glows, the edge into it pulses, and a bilingual caption
-  (name + EN gloss + one-line role) shows with a `n / N` progress readout.
-- **Declutter** — while the chain step-through runs, the legend and the edu
-  note collapse into a small floating **?** toggle (top-left); one click
-  reopens them, another collapses them again.
-- **Follow load** — click any part to trace its own path down to the column
-  (animated sweeping route); click it again or empty space to return to the
-  primary chain.
-- **Context** — a square schematic column directly under the 栌斗 and a small
-  translucent roof slab above the eave tie, both dashed-outlined and labelled
-  示意 context (not YZF members); non-chain parts desaturate to grey. The
-  jump-lattice grid （格网 grid) is ON by default in edu mode.
-
-## 标注 labels
-
-Bilingual (中文 + pinyin + EN gloss) 3D labels anchored to parts, toggleable
-independently of edu mode (on by default in edu mode). Edu mode labels the
-chain parts; otherwise only the major type representatives
-(栌斗/华栱/昂/令栱/替木/撩檐方/耍头) and the selected part are labelled.
-
-## 导览 guide
-
-Step-through assembly: one part at a time in install order (a quantized,
-captioned wrapper over the explode slider), with a bilingual one-line
-explanation per part from its role text. ◀ ▶ / ← → to step, play/pause to
-auto-assemble, ✕ exit restores the full assembly and the overview camera.
-Guide and edu modes are **mutually exclusive** — entering one exits the other.
-
-- **Focus** — parts not yet installed are hidden; the part being installed is
-  highlighted, so the current step always reads clearly.
-- **跟随 follow** — the camera flies to a bounding-sphere fit of the active
-  part on every step (smooth transition, ~1/4–1/3 of the viewport with a
-  minimum distance so tiny parts keep their context), viewed from the part's
-  own side (interior parts from the interior). The 跟随 follow toggle in the
-  guide bar (default on) disables this; with follow off, your own orbiting
-  between steps is untouched.
-
-## Reading the shapes
-
-- 卷杀 petals at gong tips and the 鹊台斜杀 beak on the 耍头 are documented
-  carving (《营造法式》卷四), not artifacts.
-- Longitudinal members may be interrupted where a transverse member passes
-  (绞口, the text's 随所用 clause) — ends butt into the transverse member.
-- The 耍头/衬方头 undersides are stepped (骑槽) where they ride over the
-  昂's back — documented slotted-riding construction.
+The state tests cover canonical dataset exposure, deep-link rejection,
+arc-length multi-segment path interpolation, exact home/parking endpoints, and
+piecewise global sequence windows. The release interaction review in
+`docs/EDU_REVIEW.md` records the browser-exercised model load, selection/mates,
+proof disclosure, explode/intermediate/assemble states, strict and unsafe
+parameter flows, responsive layouts, and console result.

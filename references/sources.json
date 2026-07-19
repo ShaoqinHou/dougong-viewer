@@ -1,0 +1,128 @@
+{
+  "YZF-J4-CAI": {
+    "title": "Yingzao Fashi, juan 4 — cai and fen modular system",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%9B%9B%E5%8D%B7#%E6%9D%90",
+    "kind": "primary-text",
+    "location": "juan 4, 材"
+  },
+  "YZF-J4-GONG": {
+    "title": "Yingzao Fashi, juan 4 — gong proportions and juansha",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%9B%9B%E5%8D%B7#%E6%A0%B1",
+    "kind": "primary-text",
+    "location": "juan 4, 栱"
+  },
+  "YZF-J4-JOINERY": {
+    "title": "Yingzao Fashi, juan 4 — gong mouths and reciprocal cuts",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%9B%9B%E5%8D%B7#%E6%A0%B1",
+    "kind": "primary-text",
+    "location": "juan 4, 栱, opening-method paragraph"
+  },
+  "YZF-J4-ANG": {
+    "title": "Yingzao Fashi, juan 4 — feiang and ang joinery",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%9B%9B%E5%8D%B7#%E9%A3%9B%E6%98%82",
+    "kind": "primary-text",
+    "location": "juan 4, 飛昂"
+  },
+  "YZF-J4-SHUAITOU": {
+    "title": "Yingzao Fashi, juan 4 — shuaitou (juetou)",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%9B%9B%E5%8D%B7#%E7%88%B5%E9%A0%AD",
+    "kind": "primary-text",
+    "location": "juan 4, 爵頭"
+  },
+  "YZF-J4-DOU": {
+    "title": "Yingzao Fashi, juan 4 — dou dimensions and mouths",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%9B%9B%E5%8D%B7#%E6%9E%93",
+    "kind": "primary-text",
+    "location": "juan 4, 枓"
+  },
+  "YZF-J4-BAOER": {
+    "title": "Yingzao Fashi, juan 4 — baoer retaining ears",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%9B%9B%E5%8D%B7#%E6%9E%93",
+    "kind": "primary-text",
+    "location": "juan 4, 枓, 隔口包耳"
+  },
+  "YZF-J4-SEQUENCE": {
+    "title": "Yingzao Fashi, juan 4 — complete puzuo sequence",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%9B%9B%E5%8D%B7#%E7%B8%BD%E9%8B%AA%E4%BD%9C%E6%AC%A1%E5%BA%8F",
+    "kind": "primary-text",
+    "location": "juan 4, 總鋪作次序"
+  },
+  "YZF-J5-TIMU": {
+    "title": "Yingzao Fashi, juan 5 — timu",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E4%BA%94%E5%8D%B7",
+    "kind": "primary-text",
+    "location": "juan 5, 替木"
+  },
+  "YZF-J5-CHENFANGTOU": {
+    "title": "Yingzao Fashi, juan 5 — chenfangtou",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E4%BA%94%E5%8D%B7",
+    "kind": "primary-text",
+    "location": "juan 5, 襯方頭"
+  },
+  "YZF-J5-LIAOYANFANG": {
+    "title": "Yingzao Fashi, juan 5 — liaoyanfang",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E4%BA%94%E5%8D%B7",
+    "kind": "primary-text",
+    "location": "juan 5, 橑檐方"
+  },
+  "YZF-J17-INVENTORY": {
+    "title": "Yingzao Fashi, juan 17 — large-carpentry material inventory",
+    "url": "https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0%E6%B3%95%E5%BC%8F/%E7%AC%AC%E5%8D%81%E4%B8%83%E5%8D%B7",
+    "kind": "primary-text",
+    "location": "juan 17, 殿閣外檐補間鋪作 entries"
+  },
+  "YZF-PLATE-03-2-4": {
+    "title": "Yingzao Fashi plate 03-2-4 — dou and riding-ang node",
+    "url": "https://tjhsieh.github.io/yingzaofashi/webgl1/stl_03-2-4.html",
+    "kind": "annotated-plate",
+    "location": "plate 03-2-4"
+  },
+  "YZF-PLATE-05-07": {
+    "title": "Yingzao Fashi plates 05–07 — four- through eight-puzuo assemblies",
+    "url": "https://tjhsieh.github.io/yingzaofashi/",
+    "kind": "annotated-plate",
+    "location": "plates 05–07"
+  },
+  "YZF-PLATE-06-2": {
+    "title": "Yingzao Fashi plate 06-2 — six-puzuo assembly",
+    "url": "https://tjhsieh.github.io/yingzaofashi/webgl1/stl_06-2.html",
+    "kind": "annotated-plate",
+    "location": "plate 06-2"
+  },
+  "YZF-PLATE-07-2": {
+    "title": "Yingzao Fashi plate 07-2 — eight-puzuo assembly",
+    "url": "https://tjhsieh.github.io/yingzaofashi/webgl1/stl_07-2.html",
+    "kind": "annotated-plate",
+    "location": "plate 07-2"
+  },
+  "YZF-PLATE-14-1": {
+    "title": "Yingzao Fashi plate 14-1 — worked ang, shuaitou and pin details",
+    "url": "https://tjhsieh.github.io/yingzaofashi/webgl1/stl_14-1.html",
+    "kind": "annotated-plate",
+    "location": "plate 14-1"
+  },
+  "YZF-PLATE-14-2": {
+    "title": "Yingzao Fashi plate 14-2 — anqi and concealed-pin details",
+    "url": "https://tjhsieh.github.io/yingzaofashi/webgl1/stl_14-2.html",
+    "kind": "annotated-plate",
+    "location": "plate 14-2"
+  },
+  "JAH-ANG-SLOPE": {
+    "title": "Chen Tong — Four Issues on Yingzao Fashi (ang slope reconstruction)",
+    "url": "https://www.jgcm.ac.cn/jah/cn/article/pdf/preview/10.12329/20969368.2022.01003.pdf",
+    "kind": "academic",
+    "location": "pp. 98–99"
+  },
+  "CCTV-GUGONG-100-19": {
+    "title": "The Forbidden City 100, episode 19 — Ingenious Craft",
+    "url": "https://www.youtube.com/watch?v=n2KIW1PO3DM",
+    "kind": "visual-reference",
+    "location": "piece-by-piece animation; not a Song dimensional authority"
+  },
+  "COMPARISON-LAB-2026-07": {
+    "title": "Dougong Assembly Lab — independent comparison implementation",
+    "url": "https://song-dougong-lab.houshaoqin.chatgpt.site/",
+    "kind": "comparative",
+    "location": "live revision audited 2026-07-18; not a historical authority"
+  }
+}

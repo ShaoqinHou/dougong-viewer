@@ -38,6 +38,9 @@ class Fang(Component):
     notches: list = field(default_factory=list)
     mortises: list = field(default_factory=list)  # (x, side, sx, sy, depth)
     slots: list = field(default_factory=list)  # (x, width, local-z0, local-z1)
+    # Reciprocal 随所用 ang mouths; same bounded piecewise schema as
+    # Gong.ang_fits (legacy five-value full-width rows are also accepted).
+    ang_fits: list[tuple] = field(default_factory=list)
     fit_bottom_controls: list[tuple[float, float]] = field(default_factory=list)
     fit_bottom_spans: list[tuple[float, float, float, float]] = field(default_factory=list)
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
@@ -48,6 +51,7 @@ class Fang(Component):
             "width": self.width, "notches": self.notches,
             "mortises": self.mortises,
             "slots": self.slots,
+            "ang_fits": self.ang_fits,
             "fit_bottom_controls": self.fit_bottom_controls,
             "fit_bottom_spans": self.fit_bottom_spans,
             "vertical_channels": self.vertical_channels,
@@ -84,6 +88,8 @@ class Fang(Component):
             pts |= {mx - sx / 2, mx + sx / 2}
         for sx, sw, _z0, _z1 in self.slots:
             pts |= {sx - sw / 2, sx + sw / 2}
+        for row in self.ang_fits:
+            pts |= {row[0] - row[1] / 2, row[0] + row[1] / 2}
         for cx, _cy, sx, _sy in self.vertical_channels:
             pts |= {cx - sx / 2, cx + sx / 2}
         pts |= {x for x, _z in self.fit_bottom_controls}
@@ -189,6 +195,83 @@ class Fang(Component):
                                if abs(xc - row[0]) < row[2] / 2]
             active = [row for row in self.mortises
                       if abs(xc - row[0]) < row[2] / 2]
+            active_ang_fits = [row for row in self.ang_fits
+                               if abs(xc - row[0]) < row[1] / 2]
+            if active_ang_fits:
+                if active or active_slots:
+                    raise ValueError(
+                        f"{self.type_name}: ang fit must replace, not stack with, "
+                        "a pin mortise or through slot"
+                    )
+                if max(abs(b0 - b1), abs(top0 - top1)) > 1e-7:
+                    raise ValueError(
+                        f"{self.type_name}: ang fit band crosses a longitudinal "
+                        "profile break; split the band before compiling it"
+                    )
+                def span(row) -> tuple[float, float]:
+                    return (-W / 2, W / 2) if len(row) == 5 else \
+                        (float(row[3]), float(row[4]))
+
+                def face(row, y: float) -> float:
+                    if len(row) == 5:
+                        ya, yb, za, zb = -W / 2, W / 2, row[3], row[4]
+                    else:
+                        ya, yb, za, zb = row[3], row[4], row[5], row[6]
+                    q = (y - ya) / (yb - ya) if yb > ya + 1e-12 else 0.5
+                    return za + (zb - za) * q
+
+                if any(row[2] not in {"bottom", "top"}
+                       for row in active_ang_fits):
+                    raise ValueError("unknown ang-fit side")
+                ylo, yhi = -W / 2, W / 2
+                for sy0, sy1 in solid_intervals(ylo, yhi, active_channels):
+                    ycuts = {sy0, sy1}
+                    for row in active_ang_fits:
+                        ya, yb = span(row)
+                        if sy0 < ya < sy1:
+                            ycuts.add(ya)
+                        if sy0 < yb < sy1:
+                            ycuts.add(yb)
+                    funcs = [(None, b0, sy0, sy1),
+                             (None, top0, sy0, sy1)]
+                    funcs += [(row, None, *span(row))
+                              for row in active_ang_fits]
+                    for i, (ra, ca, aya, ayb) in enumerate(funcs):
+                        for rb, cb, bya, byb in funcs[i + 1:]:
+                            ya, yb = max(sy0, aya, bya), min(sy1, ayb, byb)
+                            if yb <= ya + 1e-12:
+                                continue
+                            a0 = ca if ra is None else face(ra, ya)
+                            a1 = ca if ra is None else face(ra, yb)
+                            b_0 = cb if rb is None else face(rb, ya)
+                            b_1 = cb if rb is None else face(rb, yb)
+                            d0, d1 = a0 - b_0, a1 - b_1
+                            if d0 * d1 < -1e-12:
+                                ycuts.add(ya + (yb - ya) * (-d0) / (d1 - d0))
+                    ys = sorted(ycuts)
+                    for y0, y1 in zip(ys, ys[1:]):
+                        ym = (y0 + y1) / 2
+                        rows = [row for row in active_ang_fits
+                                if span(row)[0] - 1e-9 < ym <
+                                span(row)[1] + 1e-9]
+                        lo0 = max([b0, *(face(row, y0)
+                                       for row in rows
+                                       if row[2] == "bottom")])
+                        lo1 = max([b0, *(face(row, y1)
+                                       for row in rows
+                                       if row[2] == "bottom")])
+                        hi0 = min([top0, *(face(row, y0)
+                                         for row in rows
+                                         if row[2] == "top")])
+                        hi1 = min([top0, *(face(row, y1)
+                                         for row in rows
+                                         if row[2] == "top")])
+                        if min(hi0 - lo0, hi1 - lo1) > 1e-9:
+                            m.add_prism_yz(
+                                [(y0, lo0), (y1, lo1),
+                                 (y1, hi1), (y0, hi0)], x0, x1,
+                            )
+                continue
             if not active:
                 add_cut_prism(x0, x1, -W / 2, W / 2,
                               b0, b1, top0, top1,
@@ -295,11 +378,20 @@ def shuaitou() -> Gong:
     return Gong(
         "shuaitou", "耍头",
         "爵头 — transverse head timber, 足材 21×10, crossing the outermost "
-        "令栱; 开口与华栱同 (底面深5广20); 鹊台斜杀向下6分 via beak. [ref §6]",
+        "令栱; 开口与华栱同 (底面深5广20). From each qixin-dou centre "
+        "the 25-fen head falls 6 fen, then the last 5 fen falls a further "
+        "2 fen as the 鹊台 (YZF j.4). [ref §6]",
         source_ids=("YZF-J4-SHUAITOU",),
+        limitations=(
+            "The two 5-fen side chamfers, lower 5-by-2-fen tip cuts, and "
+            "half-fen dragon-tooth incisions are attested but not yet cut; "
+            "they do not form an audited bearing interface.",
+        ),
         length=120.0, height=ZUCAI_H, width=CAI_W,
         center_notch="bottom", center_notch_w=20.0, center_notch_depth=5.0,
-        seats=False, petals=0, beak=None,
+        seats=False, petals=0,
+        beak=[(-35.0, -60.0, 6.0, 5.0, 2.0),
+              (35.0, 60.0, 6.0, 5.0, 2.0)],
     )
 
 

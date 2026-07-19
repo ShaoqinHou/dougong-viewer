@@ -162,6 +162,12 @@ class Mesh:
     faces: list[tuple[int, ...]] = field(default_factory=list)
     boxes: list[tuple[Vec, Vec]] = field(default_factory=list)      # (corner, size)
     prisms: list[tuple[list, float, float]] = field(default_factory=list)
+    # Y-Z side profiles extruded along X.  Orthogonal sloping joinery (for
+    # example a longitudinal gong riding an ang) cannot be represented by
+    # an X-Z profile without flattening the shared face to a line contact.
+    # Keep the second orientation explicit so rendering and the analytic
+    # verifier consume the identical fitted surface.
+    y_prisms: list[tuple[list, float, float]] = field(default_factory=list)
     # Frustum specs are either legacy
     # (bottom-size, top-size, z0, z1, shared-centre) or
     # (bottom-size, top-size, z0, z1, bottom-centre, top-centre).
@@ -269,6 +275,30 @@ class Mesh:
             j = (i + 1) % n
             self.faces.append((base + i, base + j, base + n + j, base + n + i))
 
+    def add_prism_yz(
+        self, points: list[tuple[float, float]], x0: float, x1: float
+    ) -> None:
+        """Prism from a Y-Z side profile extruded ``x0..x1``.
+
+        This is the axis-swapped counterpart of :meth:`add_prism_xz` and is
+        required for reciprocal ang/gong mouths: the ang slope runs across
+        the *width* of a longitudinal gong, not along its stock length.
+        """
+
+        n = len(points)
+        self.y_prisms.append((list(points), x0, x1))
+        base = len(self.vertices)
+        for x in (x0, x1):
+            self.vertices += [(x, y, z) for y, z in points]
+        for tri in _triangulate(points):
+            # Looking from -X, the first cap has the opposite winding of an
+            # X-Z prism's -Y cap.  Both caps remain paired and watertight.
+            self.faces.append(tuple(base + i for i in reversed(tri)))
+            self.faces.append(tuple(base + n + i for i in tri))
+        for i in range(n):
+            j = (i + 1) % n
+            self.faces.append((base + i, base + n + i, base + n + j, base + j))
+
     # -- whole-mesh ops --------------------------------------------------
     def merge(self, other: Mesh) -> Mesh:
         base = len(self.vertices)
@@ -276,11 +306,18 @@ class Mesh:
         self.faces += [tuple(i + base for i in f) for f in other.faces]
         self.boxes += other.boxes
         self.prisms += other.prisms
+        self.y_prisms += other.y_prisms
         self.frustums += other.frustums
         return self
 
     def transformed(self, t: Transform) -> Mesh:
-        return Mesh(self.name, [t.apply(p) for p in self.vertices], list(self.faces))
+        # A transformed mesh is a render-only result.  Analytic primitives
+        # remain attached to the component and are transformed by verify.py.
+        return Mesh(
+            name=self.name,
+            vertices=[t.apply(p) for p in self.vertices],
+            faces=list(self.faces),
+        )
 
     def bounds(self) -> tuple[Vec, Vec]:
         xs, ys, zs = zip(*self.vertices)
