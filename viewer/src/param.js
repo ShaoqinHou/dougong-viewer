@@ -34,6 +34,7 @@ function proofLine(report) {
 
 export function initParamPanel({ onPayload } = {}) {
   const status = $('pStatus');
+  const buildButton = $('pBuild');
 
   const setStatus = (html, kind) => {
     status.dataset.kind = kind || '';
@@ -98,9 +99,35 @@ export function initParamPanel({ onPayload } = {}) {
     if (onPayload) onPayload(data.payload, data.report);
   }
 
+  async function probeApi() {
+    buildButton.disabled = true;
+    buildButton.textContent = '检查生成服务 Checking generator…';
+    try {
+      const response = await fetch('/api/health', {
+        headers: { Accept: 'application/json' },
+      });
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) throw new Error('not-json');
+      const data = await response.json();
+      if (!data.ok) throw new Error('offline');
+      buildButton.disabled = false;
+      buildButton.textContent = '生成并严格审计 Build + audit';
+      return;
+    } catch {
+      buildButton.textContent = '静态展示 · Generator offline';
+      setStatus(
+        '<b>Canonical audited sets remain fully interactive.</b>' +
+        '<div class="p-item">Live custom generation runs with the project Python API; ' +
+        'see <code>README.md</code> for local use.</div>',
+        'warn',
+      );
+    }
+  }
+
   document.querySelectorAll('#param [data-preset]').forEach(button =>
     button.addEventListener('click', () => fill(button.dataset.preset)));
   $('pPuzuo').addEventListener('change', event => fill(event.target.value));
-  $('pBuild').addEventListener('click', build);
+  buildButton.addEventListener('click', build);
   fill(5);
+  probeApi();
 }

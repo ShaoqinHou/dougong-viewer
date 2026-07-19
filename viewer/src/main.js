@@ -6,7 +6,7 @@ import { familyCounts, glossOf } from './glossary.js?v=20260718-release2';
 import { Scene3D } from './scene3d.js?v=20260718-release2';
 import { CTX, followLoad, oneLine } from './educhain.js?v=20260718-release2';
 import * as panels from './panels.js?v=20260718-release2';
-import { initParamPanel } from './param.js?v=20260718-release2';
+import { initParamPanel } from './param.js?v=20260718-release3';
 
 const $ = id => document.getElementById(id);
 

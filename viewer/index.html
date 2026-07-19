@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#15110e">
+<meta name="description" content="Source-backed Song-dynasty dougong components, measured contacts, and collision-checked assembly paths.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="宋式斗栱构造实验室 · Song Dougong Construction Lab">
+<meta property="og:description" content="Source-backed Song-dynasty dougong components, measured contacts, and collision-checked assembly paths.">
+<meta property="og:image" content="/viewer/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="宋式斗栱构造实验室 · Song Dougong Construction Lab">
+<meta name="twitter:description" content="Source-backed Song-dynasty dougong components, measured contacts, and collision-checked assembly paths.">
+<meta name="twitter:image" content="/viewer/og.png">
 <title>宋式斗栱构造实验室 · Song Dougong Construction Lab</title>
 <style>
   :root {
@@ -42,6 +51,7 @@
     border-radius: 3px;
   }
   button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .5; }
   button:hover, select:hover { border-color: rgba(210,170,104,.75); }
   button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
     outline: 2px solid var(--teal);
@@ -365,6 +375,6 @@
 
 <div id="loading"><div class="spin"></div><div class="msg">加载中 loading…</div></div>
 <div id="error"></div>
-<script type="module" src="./src/main.js?v=20260718-release2"></script>
+<script type="module" src="./src/main.js?v=20260718-release3"></script>
 </body>
 </html>

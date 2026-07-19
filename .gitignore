@@ -13,3 +13,7 @@ tools/e2e/playwright-report/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local verification servers.
+/api.out.log
+/api.err.log
