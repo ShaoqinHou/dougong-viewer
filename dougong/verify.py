@@ -1405,6 +1405,17 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
     parts = bracket_set.parts
     by_id = {p.instance_id: p for p in parts}
     prims = {p.instance_id: part_prims(p) for p in parts}
+    from .joint_features import (
+        feature_validation_issues,
+        inspect_joint_features,
+    )
+    feature_checks: dict[str, dict] = {}
+    for joint in getattr(bracket_set, "joints", []):
+        check = inspect_joint_features(joint, by_id)
+        if check is None:
+            continue
+        feature_checks[joint.joint_id] = check
+        report.issues.extend(feature_validation_issues(joint, check))
 
     # A named component must remain one manufacturable timber/block after
     # every procedural mouth, mortise and passage is applied.  Clean
@@ -1481,6 +1492,8 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
         declared_pairs.add(frozenset((joint.part_id, joint.mate_id)))
         part = by_id[joint.part_id]
         mate = by_id[joint.mate_id]
+        feature_check = feature_checks.get(joint.joint_id)
+        feature_ok = feature_check is None or bool(feature_check.get("ok"))
         axes = pair_contact_axes(part, mate, prims=prims)
         method = "solid-face"
         declared_dimension = joint.contact_dimension
@@ -1529,6 +1542,8 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
             ok = actual_dimension >= 0 and joint.evidence != "unresolved"
         else:
             ok = measure + 1e-9 >= joint.min_area and joint.evidence != "unresolved"
+        contact_ok = ok
+        ok = contact_ok and feature_ok
         report.joints.append({
             "id": joint.joint_id,
             "part": joint.part_id,
@@ -1544,6 +1559,9 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
             "load_bearing": joint.load_bearing,
             "install_order": joint.install_order,
             "ok": ok,
+            "contact_ok": contact_ok,
+            "feature_ok": feature_ok,
+            "feature_alignment": feature_check,
             "measure_method": method,
             "evidence": joint.evidence,
             "source_ids": list(joint.source_ids),
@@ -1572,7 +1590,7 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
                 (joint.part_id, joint.mate_id), joint.joint_id,
                 metric=round(measure, 3), source_ids=joint.source_ids,
             ))
-        elif joint.load_bearing and joint.contact_dimension > 0:
+        elif ok and joint.load_bearing and joint.contact_dimension > 0:
             passing_support.add(joint.part_id)
 
     # Every geometric meeting—including zero-area line/point meetings—must be
@@ -1690,6 +1708,7 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
         "parts_checked": len(parts),
         "solid_pairs_checked": len(parts) * (len(parts) - 1) // 2,
         "joint_contracts_checked": len(getattr(bracket_set, "joints", [])),
+        "feature_contracts_checked": len(feature_checks),
         "load_joints_checked": sum(
             1 for joint in getattr(bracket_set, "joints", [])
             if joint.load_bearing

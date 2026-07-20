@@ -664,8 +664,8 @@ def sandou() -> Dou:
     return Dou(
         "sandou", "散斗",
         "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth "
-        "(corridor along local X, across the carried gong). [ref §2]",
-        source_ids=("YZF-J4-DOU",), face_l=16, face_w=14, slot_axis="x",
+        "(corridor along local Y, perpendicular to its long face). [ref §2]",
+        source_ids=("YZF-J4-DOU",), face_l=16, face_w=14, slot_axis="y",
         qi_concavity=0.5, qi_segments=3,
     )
 

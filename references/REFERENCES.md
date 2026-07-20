@@ -52,8 +52,8 @@ Primary source: [`YZF-J4-DOU`](https://zh.wikisource.org/wiki/%E7%87%9F%E9%80%A0
 |---|---:|---:|---:|---|
 | `ludou` 栌斗 | 32 × 32 | 20 | 8 / 4 / 8 | 10 wide, 8 deep |
 | `jiaohudou` 交互斗 | 18 × 16 | 10 | 4 / 2 / 4 | 10 wide, 4 deep |
-| `qixindou` 齐心斗 | 16 × 16 | 10 | 4 / 2 / 4 | 10 wide, 4 deep |
-| `sandou` 散斗 | 16 × 14 | 10 | 4 / 2 / 4 | 10 wide, 4 deep |
+| `qixindou` 齐心斗 | 16 × 16 | 10 | 4 / 2 / 4 | 10 wide, 4 deep, 顺身开口 |
+| `sandou` 散斗 | 16 × 14 | 10 | 4 / 2 / 4 | 10 wide, 4 deep, 横开口 (90° from 齐心斗) |
 | `pingpandou` 平盘斗 | 16 × 16 | 6 | earless | registered corner variant |
 
 Four-ear mouths retain the documented 隔口包耳 barriers
@@ -62,6 +62,11 @@ The crossing member receives reciprocal pockets generated from the dou's own
 barrier dimensions. `jiaohudou_ang` is the same named inventory member with a
 plate-derived sloping riding bed, not a new counted component
 ([`YZF-PLATE-03-2-4`](https://tjhsieh.github.io/yingzaofashi/webgl1/stl_03-2-4.html)).
+The directional distinction is geometry, not a label: the primary text calls
+the 齐心斗 mouth 顺身 and the 散斗 mouth 横开. Their mouth frames are therefore
+orthogonal. Every generated `dou-mouth` contract now compares that frame with
+the carried timber's grain axis, centreline, and width before any reciprocal
+clearance may be cut.
 
 ## §3 栱 arms
 

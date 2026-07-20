@@ -17,6 +17,7 @@ dougong/            core package (no dependencies)
   components/       dou.py gong.py fang.py ang.py — TYPES registry; create(name, **overrides)
   assembly.py       PuzuoParams -> BracketSet; PUZUO_PRESETS 4..8; build_preset/build_puzuo
   contracts.py      joints, inventory, evidence, validation diagnostics
+  joint_features.py semantic mating frames checked before clearance cuts
   explode.py        progress-parameter placements over generated waypoints
   verify.py         final solids/contacts/inventory/evidence/continuous motion
   export/           obj.py, jsonview.py (viewer payload: mesh/dims/sources/meta)
@@ -71,8 +72,8 @@ python -m http.server 8017 --bind 127.0.0.1   # static-only fallback (no API)
 All five closed 重栱计心 presets (四–八铺作) pass the strict release audit:
 zero material final overlaps/contacts above the declared 0.01-fen³ threshold,
 exact inventory, measured load faces, and collision-free continuous paths.
-The exhaustive suite is 29/29; the final independent report covers 346 named
-parts, 793 joints, 13,378 solid pairs, 1,731 motion segments, and 17,310
+The exhaustive suite is 46/46; the final independent report covers 346 named
+parts, 770 joints, 13,378 solid pairs, 1,732 motion segments, and 17,320
 interior render-path samples. Noncanonical topology is never advertised as a release
 preset. The viewer exposes the same audit and paths, a searchable physical
 ledger, measured mate faces, limitations/source links, a strict/unsafe build

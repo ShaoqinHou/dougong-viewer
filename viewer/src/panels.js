@@ -150,6 +150,21 @@ function axisLabel(joint) {
   return `${prefix}${joint.axis === 0 ? 'X-normal face' : 'Y-normal face'}`;
 }
 
+export function featureFrameLabel(joint) {
+  const feature = joint && joint.feature_alignment;
+  if (!feature) return '';
+  if (!feature.checks || feature.checks.definition === false) {
+    return `MATING FRAME FAIL · ${feature.reason || 'feature definition missing'}`;
+  }
+  const status = joint.feature_ok && feature.ok ? 'PASS' : 'FAIL';
+  const mouth = feature.receiver_feature || `${feature.mouth_axis_local || '?'}-mouth`;
+  return `MATING FRAME ${status} · ${mouth} ∥ timber grain · ` +
+    `axis Δ ${feature.axis_error_degrees}° · ` +
+    `centre Δ ${feature.centerline_offset_fen} fen · ` +
+    `width ${feature.mouth_width_fen}/${feature.member_width_fen} fen · ` +
+    `gap ${feature.width_gap_fen} (required ${feature.expected_width_gap_fen}) fen`;
+}
+
 function jointsHtml(part) {
   const audit = infoPayload && infoPayload.audit;
   if (!audit || !Array.isArray(audit.joints)) return '';
@@ -167,11 +182,13 @@ function jointsHtml(part) {
       : joint.required_contact_dimension === 0
         ? 'required: declared boundary registration'
         : `required: ≥ ${joint.minimum} ${joint.unit}`;
+    const feature = featureFrameLabel(joint);
     return `<button type="button" class="joint-row" data-mate-id="${esc(mateId)}">` +
       `<b>${esc(joint.kind)} ↔ ${esc(mate ? partLabel(mate) : mateId)}</b>` +
       `<small><span class="${joint.ok ? 'pass' : 'fail'}">${joint.ok ? 'PASS' : 'FAIL'}</span> · ` +
       `${joint.load_bearing ? 'LOAD' : 'NON-LOAD'} · ${esc(measured)} · ${esc(required)}</small>` +
       `<small>${esc(axisLabel(joint))}</small>` +
+      (feature ? `<small><span class="${joint.feature_ok ? 'pass' : 'fail'}">${esc(feature)}</span></small>` : '') +
       `<small>${esc(joint.evidence)} · ${esc(joint.source_ids.join(', '))}</small></button>`;
   }).join('');
   return `<div class="joint-title">接口 · joints (${joints.length})</div>${rows}`;
@@ -205,7 +222,7 @@ function fitVerdictHtml(part) {
   return `<div class="fit-verdict ${fitOk && pathOk ? 'pass' : 'fail'}">` +
     `<b>${fitOk ? 'SEATED FIT PASS' : 'SEATED FIT FAIL'}</b> · ${joints} declared interface(s)<br>` +
     `<span>${fitOk
-      ? `No material overlap above ${esc(tol)} fen³; contact rows below report the real face measure.`
+      ? `No material overlap above ${esc(tol)} fen³; contact and mating-frame rows below report the real face, axis, centreline, and width proof.`
       : `${finalIssues.length} blocking seated issue(s); open Full proof for exact diagnostics.`}</span><br>` +
     `<b>${pathOk ? 'PATH PASS' : 'PATH FAIL'}</b> · continuous swept bounds + dynamic SAT<br>` +
     '<span>Fit view: selected solid opaque, direct mates translucent, unrelated timbers ghosted.</span></div>';
@@ -319,6 +336,7 @@ export function renderProof(payload) {
     `<p>${esc(inventory.scope || payload.meta.scope || '')}</p>` +
     `<div class="proof-grid"><div><b>${proof.parts_checked || 0}</b><span>analytic component solids</span></div>` +
     `<div><b>${proof.joint_contracts_checked || 0}</b><span>measured joints</span></div>` +
+    `<div><b>${proof.feature_contracts_checked || 0}</b><span>mating feature frames</span></div>` +
     `<div><b>${proof.motion_paths_checked || 0}</b><span>continuous paths</span></div></div>` +
     issues +
     `<h3>Juan 17 inventory</h3><table><thead><tr><th>type</th><th>required</th><th>generated</th><th></th></tr></thead><tbody>${inventoryRows}</tbody></table>` +

@@ -92,6 +92,37 @@ crossing into a face, edge, point, or real clearance. The viewer shows both
 “required” and “measured” values so the contract cannot conceal the finished
 result.
 
+### Semantic mating frames precede clearance cuts
+
+Volume and contact alone are necessary but not sufficient. A perpendicular
+timber can be cut around a wrongly oriented mouth until the two finished
+solids no longer overlap, even though the manufactured features could never
+assemble as declared. Every supported joint kind therefore has an independent
+feature-frame inspector. For `dou-mouth`, it proves all of the following from
+the parametric component and placed transforms:
+
+- the mouth corridor and carried timber grain axes are parallel in plan;
+- the two feature centrelines coincide within 0.05 fen; and
+- the generated mouth/member width gap matches the joint contract.
+
+Ordinary gong/fang mouths require zero gap. The prescribed four-fen concealed
+qi inside a ten-fen qixin mouth explicitly declares its six-fen total lateral
+gap; this is data on that relationship, not a component-name exception in the
+validator. Strict construction raises before a bad feature can reach the
+clearance compiler. Unsafe inspection retains the mismatch and the original
+collision, while the fitter is forbidden to cut either part into a false
+pass. The audit serializes each axis, centreline, and width metric for the
+viewer.
+
+This gate was added after the 2026-07-20 `sandou` failure: the factory role
+correctly said 横开 but generated the same 顺身 local-X mouth as `qixindou`.
+Across presets 4–8 that made every one of 104 inspected sandou mouth
+relationships perpendicular to its carried member. The generic clearance
+pass then placed compensating bottom notches in those members, so zero-volume
+and positive-contact checks both passed. The source definition now generates
+`sandou` along local Y (90° from `qixindou`), the compensating cuts disappear,
+and the semantic gate reproduces the old failure immediately.
+
 ## Procedural motion and assembly
 
 Assembly order is a topological schedule derived from load and pin
@@ -127,6 +158,7 @@ Normal presets and parameter builds cannot export when any of these occurs:
 
 - empty, disconnected, non-manifold, or extent-divergent component solid;
 - final material overlap or an unresolved conservative overlap bound;
+- missing, misoriented, miscentred, or mis-sized mating feature frames;
 - undeclared face, line, or point contact;
 - insufficient bearing area, missing support, or unresolved evidence;
 - inventory mismatch; or
@@ -138,8 +170,8 @@ in red.
 
 The contact verifier uses a shared AABB broad phase and one deterministic
 narrow-phase classification per relevant pair. On the current reference
-machine, the strict seven-puzuo audit (87 parts, 191 joints) completes in about
-98 seconds; eight-puzuo (106 parts, 230 joints) completes in about 137 seconds.
+machine, the strict seven-puzuo audit (87 parts, 201 joints) completes in about
+98 seconds; eight-puzuo (106 parts, 232 joints) completes in about 137 seconds.
 These are release-time proofs. Their generated meshes, contacts, diagnostics,
 and waypoints are precomputed in the published payload, so viewer interaction
 does not rerun the exhaustive audit.

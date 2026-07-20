@@ -26,6 +26,9 @@ Select a timber in the model or ledger. The left rail shows:
 - every declared mate, interface kind, measured contact dimension/area,
   required minimum, pass/fail state, load status, evidence grade, and source
   IDs;
+- for every dou mouth, an independent mating-frame row showing mouth/grain
+  axis error, centreline offset, mouth/member widths, and the contract's
+  expected lateral gap;
 - a support route from that member to the ludou/阑额 interface;
 - direct source links from the payload's machine-readable catalogue.
 
@@ -39,13 +42,14 @@ The green badge is only shown when the embedded complete audit passes. Open it
 to inspect:
 
 - checked parts and all solid pairs;
-- joint/load-joint counts and measured interfaces;
+- joint/load-joint counts, measured interfaces, and mating-feature frames;
 - motion path/segment counts;
 - exact required/generated juan-17 inventory;
 - blocking diagnostics for any unsafe proposal.
 
 Static payloads without an audit never inherit a green state. A build with any
-overlap, unexplained/insufficient contact, unsupported part, inventory/evidence
+overlap, misoriented/miscentred/mis-sized mating feature,
+unexplained/insufficient contact, unsupported part, inventory/evidence
 problem, or path collision is blocked.
 
 ## Motion and guide

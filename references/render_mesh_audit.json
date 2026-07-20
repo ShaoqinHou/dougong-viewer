@@ -1,6 +1,6 @@
 {
   "schema": "dougong.render-mesh-audit.v2",
-  "generated_at": "2026-07-20T05:12:05.034493+00:00",
+  "generated_at": "2026-07-20T08:19:46.159737+00:00",
   "method": {
     "input": "exact triangulated viewer payload meshes",
     "topology": "per-part single connected shell, positive volume, watertight boundary and consistent winding",
@@ -97,7 +97,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 338,
+            "triangles": 266,
             "shells": 1
           },
           {
@@ -209,7 +209,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 156,
+            "triangles": 108,
             "shells": 1
           },
           {
@@ -241,7 +241,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -281,7 +281,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -425,7 +425,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 252,
+            "triangles": 180,
             "shells": 1
           },
           {
@@ -505,7 +505,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 178,
+            "triangles": 130,
             "shells": 1
           },
           {
@@ -529,7 +529,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -609,7 +609,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 100,
+            "triangles": 52,
             "shells": 1
           },
           {
@@ -665,7 +665,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -689,7 +689,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 102,
+            "triangles": 54,
             "shells": 1
           },
           {
@@ -721,7 +721,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -761,7 +761,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
+            "triangles": 12,
             "shells": 1
           },
           {
@@ -903,7 +903,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 252,
+            "triangles": 180,
             "shells": 1
           },
           {
@@ -983,7 +983,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 168,
+            "triangles": 120,
             "shells": 1
           },
           {
@@ -1007,7 +1007,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -1047,7 +1047,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 90,
+            "triangles": 42,
             "shells": 1
           },
           {
@@ -1095,7 +1095,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 102,
+            "triangles": 54,
             "shells": 1
           },
           {
@@ -1135,7 +1135,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 96,
+            "triangles": 48,
             "shells": 1
           },
           {
@@ -1167,7 +1167,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -1207,7 +1207,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 116,
+            "triangles": 68,
             "shells": 1
           },
           {
@@ -1231,7 +1231,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 96,
+            "triangles": 48,
             "shells": 1
           },
           {
@@ -1279,7 +1279,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -1532,7 +1532,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 340,
+            "triangles": 268,
             "shells": 1
           },
           {
@@ -1596,7 +1596,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 100,
+            "triangles": 52,
             "shells": 1
           },
           {
@@ -1628,7 +1628,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 100,
+            "triangles": 52,
             "shells": 1
           },
           {
@@ -1700,7 +1700,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 212,
+            "triangles": 164,
             "shells": 1
           },
           {
@@ -1732,7 +1732,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 96,
+            "triangles": 48,
             "shells": 1
           },
           {
@@ -1756,7 +1756,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -1836,7 +1836,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 114,
+            "triangles": 66,
             "shells": 1
           },
           {
@@ -1860,7 +1860,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 102,
+            "triangles": 54,
             "shells": 1
           },
           {
@@ -1892,7 +1892,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 100,
+            "triangles": 52,
             "shells": 1
           },
           {
@@ -1924,7 +1924,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
+            "triangles": 12,
             "shells": 1
           },
           {
@@ -1988,7 +1988,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 102,
+            "triangles": 54,
             "shells": 1
           },
           {
@@ -2012,7 +2012,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -2060,7 +2060,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -2092,7 +2092,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -2677,7 +2677,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 268,
+            "triangles": 196,
             "shells": 1
           },
           {
@@ -2741,7 +2741,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 100,
+            "triangles": 52,
             "shells": 1
           },
           {
@@ -2773,7 +2773,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 100,
+            "triangles": 52,
             "shells": 1
           },
           {
@@ -2829,7 +2829,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -2853,7 +2853,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 172,
+            "triangles": 124,
             "shells": 1
           },
           {
@@ -2917,7 +2917,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 156,
+            "triangles": 108,
             "shells": 1
           },
           {
@@ -2989,7 +2989,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 114,
+            "triangles": 66,
             "shells": 1
           },
           {
@@ -3013,7 +3013,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 102,
+            "triangles": 54,
             "shells": 1
           },
           {
@@ -3045,7 +3045,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 176,
+            "triangles": 128,
             "shells": 1
           },
           {
@@ -3069,7 +3069,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -3125,7 +3125,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 96,
+            "triangles": 48,
             "shells": 1
           },
           {
@@ -3173,7 +3173,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 110,
+            "triangles": 62,
             "shells": 1
           },
           {
@@ -3197,7 +3197,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 92,
+            "triangles": 44,
             "shells": 1
           },
           {
@@ -3269,7 +3269,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 94,
+            "triangles": 46,
             "shells": 1
           },
           {
@@ -3293,7 +3293,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -3341,7 +3341,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -3389,7 +3389,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 36,
             "shells": 1
           },
           {

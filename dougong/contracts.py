@@ -81,6 +81,11 @@ class JointContract:
     # receiver to exist before the inserted timber.  Keeping this explicit
     # prevents the scheduler from guessing sequence from overlap ownership.
     install_order: InstallOrder = "motion-solved"
+    # Expected total lateral clearance between a directional dou mouth and
+    # its carried member. Ordinary gong/fang fits are zero. A deliberately
+    # narrow concealed qi must declare its prescribed six-fen gap instead of
+    # teaching the validator a component-name exception.
+    expected_mouth_width_gap: float = 0.0
 
 
 @dataclass(frozen=True)

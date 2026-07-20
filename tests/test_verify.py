@@ -33,6 +33,7 @@ def test_every_canonical_set_passes_the_complete_release_audit(
         assert report.inventory["ok"]
         assert len(report.joints) == len(bs.joints)
         assert all(row["ok"] for row in report.joints)
+        assert all(row["contact_ok"] for row in report.joints)
         assert all(row["contact_dimension"] in {-1, 0, 1, 2}
                    for row in report.joints)
         assert all(row["required_contact_dimension"] in {0, 1, 2}
@@ -47,6 +48,56 @@ def test_every_canonical_set_passes_the_complete_release_audit(
         assert report.proof["solid_pairs_checked"] == len(bs.parts) * (len(bs.parts) - 1) // 2
         assert report.proof["volume_tolerance_fen3"] == 0.01
         assert report.proof["contact_tolerance_fen"] == 0.05
+
+
+def test_every_canonical_dou_mouth_has_a_passing_semantic_feature_frame(
+        canonical_sets, canonical_audits):
+    """A zero-overlap cut may never substitute for aligned mating features."""
+
+    for n, bracket_set in canonical_sets.items():
+        assert all(
+            part.component.slot_axis == "y"
+            for part in bracket_set.parts
+            if part.component.type_name == "sandou"
+        )
+        rows = [row for row in canonical_audits[n].joints
+                if row["kind"] == "dou-mouth"]
+        assert rows
+        assert len(rows) == canonical_audits[n].proof[
+            "feature_contracts_checked"
+        ]
+        for row in rows:
+            proof = row["feature_alignment"]
+            assert row["feature_ok"] and proof["ok"]
+            assert proof["axis_error_degrees"] <= 0.1
+            assert proof["centerline_offset_fen"] <= proof["tolerance_fen"]
+            assert abs(
+                proof["width_gap_fen"] - proof["expected_width_gap_fen"]
+            ) <= proof["tolerance_fen"]
+
+    # Regression for the reported eight-puzuo outer-o2 Mangong: the old
+    # perpendicular sandou mouths made the fitter invent ±26-fen bottom cuts
+    # in this member. Correct mouth frames need no such destructive relief.
+    target = next(
+        part for part in canonical_sets[8].parts
+        if part.instance_id.endswith("mangong_o2")
+    )
+    assert not [
+        row for row in target.component.notches
+        if row[1] == "bottom" and abs(abs(row[0]) - 26.0) <= 1e-6
+    ]
+
+    # Six-puzuo's special inner terminal Linggong is intentionally carried
+    # by all three blocks in its upper stack, not just the central qixin.
+    inner_ling = next(
+        part for part in canonical_sets[6].parts
+        if part.instance_id.endswith("linggong_i")
+    )
+    receivers = [
+        joint for joint in canonical_sets[6].joints
+        if joint.kind == "dou-mouth" and joint.part_id == inner_ling.instance_id
+    ]
+    assert len(receivers) == 3
 
 
 def test_room_fit_variant_passes_identical_strict_contracts(

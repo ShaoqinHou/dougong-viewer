@@ -15,6 +15,11 @@ from .component import PartInstance
 from .components import create
 from .contracts import InventoryContract, JointContract, path_points
 from .explode import DEFAULT_GAP, placements
+from .joint_features import (
+    JointFeatureError,
+    feature_validation_issues,
+    inspect_joint_features,
+)
 from .mesh import Transform, UP, Vec
 
 LUDOU_SEAT = 12.0
@@ -211,10 +216,11 @@ def _cumsum(values: list[float], sign: float = 1.0) -> list[float]:
 
 
 class _Builder:
-    def __init__(self) -> None:
+    def __init__(self, unsafe: bool = False) -> None:
         self.parts: list[PartInstance] = []
         self.joints: list[JointContract] = []
         self._joint_count = 0
+        self.unsafe = unsafe
 
     def add(self, component, suffix: str, offset: Vec, rz: float = 0.0,
             note: str = "", motion_kind: str = "lift") -> PartInstance:
@@ -230,15 +236,30 @@ class _Builder:
               *, min_area: float = 4.0, axis: int | None = 2,
               dimension: int = 2, load: bool = True,
               evidence: str = "mechanical", sources: tuple[str, ...] = (),
-              note: str = "", install_order: str | None = None) -> None:
+              note: str = "", install_order: str | None = None,
+              mouth_width_gap: float = 0.0) -> None:
         self._joint_count += 1
-        self.joints.append(JointContract(
+        contract = JointContract(
             f"joint{self._joint_count:03d}_{kind}",
             part.instance_id, mate.instance_id, kind, min_area,
             sources or ("YZF-J4-SEQUENCE",), evidence, axis,
             dimension, 0.05, load, note,
             install_order or ("mate-before-part" if load else "motion-solved"),
-        ))
+            mouth_width_gap,
+        )
+        # Fail before any collision-driven clearance pass can carve a wrong
+        # orientation into an apparently non-overlapping assembly.  Unsafe
+        # inspection retains the bad contract so the audit/viewer can expose
+        # it, but it can never become release-valid.
+        check = inspect_joint_features(
+            contract, {candidate.instance_id: candidate for candidate in self.parts}
+        )
+        issues = feature_validation_issues(contract, check)
+        if issues and not self.unsafe:
+            self._joint_count -= 1
+            details = "; ".join(issue.message for issue in issues)
+            raise JointFeatureError(details)
+        self.joints.append(contract)
 
     def _topological_steps(self, extra_edges=()) -> list[str]:
         """Assign installation steps from mechanical dependencies."""
@@ -2788,6 +2809,19 @@ def _compile_dou_clearances(B: _Builder, _remaining: int = 4) -> None:
     from .verify import _pair_overlap, part_prims, solid_component_count
 
     existing = {frozenset((j.part_id, j.mate_id)) for j in B.joints}
+    by_id = {part.instance_id: part for part in B.parts}
+    # Never let the geometric fitter turn a semantically wrong mouth into a
+    # zero-overlap false positive.  Strict builders reject these at contract
+    # declaration; unsafe diagnostic builds preserve the collision and the
+    # feature error for the audit/viewer.
+    invalid_mouth_pairs = {
+        frozenset((joint.part_id, joint.mate_id))
+        for joint in B.joints
+        if joint.kind == "dou-mouth" and
+        feature_validation_issues(
+            joint, inspect_joint_features(joint, by_id)
+        )
+    }
     changed_any = False
     dous = [p for p in B.parts if hasattr(p.component, "face_l")]
     bounds_cache = {}
@@ -2811,6 +2845,9 @@ def _compile_dou_clearances(B: _Builder, _remaining: int = 4) -> None:
         db = bounds(dou)
         for member in B.parts:
             if member is dou:
+                continue
+            if frozenset((dou.instance_id, member.instance_id)) in \
+                    invalid_mouth_pairs:
                 continue
             mc = member.component
             if getattr(mc, "source_profile_locked", False):
@@ -4749,7 +4786,7 @@ def _gong_stack(B: _Builder, lower: PartInstance, x: float, lower_z: float,
 
 def build_puzuo(params: PuzuoParams) -> BracketSet:
     p, n = params, params.puzuo
-    B = _Builder()
+    B = _Builder(unsafe=p.unsafe)
     xo = _cumsum(p.runs)
     xi = _cumsum(p.inner_runs, -1.0)
     head_base: dict[tuple[str, int], float] = {}
@@ -5133,6 +5170,21 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
         _fit_baoer(ling, carrier)
         B.joint(ling, carrier, "dou-mouth", min_area=30, axis=2,
                 sources=("YZF-J4-DOU", "YZF-J17-INVENTORY"))
+        if n == 6 and side == "i":
+            # The special inner terminal stack is emitted without a fang
+            # because its qixin *and both upper sandou* directly receive this
+            # linggong.  Declaring only the centre qixin left the two genuine
+            # end-mouth surfaces anonymous; the corrected transverse sandou
+            # frames exposed that topology omission immediately.
+            for dou in special_inner["upper_dous"]:
+                B.joint(
+                    ling, dou, "dou-mouth", min_area=20, axis=2,
+                    evidence="plate-derived",
+                    sources=("YZF-J4-DOU", "YZF-J17-INVENTORY",
+                             "YZF-PLATE-06-2"),
+                    note=("six-puzuo inner terminal linggong is carried by "
+                          "the centre qixin and both end sandou"),
+                )
         info = {"ling": ling, "z": z, "dous": []}
         if n != 6:
             for y in (-30.0, 30.0):
@@ -5191,7 +5243,10 @@ def build_puzuo(params: PuzuoParams) -> BracketSet:
                               pin_positions=()),
                        f"anqi_{side}_bay", (x, 0.0, base + SMALL_DOU_SEAT), rz=90)
             B.joint(qi, qixin, "dou-mouth", min_area=20, axis=2,
-                    sources=("YZF-J17-INVENTORY",), evidence="prescribed")
+                    sources=("YZF-J17-INVENTORY",), evidence="prescribed",
+                    mouth_width_gap=6.0,
+                    note=("the four-fen concealed qi is centred in the "
+                          "ten-fen qixin mouth; six fen total side clearance"))
 
     # Two-ended Shuaitou.  Four-puzuo retains the single inserted-ang stock;
     # the larger sets use the two physical upper/lower pieces prescribed in

@@ -217,7 +217,7 @@
   #pStatus[data-kind="ok"] { color: var(--ok); }
   .p-item { margin: 3px 0 0 10px; }
   #proofPanel { top: calc(var(--hud-h) + 10px); left: calc(var(--left-w) + 12px); width: min(620px, calc(100vw - var(--left-w) - var(--right-w) - 24px)); max-height: calc(100vh - var(--hud-h) - var(--motion-h) - 22px); overflow-y: auto; }
-  .proof-grid { display: grid; grid-template-columns: repeat(3,1fr); margin: 10px 0; border: 1px solid var(--line); }
+  .proof-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 10px 0; border: 1px solid var(--line); }
   .proof-grid div { padding: 9px; border-right: 1px solid var(--line); }
   .proof-grid div:last-child { border-right: 0; }
   .proof-grid b { display: block; font-family: Georgia, serif; font-size: 20px; font-weight: 500; }
@@ -283,6 +283,7 @@
     #explodeBtn, #play, #guide { height: 32px; padding: 4px 7px; }
     #tval { display: none; }
     #proofPanel, #param, #about { left: 8px; right: 8px; top: calc(var(--hud-h) + 8px); width: auto; max-height: calc(100vh - var(--hud-h) - var(--motion-h) - 20px); transform: none; overflow-y: auto; }
+    .proof-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
     #chainBar, #guideBar { left: 8px; right: 8px; bottom: calc(var(--motion-h) + 8px); width: auto; transform: none; }
     #eduNote { left: 8px; right: 8px; width: auto; }
   }

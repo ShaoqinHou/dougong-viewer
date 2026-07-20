@@ -102,6 +102,6 @@ Our generator first compiles reciprocal geometry, then declares every intended
 meeting, rejects undeclared contacts and overlaps, solves a reversible
 multi-segment path against seated and already parked solids, and continuously
 checks each entire segment. As an independent implementation check, the exact
-render triangles also pass Manifold CSG for all 13,378 final pairs and 17,310
+render triangles also pass Manifold CSG for all 13,378 final pairs and 17,320
 sampled interior path states; see
 [`render_mesh_audit.json`](../references/render_mesh_audit.json).

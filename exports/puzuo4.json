@@ -187,8 +187,8 @@
    {
     "part": "part009_mangong_central",
     "supporter": "part006_sandou_central_lower_-1",
-    "area": 56.0,
-    "measure": 56.0,
+    "area": 164.0,
+    "measure": 164.0,
     "contact_dimension": 2,
     "joint": "joint010_dou-mouth",
     "kind": "dou-mouth",
@@ -200,8 +200,8 @@
    {
     "part": "part009_mangong_central",
     "supporter": "part007_sandou_central_lower_+1",
-    "area": 56.0,
-    "measure": 56.0,
+    "area": 164.0,
+    "measure": 164.0,
     "contact_dimension": 2,
     "joint": "joint011_dou-mouth",
     "kind": "dou-mouth",
@@ -265,8 +265,8 @@
    {
     "part": "part015_zhutoufang_central",
     "supporter": "part012_sandou_central_upper_-1",
-    "area": 40.0,
-    "measure": 40.0,
+    "area": 140.0,
+    "measure": 140.0,
     "contact_dimension": 2,
     "joint": "joint022_dou-mouth",
     "kind": "dou-mouth",
@@ -278,8 +278,8 @@
    {
     "part": "part015_zhutoufang_central",
     "supporter": "part013_sandou_central_upper_+1",
-    "area": 40.0,
-    "measure": 40.0,
+    "area": 140.0,
+    "measure": 140.0,
     "contact_dimension": 2,
     "joint": "joint023_dou-mouth",
     "kind": "dou-mouth",
@@ -382,8 +382,8 @@
    {
     "part": "part023_timu",
     "supporter": "part020_sandou_o_ling_-30",
-    "area": 40.0,
-    "measure": 40.0,
+    "area": 140.0,
+    "measure": 140.0,
     "contact_dimension": 2,
     "joint": "joint037_dou-mouth",
     "kind": "dou-mouth",
@@ -395,8 +395,8 @@
    {
     "part": "part023_timu",
     "supporter": "part021_sandou_o_ling_30",
-    "area": 40.0,
-    "measure": 40.0,
+    "area": 140.0,
+    "measure": 140.0,
     "contact_dimension": 2,
     "joint": "joint038_dou-mouth",
     "kind": "dou-mouth",
@@ -485,8 +485,8 @@
    {
     "part": "part029_suantifang",
     "supporter": "part026_sandou_i_ling_-30",
-    "area": 40.0,
-    "measure": 40.0,
+    "area": 140.0,
+    "measure": 140.0,
     "contact_dimension": 2,
     "joint": "joint045_dou-mouth",
     "kind": "dou-mouth",
@@ -498,8 +498,8 @@
    {
     "part": "part029_suantifang",
     "supporter": "part027_sandou_i_ling_30",
-    "area": 40.0,
-    "measure": 40.0,
+    "area": 140.0,
+    "measure": 140.0,
     "contact_dimension": 2,
     "joint": "joint046_dou-mouth",
     "kind": "dou-mouth",
@@ -607,6 +607,7 @@
     "parts_checked": 34,
     "solid_pairs_checked": 561,
     "joint_contracts_checked": 87,
+    "feature_contracts_checked": 14,
     "load_joints_checked": 40,
     "motion_paths_checked": 34,
     "motion_segments_checked": 171,
@@ -1009,10 +1010,10 @@
    {
     "a": "part006_sandou_central_lower_-1",
     "b": "part009_mangong_central",
-    "area": 168.0,
+    "area": 300.0,
     "axes": {
-     "2": 56.0,
-     "1": 112.0
+     "2": 164.0,
+     "0": 136.0
     }
    },
    {
@@ -1026,10 +1027,10 @@
    {
     "a": "part007_sandou_central_lower_+1",
     "b": "part009_mangong_central",
-    "area": 168.0,
+    "area": 300.0,
     "axes": {
-     "2": 56.0,
-     "1": 112.0
+     "2": 164.0,
+     "0": 136.0
     }
    },
    {
@@ -1178,10 +1179,10 @@
    {
     "a": "part012_sandou_central_upper_-1",
     "b": "part015_zhutoufang_central",
-    "area": 120.0,
+    "area": 252.0,
     "axes": {
-     "2": 40.0,
-     "1": 80.0
+     "2": 140.0,
+     "0": 112.0
     }
    },
    {
@@ -1195,10 +1196,10 @@
    {
     "a": "part013_sandou_central_upper_+1",
     "b": "part015_zhutoufang_central",
-    "area": 120.0,
+    "area": 252.0,
     "axes": {
-     "2": 40.0,
-     "1": 80.0
+     "2": 140.0,
+     "0": 112.0
     }
    },
    {
@@ -1341,19 +1342,19 @@
    {
     "a": "part020_sandou_o_ling_-30",
     "b": "part023_timu",
-    "area": 120.0,
+    "area": 252.0,
     "axes": {
-     "2": 40.0,
-     "1": 80.0
+     "2": 140.0,
+     "0": 112.0
     }
    },
    {
     "a": "part021_sandou_o_ling_30",
     "b": "part023_timu",
-    "area": 120.0,
+    "area": 252.0,
     "axes": {
-     "2": 40.0,
-     "1": 80.0
+     "2": 140.0,
+     "0": 112.0
     }
    },
    {
@@ -1444,19 +1445,19 @@
    {
     "a": "part026_sandou_i_ling_-30",
     "b": "part029_suantifang",
-    "area": 120.0,
+    "area": 252.0,
     "axes": {
-     "2": 40.0,
-     "1": 80.0
+     "2": 140.0,
+     "0": 112.0
     }
    },
    {
     "a": "part027_sandou_i_ling_30",
     "b": "part029_suantifang",
-    "area": 120.0,
+    "area": 252.0,
     "axes": {
-     "2": 40.0,
-     "1": 80.0
+     "2": 140.0,
+     "0": 112.0
     }
    },
    {
@@ -1546,6 +1547,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part000_ludou",
+     "member": "part001_nidaogong",
+     "receiver_feature": "cross-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1569,6 +1606,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part000_ludou",
+     "member": "part002_huatouzi_huagong_1",
+     "receiver_feature": "cross-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "x",
+     "mouth_axis_world": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "member_axis_world": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1592,6 +1665,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1614,6 +1690,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1637,6 +1716,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1660,6 +1742,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1683,6 +1768,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1706,6 +1794,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1729,6 +1820,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -1743,7 +1837,7 @@
     "mate": "part006_sandou_central_lower_-1",
     "kind": "dou-mouth",
     "axis": 2,
-    "measure": 56.0,
+    "measure": 164.0,
     "unit": "fen²",
     "contact_dimension": 2,
     "required_contact_dimension": 2,
@@ -1752,6 +1846,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part006_sandou_central_lower_-1",
+     "member": "part009_mangong_central",
+     "receiver_feature": "y-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1766,7 +1896,7 @@
     "mate": "part007_sandou_central_lower_+1",
     "kind": "dou-mouth",
     "axis": 2,
-    "measure": 56.0,
+    "measure": 164.0,
     "unit": "fen²",
     "contact_dimension": 2,
     "required_contact_dimension": 2,
@@ -1775,6 +1905,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part007_sandou_central_lower_+1",
+     "member": "part009_mangong_central",
+     "receiver_feature": "y-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1798,6 +1964,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -1821,6 +1990,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -1843,6 +2015,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -1865,6 +2040,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -1887,6 +2065,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -1909,6 +2090,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -1931,6 +2115,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -1953,6 +2140,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1976,6 +2166,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -1999,6 +2192,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2013,7 +2209,7 @@
     "mate": "part012_sandou_central_upper_-1",
     "kind": "dou-mouth",
     "axis": 2,
-    "measure": 40.0,
+    "measure": 140.0,
     "unit": "fen²",
     "contact_dimension": 2,
     "required_contact_dimension": 2,
@@ -2022,6 +2218,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part012_sandou_central_upper_-1",
+     "member": "part015_zhutoufang_central",
+     "receiver_feature": "y-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2036,7 +2268,7 @@
     "mate": "part013_sandou_central_upper_+1",
     "kind": "dou-mouth",
     "axis": 2,
-    "measure": 40.0,
+    "measure": 140.0,
     "unit": "fen²",
     "contact_dimension": 2,
     "required_contact_dimension": 2,
@@ -2045,6 +2277,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part013_sandou_central_upper_+1",
+     "member": "part015_zhutoufang_central",
+     "receiver_feature": "y-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2068,6 +2336,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2091,6 +2362,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2113,6 +2387,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2135,6 +2412,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2157,6 +2437,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2179,6 +2462,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2201,6 +2487,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2223,6 +2512,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2246,6 +2538,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part005_jiaohudou_o1",
+     "member": "part019_linggong_o",
+     "receiver_feature": "cross-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "x",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2269,6 +2597,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2292,6 +2623,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2315,6 +2649,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2338,6 +2675,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part022_qixindou_o_terminal",
+     "member": "part023_timu",
+     "receiver_feature": "x-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "x",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2352,7 +2725,7 @@
     "mate": "part020_sandou_o_ling_-30",
     "kind": "dou-mouth",
     "axis": 2,
-    "measure": 40.0,
+    "measure": 140.0,
     "unit": "fen²",
     "contact_dimension": 2,
     "required_contact_dimension": 2,
@@ -2361,6 +2734,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part020_sandou_o_ling_-30",
+     "member": "part023_timu",
+     "receiver_feature": "y-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2375,7 +2784,7 @@
     "mate": "part021_sandou_o_ling_30",
     "kind": "dou-mouth",
     "axis": 2,
-    "measure": 40.0,
+    "measure": 140.0,
     "unit": "fen²",
     "contact_dimension": 2,
     "required_contact_dimension": 2,
@@ -2384,6 +2793,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part021_sandou_o_ling_30",
+     "member": "part023_timu",
+     "receiver_feature": "y-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2407,6 +2852,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2429,6 +2877,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part004_jiaohudou_i1",
+     "member": "part025_linggong_i",
+     "receiver_feature": "cross-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2452,6 +2936,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2475,6 +2962,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2498,6 +2988,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2521,6 +3014,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part028_qixindou_i_terminal",
+     "member": "part029_suantifang",
+     "receiver_feature": "x-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "x",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2535,7 +3064,7 @@
     "mate": "part026_sandou_i_ling_-30",
     "kind": "dou-mouth",
     "axis": 2,
-    "measure": 40.0,
+    "measure": 140.0,
     "unit": "fen²",
     "contact_dimension": 2,
     "required_contact_dimension": 2,
@@ -2544,6 +3073,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part026_sandou_i_ling_-30",
+     "member": "part029_suantifang",
+     "receiver_feature": "y-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2558,7 +3123,7 @@
     "mate": "part027_sandou_i_ling_30",
     "kind": "dou-mouth",
     "axis": 2,
-    "measure": 40.0,
+    "measure": 140.0,
     "unit": "fen²",
     "contact_dimension": 2,
     "required_contact_dimension": 2,
@@ -2567,6 +3132,42 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": {
+     "kind": "dou-mouth",
+     "applicable": true,
+     "ok": true,
+     "receiver": "part027_sandou_i_ling_30",
+     "member": "part029_suantifang",
+     "receiver_feature": "y-mouth",
+     "member_feature": "local-x-grain-axis",
+     "mouth_axis_local": "y",
+     "mouth_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "member_axis_world": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "axis_alignment": 1.0,
+     "axis_error_degrees": 0.0,
+     "centerline_offset_fen": 0.0,
+     "mouth_width_fen": 10.0,
+     "member_width_fen": 10.0,
+     "width_gap_fen": 0.0,
+     "expected_width_gap_fen": 0.0,
+     "tolerance_fen": 0.05,
+     "checks": {
+      "definition": true,
+      "axis": true,
+      "centerline": true,
+      "width": true
+     }
+    },
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2590,6 +3191,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2612,6 +3216,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2634,6 +3241,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2657,6 +3267,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2679,6 +3292,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2701,6 +3317,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2723,6 +3342,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2745,6 +3367,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "prescribed",
     "source_ids": [
@@ -2767,6 +3392,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "prescribed",
     "source_ids": [
@@ -2789,6 +3417,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "prescribed",
     "source_ids": [
@@ -2811,6 +3442,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "prescribed",
     "source_ids": [
@@ -2833,6 +3467,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "prescribed",
     "source_ids": [
@@ -2856,6 +3493,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "static-SAT-boundary",
     "evidence": "prescribed",
     "source_ids": [
@@ -2879,6 +3519,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "prescribed",
     "source_ids": [
@@ -2901,6 +3544,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -2923,6 +3569,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2946,6 +3595,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2970,6 +3622,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -2994,6 +3649,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3017,6 +3675,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3040,6 +3701,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3063,6 +3727,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3086,6 +3753,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3109,6 +3779,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3132,6 +3805,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3155,6 +3831,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3178,6 +3857,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3201,6 +3883,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3224,6 +3909,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3247,6 +3935,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3270,6 +3961,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3293,6 +3987,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "plate-derived",
     "source_ids": [
@@ -3316,6 +4013,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3338,6 +4038,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3360,6 +4063,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3382,6 +4088,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3404,6 +4113,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3426,6 +4138,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3448,6 +4163,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3470,6 +4188,9 @@
     "load_bearing": false,
     "install_order": "motion-solved",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3493,6 +4214,9 @@
     "load_bearing": true,
     "install_order": "mate-before-part",
     "ok": true,
+    "contact_ok": true,
+    "feature_ok": true,
+    "feature_alignment": null,
     "measure_method": "solid-face",
     "evidence": "mechanical",
     "source_ids": [
@@ -3554,6 +4278,7 @@
    "parts_checked": 34,
    "solid_pairs_checked": 561,
    "joint_contracts_checked": 87,
+   "feature_contracts_checked": 14,
    "load_joints_checked": 40,
    "motion_paths_checked": 34,
    "motion_segments_checked": 171,
@@ -9418,7 +10143,7 @@
    "name": "散斗 sandou",
    "type": "sandou",
    "hanzi": "散斗",
-   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local X, across the carried gong). [ref §2]",
+   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local Y, perpendicular to its long face). [ref §2]",
    "dims": {
     "face_l": 16,
     "face_w": 14,
@@ -9436,7 +10161,7 @@
      "ping": 2.0,
      "qi": 4.0
     },
-    "mouth": "x",
+    "mouth": "y",
     "notch_width": 10.0,
     "bottom_inset_each_side": 2.0,
     "baoer": null,
@@ -9547,8 +10272,8 @@
       6.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       6.0
      ],
      [
@@ -9557,8 +10282,8 @@
       10.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -9583,21 +10308,21 @@
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       6.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       6.0
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       10.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       10.0
      ],
@@ -9622,23 +10347,23 @@
       4.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       6.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       6.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       10.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -9662,8 +10387,8 @@
       4.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       6.0
      ],
      [
@@ -9672,8 +10397,8 @@
       6.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       10.0
      ],
      [
@@ -9689,19 +10414,24 @@
       8
      ],
      [
-      18,
-      27,
-      19
+      20,
+      22,
+      28
      ],
      [
       19,
-      21,
-      20
-     ],
-     [
-      19,
-      28,
+      29,
       21
+     ],
+     [
+      21,
+      31,
+      23
+     ],
+     [
+      22,
+      23,
+      31
      ],
      [
       8,
@@ -9739,103 +10469,98 @@
       29
      ],
      [
-      12,
-      21,
-      28
-     ],
-     [
-      12,
-      28,
-      30
-     ],
-     [
-      17,
-      26,
-      18
-     ],
-     [
       13,
-      29,
+      28,
       27
      ],
      [
-      14,
+      20,
+      23,
+      22
+     ],
+     [
+      21,
+      29,
+      31
+     ],
+     [
+      22,
+      31,
+      30
+     ],
+     [
+      27,
+      28,
+      29
+     ],
+     [
+      28,
+      30,
+      29
+     ],
+     [
+      29,
       30,
       31
      ],
      [
-      19,
-      29,
-      28
-     ],
-     [
-      28,
-      29,
-      31
-     ],
-     [
-      28,
-      31,
-      30
-     ],
-     [
-      6,
-      5,
-      4
-     ],
-     [
-      6,
       7,
-      5
-     ],
-     [
-      7,
-      21,
+      4,
       5
      ],
      [
       6,
       4,
-      22
-     ],
-     [
-      6,
-      23,
       7
      ],
      [
-      22,
-      4,
-      20
-     ],
-     [
       6,
-      22,
-      23
+      12,
+      4
      ],
      [
       7,
-      23,
-      21
+      5,
+      15
+     ],
+     [
+      6,
+      7,
+      15
      ],
      [
       15,
-      31,
-      29
+      5,
+      13
      ],
      [
-      16,
-      25,
-      17
+      6,
+      14,
+      12
      ],
      [
-      1,
-      24,
-      16
+      6,
+      15,
+      14
+     ],
+     [
+      22,
+      30,
+      28
+     ],
+     [
+      20,
+      21,
+      23
+     ],
+     [
+      20,
+      28,
+      5
      ],
      [
       3,
-      19,
+      21,
       20
      ],
      [
@@ -9869,19 +10594,14 @@
       3
      ],
      [
-      11,
-      4,
-      5
+      3,
+      5,
+      4
      ],
      [
       3,
       20,
-      4
-     ],
-     [
-      12,
-      5,
-      21
+      5
      ],
      [
       0,
@@ -9920,43 +10640,23 @@
      ],
      [
       11,
-      13,
+      12,
       27
      ],
      [
-      5,
+      4,
       12,
       11
      ],
      [
-      11,
+      28,
+      13,
+      5
+     ],
+     [
+      27,
       12,
       13
-     ],
-     [
-      12,
-      14,
-      13
-     ],
-     [
-      13,
-      14,
-      15
-     ],
-     [
-      13,
-      15,
-      29
-     ],
-     [
-      12,
-      30,
-      14
-     ],
-     [
-      14,
-      31,
-      15
      ],
      [
       0,
@@ -9974,14 +10674,39 @@
       19
      ],
      [
-      23,
-      20,
+      3,
+      19,
       21
      ],
      [
-      22,
-      20,
-      23
+      1,
+      24,
+      16
+     ],
+     [
+      16,
+      25,
+      17
+     ],
+     [
+      17,
+      26,
+      18
+     ],
+     [
+      18,
+      27,
+      19
+     ],
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      14,
+      15,
+      13
      ]
     ]
    }
@@ -11340,7 +12065,7 @@
    "name": "散斗 sandou",
    "type": "sandou",
    "hanzi": "散斗",
-   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local X, across the carried gong). [ref §2]",
+   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local Y, perpendicular to its long face). [ref §2]",
    "dims": {
     "face_l": 16,
     "face_w": 14,
@@ -11358,7 +12083,7 @@
      "ping": 2.0,
      "qi": 4.0
     },
-    "mouth": "x",
+    "mouth": "y",
     "notch_width": 10.0,
     "bottom_inset_each_side": 2.0,
     "baoer": null,
@@ -11469,8 +12194,8 @@
       6.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       6.0
      ],
      [
@@ -11479,8 +12204,8 @@
       10.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -11505,21 +12230,21 @@
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       6.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       6.0
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       10.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       10.0
      ],
@@ -11544,23 +12269,23 @@
       4.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       6.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       6.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       10.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -11584,8 +12309,8 @@
       4.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       6.0
      ],
      [
@@ -11594,8 +12319,8 @@
       6.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       10.0
      ],
      [
@@ -11611,19 +12336,24 @@
       8
      ],
      [
-      18,
-      27,
-      19
+      20,
+      22,
+      28
      ],
      [
       19,
-      21,
-      20
-     ],
-     [
-      19,
-      28,
+      29,
       21
+     ],
+     [
+      21,
+      31,
+      23
+     ],
+     [
+      22,
+      23,
+      31
      ],
      [
       8,
@@ -11661,103 +12391,98 @@
       29
      ],
      [
-      12,
-      21,
-      28
-     ],
-     [
-      12,
-      28,
-      30
-     ],
-     [
-      17,
-      26,
-      18
-     ],
-     [
       13,
-      29,
+      28,
       27
      ],
      [
-      14,
+      20,
+      23,
+      22
+     ],
+     [
+      21,
+      29,
+      31
+     ],
+     [
+      22,
+      31,
+      30
+     ],
+     [
+      27,
+      28,
+      29
+     ],
+     [
+      28,
+      30,
+      29
+     ],
+     [
+      29,
       30,
       31
      ],
      [
-      19,
-      29,
-      28
-     ],
-     [
-      28,
-      29,
-      31
-     ],
-     [
-      28,
-      31,
-      30
-     ],
-     [
-      6,
-      5,
-      4
-     ],
-     [
-      6,
       7,
-      5
-     ],
-     [
-      7,
-      21,
+      4,
       5
      ],
      [
       6,
       4,
-      22
-     ],
-     [
-      6,
-      23,
       7
      ],
      [
-      22,
-      4,
-      20
-     ],
-     [
       6,
-      22,
-      23
+      12,
+      4
      ],
      [
       7,
-      23,
-      21
+      5,
+      15
+     ],
+     [
+      6,
+      7,
+      15
      ],
      [
       15,
-      31,
-      29
+      5,
+      13
      ],
      [
-      16,
-      25,
-      17
+      6,
+      14,
+      12
      ],
      [
-      1,
-      24,
-      16
+      6,
+      15,
+      14
+     ],
+     [
+      22,
+      30,
+      28
+     ],
+     [
+      20,
+      21,
+      23
+     ],
+     [
+      20,
+      28,
+      5
      ],
      [
       3,
-      19,
+      21,
       20
      ],
      [
@@ -11791,19 +12516,14 @@
       3
      ],
      [
-      11,
-      4,
-      5
+      3,
+      5,
+      4
      ],
      [
       3,
       20,
-      4
-     ],
-     [
-      12,
-      5,
-      21
+      5
      ],
      [
       0,
@@ -11842,43 +12562,23 @@
      ],
      [
       11,
-      13,
+      12,
       27
      ],
      [
-      5,
+      4,
       12,
       11
      ],
      [
-      11,
+      28,
+      13,
+      5
+     ],
+     [
+      27,
       12,
       13
-     ],
-     [
-      12,
-      14,
-      13
-     ],
-     [
-      13,
-      14,
-      15
-     ],
-     [
-      13,
-      15,
-      29
-     ],
-     [
-      12,
-      30,
-      14
-     ],
-     [
-      14,
-      31,
-      15
      ],
      [
       0,
@@ -11896,14 +12596,39 @@
       19
      ],
      [
-      23,
-      20,
+      3,
+      19,
       21
      ],
      [
-      22,
-      20,
-      23
+      1,
+      24,
+      16
+     ],
+     [
+      16,
+      25,
+      17
+     ],
+     [
+      17,
+      26,
+      18
+     ],
+     [
+      18,
+      27,
+      19
+     ],
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      14,
+      15,
+      13
      ]
     ]
    }
@@ -12307,18 +13032,6 @@
     ],
     "notches": [
      [
-      -26.0,
-      "bottom",
-      14.0,
-      4.0
-     ],
-     [
-      26.0,
-      "bottom",
-      14.0,
-      4.0
-     ],
-     [
       0.0,
       "top",
       10.0,
@@ -12500,17 +13213,7 @@
       0.0
      ],
      [
-      -33.0,
-      -5.0,
-      0.0
-     ],
-     [
-      -33.0,
-      -5.0,
-      4.0
-     ],
-     [
-      -19.0,
+      -22.0,
       -5.0,
       0.0
      ],
@@ -12580,16 +13283,6 @@
       1.7999999523162842
      ],
      [
-      -22.0,
-      -5.0,
-      4.0
-     ],
-     [
-      -19.0,
-      -5.0,
-      4.0
-     ],
-     [
       -12.0,
       -5.0,
       4.0
@@ -12640,27 +13333,12 @@
       15.0
      ],
      [
-      -33.0,
-      -5.0,
-      15.0
-     ],
-     [
       -22.0,
       -5.0,
       11.0
      ],
      [
-      -19.0,
-      -5.0,
-      11.0
-     ],
-     [
       -22.0,
-      -5.0,
-      15.0
-     ],
-     [
-      -19.0,
       -5.0,
       15.0
      ],
@@ -12690,22 +13368,12 @@
       11.0
      ],
      [
-      -19.0,
-      -1.0,
-      11.0
-     ],
-     [
       -18.0,
       -1.0,
       11.0
      ],
      [
       -22.0,
-      -1.0,
-      15.0
-     ],
-     [
-      -19.0,
       -1.0,
       15.0
      ],
@@ -12718,16 +13386,6 @@
       -46.0,
       5.0,
       0.0
-     ],
-     [
-      -33.0,
-      5.0,
-      0.0
-     ],
-     [
-      -33.0,
-      5.0,
-      4.0
      ],
      [
       -12.0,
@@ -12770,7 +13428,7 @@
       4.0
      ],
      [
-      -19.0,
+      -22.0,
       5.0,
       0.0
      ],
@@ -12800,16 +13458,6 @@
       0.0
      ],
      [
-      -22.0,
-      5.0,
-      4.0
-     ],
-     [
-      -19.0,
-      5.0,
-      4.0
-     ],
-     [
       -12.0,
       5.0,
       4.0
@@ -12820,17 +13468,7 @@
       15.0
      ],
      [
-      -33.0,
-      5.0,
-      15.0
-     ],
-     [
       -22.0,
-      1.0,
-      11.0
-     ],
-     [
-      -19.0,
       1.0,
       11.0
      ],
@@ -12841,11 +13479,6 @@
      ],
      [
       -22.0,
-      1.0,
-      15.0
-     ],
-     [
-      -19.0,
       1.0,
       15.0
      ],
@@ -12870,17 +13503,7 @@
       11.0
      ],
      [
-      -19.0,
-      5.0,
-      11.0
-     ],
-     [
       -22.0,
-      5.0,
-      15.0
-     ],
-     [
-      -19.0,
       5.0,
       15.0
      ],
@@ -12980,69 +13603,54 @@
       0.0
      ],
      [
-      19.0,
-      -5.0,
-      0.0
-     ],
-     [
-      8.0,
-      -5.0,
-      4.0
-     ],
-     [
-      19.0,
-      -5.0,
-      4.0
-     ],
-     [
       22.0,
       -5.0,
-      4.0
-     ],
-     [
-      3.0,
-      -0.009999999776482582,
-      0.0
-     ],
-     [
-      5.0,
-      -0.009999999776482582,
-      0.0
-     ],
-     [
-      3.0,
-      -0.009999999776482582,
-      1.7999999523162842
-     ],
-     [
-      5.0,
-      -0.009999999776482582,
-      1.7999999523162842
-     ],
-     [
-      8.0,
-      -1.0,
-      0.0
-     ],
-     [
-      12.0,
-      -1.0,
       0.0
      ],
      [
       8.0,
-      -1.0,
-      4.0
-     ],
-     [
-      12.0,
-      -1.0,
-      4.0
-     ],
-     [
-      33.0,
       -5.0,
+      4.0
+     ],
+     [
+      3.0,
+      -0.009999999776482582,
       0.0
+     ],
+     [
+      5.0,
+      -0.009999999776482582,
+      0.0
+     ],
+     [
+      3.0,
+      -0.009999999776482582,
+      1.7999999523162842
+     ],
+     [
+      5.0,
+      -0.009999999776482582,
+      1.7999999523162842
+     ],
+     [
+      8.0,
+      -1.0,
+      0.0
+     ],
+     [
+      12.0,
+      -1.0,
+      0.0
+     ],
+     [
+      8.0,
+      -1.0,
+      4.0
+     ],
+     [
+      12.0,
+      -1.0,
+      4.0
      ],
      [
       46.0,
@@ -13050,17 +13658,7 @@
       0.0
      ],
      [
-      33.0,
-      -5.0,
-      4.0
-     ],
-     [
       18.0,
-      -5.0,
-      11.0
-     ],
-     [
-      19.0,
       -5.0,
       11.0
      ],
@@ -13085,22 +13683,12 @@
       15.0
      ],
      [
-      19.0,
-      -5.0,
-      15.0
-     ],
-     [
       22.0,
       -5.0,
       15.0
      ],
      [
       18.0,
-      -1.0,
-      11.0
-     ],
-     [
-      19.0,
       -1.0,
       11.0
      ],
@@ -13115,18 +13703,8 @@
       15.0
      ],
      [
-      19.0,
-      -1.0,
-      15.0
-     ],
-     [
       22.0,
       -1.0,
-      15.0
-     ],
-     [
-      33.0,
-      -5.0,
       15.0
      ],
      [
@@ -13195,7 +13773,7 @@
       0.0
      ],
      [
-      19.0,
+      22.0,
       5.0,
       0.0
      ],
@@ -13205,37 +13783,12 @@
       4.0
      ],
      [
-      19.0,
-      5.0,
-      4.0
-     ],
-     [
-      22.0,
-      5.0,
-      4.0
-     ],
-     [
-      33.0,
-      5.0,
-      0.0
-     ],
-     [
       46.0,
       5.0,
       0.0
      ],
      [
-      33.0,
-      5.0,
-      4.0
-     ],
-     [
       18.0,
-      1.0,
-      11.0
-     ],
-     [
-      19.0,
       1.0,
       11.0
      ],
@@ -13260,22 +13813,12 @@
       15.0
      ],
      [
-      19.0,
-      1.0,
-      15.0
-     ],
-     [
       22.0,
       1.0,
       15.0
      ],
      [
       18.0,
-      5.0,
-      11.0
-     ],
-     [
-      19.0,
       5.0,
       11.0
      ],
@@ -13310,17 +13853,7 @@
       15.0
      ],
      [
-      19.0,
-      5.0,
-      15.0
-     ],
-     [
       22.0,
-      5.0,
-      15.0
-     ],
-     [
-      33.0,
       5.0,
       15.0
      ],
@@ -13334,1127 +13867,832 @@
      [
       0,
       1,
-      2
+      25
      ],
      [
-      99,
-      100,
-      119
-     ],
-     [
-      95,
-      112,
-      117
-     ],
-     [
-      87,
-      114,
-      151
-     ],
-     [
-      87,
-      115,
-      114
-     ],
-     [
-      100,
-      146,
-      111
-     ],
-     [
-      99,
-      143,
-      100
-     ],
-     [
-      107,
-      134,
-      108
-     ],
-     [
-      104,
-      151,
-      130
-     ],
-     [
-      91,
-      151,
-      104
-     ],
-     [
-      106,
-      108,
-      134
-     ],
-     [
-      95,
-      106,
-      139
-     ],
-     [
-      97,
-      140,
-      99
-     ],
-     [
-      96,
-      140,
-      97
-     ],
-     [
-      95,
-      139,
-      96
-     ],
-     [
-      105,
-      133,
-      107
-     ],
-     [
-      106,
-      107,
-      108
-     ],
-     [
-      105,
-      107,
-      106
-     ],
-     [
-      95,
-      117,
-      116
-     ],
-     [
-      104,
-      130,
-      129
-     ],
-     [
-      99,
-      119,
-      113
-     ],
-     [
-      112,
-      113,
-      118
-     ],
-     [
-      122,
-      124,
-      125
-     ],
-     [
-      121,
-      123,
-      124
-     ],
-     [
-      122,
-      125,
-      149
-     ],
-     [
-      121,
-      124,
-      122
-     ],
-     [
-      120,
-      123,
-      121
-     ],
-     [
-      118,
-      125,
-      124
-     ],
-     [
-      117,
-      124,
-      123
-     ],
-     [
-      116,
-      123,
-      152
-     ],
-     [
-      115,
-      116,
-      161
-     ],
-     [
-      114,
-      115,
-      160
-     ],
-     [
-      121,
-      122,
-      148
-     ],
-     [
-      120,
-      121,
-      147
-     ],
-     [
-      118,
-      119,
-      125
-     ],
-     [
-      117,
-      118,
-      124
-     ],
-     [
-      116,
-      117,
-      123
-     ],
-     [
-      113,
-      119,
-      118
-     ],
-     [
-      112,
-      118,
-      117
-     ],
-     [
-      98,
-      116,
-      115
-     ],
-     [
-      120,
-      152,
-      123
-     ],
-     [
-      103,
-      104,
-      129
-     ],
-     [
-      103,
-      129,
-      52
-     ],
-     [
-      85,
-      105,
-      92
-     ],
-     [
-      89,
-      91,
-      104
-     ],
-     [
-      90,
-      94,
-      16
-     ],
-     [
-      88,
-      93,
-      94
-     ],
-     [
-      85,
-      92,
-      98
-     ],
-     [
-      88,
-      94,
-      90
-     ],
-     [
-      88,
-      90,
-      91
-     ],
-     [
-      90,
-      87,
-      91
-     ],
-     [
-      86,
-      90,
-      16
-     ],
-     [
-      88,
-      91,
-      89
-     ],
-     [
-      84,
-      88,
-      89
-     ],
-     [
-      8,
-      93,
-      88
-     ],
-     [
-      86,
-      87,
-      90
-     ],
-     [
-      86,
-      85,
-      87
-     ],
-     [
-      10,
-      84,
-      86
-     ],
-     [
-      84,
-      89,
-      85
-     ],
-     [
-      84,
-      85,
-      86
-     ],
-     [
-      92,
-      106,
-      95
-     ],
-     [
-      103,
-      102,
-      104
-     ],
-     [
-      96,
-      97,
-      99
-     ],
-     [
-      85,
-      115,
-      87
-     ],
-     [
-      101,
-      102,
-      103
-     ],
-     [
-      101,
-      128,
-      102
-     ],
-     [
-      94,
-      103,
-      52
-     ],
-     [
-      93,
-      101,
-      103
-     ],
-     [
-      15,
-      128,
-      101
-     ],
-     [
-      85,
-      89,
-      137
-     ],
-     [
-      85,
-      131,
-      105
-     ],
-     [
-      92,
-      105,
-      106
-     ],
-     [
-      89,
-      104,
-      102
-     ],
-     [
-      93,
-      103,
-      94
-     ],
-     [
-      15,
-      101,
-      93
-     ],
-     [
-      96,
-      113,
-      112
-     ],
-     [
-      96,
-      99,
-      113
-     ],
-     [
-      87,
-      151,
-      91
-     ],
-     [
-      92,
-      116,
-      98
-     ],
-     [
-      85,
-      98,
-      115
-     ],
-     [
-      92,
-      95,
-      116
-     ],
-     [
-      95,
-      96,
-      112
-     ],
-     [
-      100,
-      111,
-      126
-     ],
-     [
-      100,
-      126,
-      119
-     ],
-     [
-      119,
-      126,
-      165
-     ],
-     [
-      152,
-      163,
-      162
-     ],
-     [
-      141,
-      159,
-      160
-     ],
-     [
-      151,
-      159,
-      158
-     ],
-     [
-      151,
-      158,
-      157
-     ],
-     [
-      150,
-      157,
-      81
-     ],
-     [
-      143,
-      156,
-      163
-     ],
-     [
-      142,
-      155,
-      156
-     ],
-     [
-      139,
-      161,
-      155
-     ],
-     [
-      138,
-      160,
-      161
-     ],
-     [
-      137,
-      158,
-      159
-     ],
-     [
-      135,
-      157,
-      158
-     ],
-     [
-      153,
-      154,
-      164
-     ],
-     [
-      152,
-      153,
-      163
-     ],
-     [
-      116,
-      162,
-      161
-     ],
-     [
-      148,
-      154,
-      153
-     ],
-     [
-      147,
-      153,
-      152
-     ],
-     [
-      125,
-      154,
-      149
-     ],
-     [
-      153,
-      164,
-      163
-     ],
-     [
-      116,
-      152,
-      162
-     ],
-     [
-      143,
-      163,
-      164
-     ],
-     [
-      161,
-      162,
-      155
-     ],
-     [
-      145,
-      146,
-      165
-     ],
-     [
-      144,
-      146,
-      145
-     ],
-     [
-      110,
-      145,
-      166
-     ],
-     [
-      109,
-      144,
-      145
-     ],
-     [
-      144,
-      111,
-      146
-     ],
-     [
-      127,
-      166,
-      126
-     ],
-     [
-      110,
-      166,
-      127
-     ],
-     [
-      127,
-      126,
-      111
-     ],
-     [
-      109,
-      145,
-      110
-     ],
-     [
-      109,
-      111,
-      144
-     ],
-     [
-      109,
-      127,
-      111
-     ],
-     [
-      109,
-      110,
-      127
-     ],
-     [
-      146,
-      164,
-      165
-     ],
-     [
-      154,
-      165,
-      164
-     ],
-     [
-      143,
-      164,
-      146
-     ],
-     [
-      125,
-      165,
-      154
-     ],
-     [
-      156,
-      162,
-      163
-     ],
-     [
-      155,
-      162,
-      156
-     ],
-     [
-      148,
-      149,
-      154
-     ],
-     [
-      147,
-      148,
-      153
-     ],
-     [
-      120,
-      147,
-      152
-     ],
-     [
-      99,
-      142,
-      143
-     ],
-     [
-      107,
-      133,
-      134
-     ],
-     [
-      129,
-      130,
-      151
-     ],
-     [
-      52,
-      129,
-      150
-     ],
-     [
-      99,
-      140,
-      142
-     ],
-     [
-      96,
-      139,
-      140
-     ],
-     [
-      106,
-      132,
-      139
-     ],
-     [
-      106,
-      134,
-      132
-     ],
-     [
-      131,
-      138,
-      132
-     ],
-     [
-      102,
-      128,
-      136
-     ],
-     [
-      50,
-      135,
-      128
-     ],
-     [
-      131,
-      134,
-      133
-     ],
-     [
-      131,
-      132,
-      134
-     ],
-     [
-      105,
-      131,
-      133
-     ],
-     [
-      85,
-      137,
-      131
-     ],
-     [
-      89,
-      102,
-      137
-     ],
-     [
-      119,
-      165,
-      125
-     ],
-     [
-      128,
-      135,
-      136
-     ],
-     [
-      102,
-      136,
-      137
-     ],
-     [
-      131,
-      137,
-      138
-     ],
-     [
-      137,
-      141,
-      138
-     ],
-     [
-      115,
-      161,
-      160
-     ],
-     [
-      114,
-      160,
-      159
-     ],
-     [
-      150,
-      151,
-      157
-     ],
-     [
-      114,
-      159,
-      151
-     ],
-     [
-      122,
-      149,
-      148
-     ],
-     [
-      121,
-      148,
-      147
-     ],
-     [
-      129,
-      151,
-      150
-     ],
-     [
-      100,
-      143,
-      146
-     ],
-     [
-      8,
-      88,
-      84
-     ],
-     [
-      142,
-      156,
-      143
-     ],
-     [
-      138,
-      161,
-      139
-     ],
-     [
-      138,
-      141,
-      160
-     ],
-     [
-      137,
-      159,
-      141
-     ],
-     [
-      136,
-      158,
-      137
-     ],
-     [
-      135,
-      158,
-      136
-     ],
-     [
-      60,
-      157,
-      135
-     ],
-     [
-      139,
-      155,
-      140
-     ],
-     [
-      132,
-      138,
-      139
-     ],
-     [
-      140,
-      155,
-      142
-     ],
-     [
-      82,
+      76,
       83,
-      80
-     ],
-     [
-      72,
-      80,
-      83
-     ],
-     [
-      73,
-      81,
-      80
-     ],
-     [
-      17,
-      62,
-      18
-     ],
-     [
-      21,
-      27,
-      54
-     ],
-     [
-      21,
-      26,
-      27
-     ],
-     [
-      25,
-      52,
-      51
-     ],
-     [
-      24,
-      25,
-      51
-     ],
-     [
-      23,
-      25,
-      24
-     ],
-     [
-      23,
-      50,
-      128
-     ],
-     [
-      22,
-      23,
-      24
-     ],
-     [
-      22,
-      50,
-      23
-     ],
-     [
-      22,
-      49,
-      50
-     ],
-     [
-      94,
-      52,
-      25
-     ],
-     [
-      15,
-      23,
-      128
-     ],
-     [
-      15,
-      25,
-      23
-     ],
-     [
-      6,
-      21,
-      59
-     ],
-     [
-      20,
-      26,
-      21
-     ],
-     [
-      11,
-      22,
-      24
-     ],
-     [
-      16,
-      94,
-      25
-     ],
-     [
-      11,
-      24,
-      72
-     ],
-     [
-      15,
-      16,
-      25
-     ],
-     [
-      26,
-      54,
-      27
-     ],
-     [
-      0,
-      29,
-      28
-     ],
-     [
-      38,
-      39,
-      66
-     ],
-     [
-      19,
-      36,
-      35
-     ],
-     [
-      33,
-      34,
-      43
-     ],
-     [
-      32,
-      33,
-      42
-     ],
-     [
-      31,
-      34,
-      33
-     ],
-     [
-      30,
-      33,
-      32
-     ],
-     [
-      30,
-      31,
-      33
-     ],
-     [
-      13,
-      72,
-      37
-     ],
-     [
-      6,
-      37,
-      36
-     ],
-     [
-      4,
-      35,
-      34
-     ],
-     [
-      18,
-      34,
-      31
-     ],
-     [
-      17,
-      31,
-      30
-     ],
-     [
-      29,
-      41,
-      69
-     ],
-     [
-      28,
-      29,
-      65
-     ],
-     [
-      29,
-      32,
       41
      ],
      [
-      2,
-      32,
-      29
+      81,
+      101,
+      82
      ],
      [
-      2,
-      30,
-      32
+      81,
+      82,
+      83
      ],
      [
-      24,
-      51,
+      83,
+      102,
+      41
+     ],
+     [
+      83,
+      82,
+      84
+     ],
+     [
+      83,
+      84,
+      102
+     ],
+     [
+      84,
+      103,
+      102
+     ],
+     [
+      85,
+      87,
+      86
+     ],
+     [
+      86,
+      87,
+      88
+     ],
+     [
+      85,
+      106,
+      87
+     ],
+     [
+      77,
+      112,
+      78
+     ],
+     [
+      78,
+      113,
+      79
+     ],
+     [
+      77,
+      86,
+      112
+     ],
+     [
+      86,
+      88,
+      107
+     ],
+     [
+      73,
+      119,
+      84
+     ],
+     [
+      84,
+      119,
+      103
+     ],
+     [
+      87,
+      107,
+      88
+     ],
+     [
+      69,
+      92,
+      91
+     ],
+     [
+      69,
+      91,
+      119
+     ],
+     [
+      77,
+      90,
+      94
+     ],
+     [
+      78,
+      95,
+      90
+     ],
+     [
+      77,
+      94,
+      93
+     ],
+     [
+      80,
+      93,
+      92
+     ],
+     [
+      90,
+      95,
+      94
+     ],
+     [
+      93,
+      94,
+      98
+     ],
+     [
+      94,
+      95,
+      99
+     ],
+     [
+      96,
+      97,
+      116
+     ],
+     [
+      91,
+      92,
+      126
+     ],
+     [
+      92,
+      93,
+      127
+     ],
+     [
+      75,
+      81,
+      83
+     ],
+     [
+      93,
+      98,
+      120
+     ],
+     [
+      13,
+      101,
+      81
+     ],
+     [
+      67,
+      104,
+      85
+     ],
+     [
+      66,
+      67,
+      68
+     ],
+     [
+      66,
+      71,
+      67
+     ],
+     [
+      8,
+      66,
+      68
+     ],
+     [
+      68,
+      67,
+      69
+     ],
+     [
+      68,
+      69,
       72
      ],
      [
       6,
-      49,
-      22
+      75,
+      70
      ],
      [
-      5,
+      66,
+      70,
+      71
+     ],
+     [
+      70,
+      73,
+      71
+     ],
+     [
+      68,
+      72,
+      14
+     ],
+     [
+      72,
+      69,
+      73
+     ],
+     [
+      70,
+      72,
+      73
+     ],
+     [
+      70,
+      76,
+      72
+     ],
+     [
+      67,
+      74,
+      80
+     ],
+     [
+      70,
+      75,
+      76
+     ],
+     [
+      72,
+      76,
+      14
+     ],
+     [
+      71,
+      73,
+      84
+     ],
+     [
+      67,
+      85,
+      74
+     ],
+     [
+      74,
+      86,
+      77
+     ],
+     [
+      77,
+      78,
+      90
+     ],
+     [
+      67,
+      92,
+      69
+     ],
+     [
+      74,
+      77,
+      93
+     ],
+     [
+      67,
+      80,
+      92
+     ],
+     [
+      74,
+      93,
+      80
+     ],
+     [
+      69,
+      119,
+      73
+     ],
+     [
+      78,
+      79,
+      95
+     ],
+     [
+      13,
+      81,
+      75
+     ],
+     [
+      75,
+      83,
+      76
+     ],
+     [
+      71,
+      84,
+      82
+     ],
+     [
+      74,
+      85,
+      86
+     ],
+     [
+      67,
+      71,
+      110
+     ],
+     [
+      94,
+      99,
+      98
+     ],
+     [
+      96,
+      98,
+      97
+     ],
+     [
+      98,
+      99,
+      97
+     ],
+     [
+      116,
+      117,
+      121
+     ],
+     [
+      93,
+      120,
+      128
+     ],
+     [
+      116,
+      121,
+      120
+     ],
+     [
+      93,
+      128,
+      127
+     ],
+     [
+      120,
+      121,
+      129
+     ],
+     [
+      108,
+      123,
+      124
+     ],
+     [
+      110,
+      124,
+      125
+     ],
+     [
+      111,
+      126,
+      127
+     ],
+     [
+      112,
+      127,
+      122
+     ],
+     [
+      122,
+      128,
+      113
+     ],
+     [
+      113,
+      128,
+      129
+     ],
+     [
+      118,
+      123,
+      63
+     ],
+     [
+      123,
+      119,
+      124
+     ],
+     [
+      119,
+      125,
+      124
+     ],
+     [
+      114,
+      125,
+      126
+     ],
+     [
+      120,
+      129,
+      128
+     ],
+     [
+      122,
+      127,
+      128
+     ],
+     [
+      89,
+      100,
+      79
+     ],
+     [
+      89,
+      79,
+      115
+     ],
+     [
+      97,
+      99,
+      117
+     ],
+     [
+      100,
+      95,
+      79
+     ],
+     [
+      89,
+      130,
+      100
+     ],
+     [
+      130,
+      99,
+      95
+     ],
+     [
+      100,
+      130,
+      95
+     ],
+     [
+      115,
+      79,
+      113
+     ],
+     [
+      89,
+      115,
+      130
+     ],
+     [
+      115,
+      113,
+      129
+     ],
+     [
+      117,
+      99,
+      121
+     ],
+     [
+      130,
+      121,
+      99
+     ],
+     [
+      96,
+      116,
+      120
+     ],
+     [
+      92,
+      127,
+      126
+     ],
+     [
+      91,
+      126,
+      125
+     ],
+     [
+      118,
+      119,
+      123
+     ],
+     [
+      96,
+      120,
+      98
+     ],
+     [
+      71,
+      82,
+      110
+     ],
+     [
+      67,
+      110,
+      104
+     ],
+     [
+      85,
+      104,
+      106
+     ],
+     [
+      104,
+      105,
+      107
+     ],
+     [
+      104,
+      107,
+      106
+     ],
+     [
+      39,
+      108,
+      101
+     ],
+     [
+      82,
+      101,
+      109
+     ],
+     [
+      104,
+      111,
+      105
+     ],
+     [
+      86,
+      107,
+      105
+     ],
+     [
+      86,
+      105,
+      112
+     ],
+     [
+      78,
+      112,
+      113
+     ],
+     [
+      41,
+      102,
+      118
+     ],
+     [
+      102,
+      103,
+      119
+     ],
+     [
+      6,
+      70,
+      66
+     ],
+     [
+      87,
+      106,
+      107
+     ],
+     [
+      82,
+      109,
+      110
+     ],
+     [
+      104,
+      110,
+      111
+     ],
+     [
+      110,
+      114,
+      111
+     ],
+     [
+      105,
+      111,
+      112
+     ],
+     [
+      112,
+      122,
+      113
+     ],
+     [
+      49,
+      123,
+      108
+     ],
+     [
+      108,
+      124,
+      109
+     ],
+     [
+      109,
+      124,
+      110
+     ],
+     [
+      110,
+      125,
+      114
+     ],
+     [
+      111,
+      114,
+      126
+     ],
+     [
+      111,
+      127,
+      112
+     ],
+     [
+      102,
+      119,
+      118
+     ],
+     [
+      116,
+      97,
+      117
+     ],
+     [
+      91,
+      125,
+      119
+     ],
+     [
+      101,
+      108,
+      109
+     ],
+     [
+      62,
+      64,
+      65
+     ],
+     [
+      56,
+      62,
+      65
+     ],
+     [
+      57,
+      63,
+      62
+     ],
+     [
+      4,
+      38,
+      18
+     ],
+     [
+      13,
+      14,
+      21
+     ],
+     [
+      14,
+      76,
+      21
+     ],
+     [
+      9,
+      18,
+      20
+     ],
+     [
+      16,
+      22,
+      17
+     ],
+     [
+      4,
+      17,
+      48
+     ],
+     [
+      13,
+      21,
+      19
+     ],
+     [
+      13,
+      19,
+      101
+     ],
+     [
+      76,
+      41,
+      21
+     ],
+     [
+      18,
+      38,
+      39
+     ],
+     [
+      18,
+      39,
+      19
+     ],
+     [
+      18,
+      19,
+      20
+     ],
+     [
+      19,
+      39,
+      101
+     ],
+     [
       20,
+      19,
       21
      ],
      [
       20,
-      53,
-      26
+      21,
+      40
      ],
      [
-      7,
-      11,
-      12
+      21,
+      41,
+      40
      ],
      [
-      10,
-      86,
-      14
+      17,
+      22,
+      23
+     ],
+     [
+      17,
+      23,
+      43
      ],
      [
       9,
-      10,
-      13
-     ],
-     [
-      8,
-      10,
-      9
-     ],
-     [
-      8,
-      84,
-      10
-     ],
-     [
-      7,
-      12,
-      8
-     ],
-     [
-      7,
-      8,
-      9
-     ],
-     [
-      6,
-      11,
-      7
-     ],
-     [
-      6,
-      7,
-      9
-     ],
-     [
-      4,
       20,
-      5
+      56
      ],
      [
-      4,
-      5,
-      19
+      22,
+      43,
+      23
      ],
      [
-      2,
-      61,
-      17
+      20,
+      40,
+      56
      ],
      [
       0,
+      26,
+      24
+     ],
+     [
+      0,
+      25,
+      26
+     ],
+     [
+      24,
+      26,
+      33
+     ],
+     [
+      24,
+      33,
+      54
+     ],
+     [
+      1,
+      27,
+      25
+     ],
+     [
+      2,
       28,
-      44
+      27
+     ],
+     [
+      4,
+      30,
+      29
+     ],
+     [
+      11,
+      56,
+      30
+     ],
+     [
+      3,
+      16,
+      17
+     ],
+     [
+      16,
+      42,
+      22
+     ],
+     [
+      2,
+      36,
+      16
      ],
      [
       1,
@@ -14463,28 +14701,108 @@
      ],
      [
       0,
-      45,
+      44,
       1
      ],
      [
-      2,
-      17,
-      30
-     ],
-     [
       0,
-      2,
-      29
+      24,
+      35
      ],
      [
-      11,
-      14,
-      12
+      2,
+      3,
+      15
+     ],
+     [
+      2,
+      16,
+      3
+     ],
+     [
+      4,
+      5,
+      7
+     ],
+     [
+      4,
+      9,
+      5
+     ],
+     [
+      5,
+      6,
+      7
+     ],
+     [
+      5,
+      10,
+      6
+     ],
+     [
+      6,
+      66,
+      8
+     ],
+     [
+      7,
+      6,
+      8
+     ],
+     [
+      7,
+      8,
+      11
      ],
      [
       8,
+      68,
+      12
+     ],
+     [
+      5,
+      9,
+      10
+     ],
+     [
+      9,
       12,
-      93
+      10
+     ],
+     [
+      25,
+      27,
+      26
+     ],
+     [
+      6,
+      10,
+      75
+     ],
+     [
+      9,
+      11,
+      12
+     ],
+     [
+      10,
+      12,
+      14
+     ],
+     [
+      12,
+      68,
+      14
+     ],
+     [
+      3,
+      17,
+      4
+     ],
+     [
+      4,
+      18,
+      9
      ],
      [
       10,
@@ -14492,359 +14810,304 @@
       13
      ],
      [
-      11,
+      10,
       13,
-      14
+      75
      ],
      [
-      4,
-      47,
-      20
+      1,
+      2,
+      27
      ],
      [
-      3,
-      18,
-      55
-     ],
-     [
-      3,
-      56,
-      4
-     ],
-     [
-      11,
-      72,
-      13
-     ],
-     [
-      9,
-      13,
-      37
-     ],
-     [
-      5,
-      36,
-      19
-     ],
-     [
-      6,
-      9,
-      37
-     ],
-     [
-      5,
-      6,
-      36
-     ],
-     [
-      39,
-      40,
-      67
-     ],
-     [
-      4,
-      19,
-      35
-     ],
-     [
-      17,
-      18,
-      31
-     ],
-     [
-      3,
-      4,
-      34
-     ],
-     [
-      12,
+      2,
       15,
-      93
+      28
      ],
      [
-      12,
-      16,
+      3,
+      4,
+      29
+     ],
+     [
+      4,
+      7,
+      30
+     ],
+     [
+      3,
+      29,
       15
      ],
      [
-      6,
-      22,
+      7,
+      11,
+      30
+     ],
+     [
+      9,
+      56,
       11
      ],
      [
-      5,
-      21,
-      6
+      11,
+      8,
+      12
      ],
      [
-      14,
-      86,
-      16
+      115,
+      129,
+      130
      ],
      [
-      12,
-      14,
-      16
+      26,
+      27,
+      34
      ],
      [
-      3,
-      34,
-      18
-     ],
-     [
-      166,
-      165,
-      126
-     ],
-     [
+      31,
       32,
-      42,
-      41
+      52
      ],
      [
-      34,
-      35,
-      79
+      47,
+      50,
+      61
      ],
      [
-      67,
-      71,
-      70
+      24,
+      51,
+      35
      ],
      [
-      66,
-      70,
-      69
+      24,
+      59,
+      51
      ],
      [
-      43,
-      71,
-      68
+      24,
+      54,
+      59
      ],
      [
-      67,
-      68,
-      71
-     ],
-     [
-      66,
-      67,
-      70
-     ],
-     [
-      38,
-      66,
-      69
-     ],
-     [
-      52,
-      150,
-      73
+      44,
+      51,
+      58
      ],
      [
       51,
-      73,
-      72
+      59,
+      58
+     ],
+     [
+      32,
+      53,
+      52
      ],
      [
       40,
-      68,
-      67
+      57,
+      56
      ],
      [
-      39,
-      67,
-      66
+      41,
+      118,
+      57
      ],
      [
-      65,
-      76,
-      74
+      31,
+      52,
+      54
      ],
      [
-      46,
-      64,
+      52,
+      53,
+      55
+     ],
+     [
+      34,
+      55,
+      53
+     ],
+     [
+      52,
+      55,
+      54
+     ],
+     [
+      54,
+      55,
+      60
+     ],
+     [
+      34,
+      61,
+      55
+     ],
+     [
+      30,
+      56,
       65
      ],
      [
-      61,
-      65,
-      74
+      56,
+      57,
+      62
      ],
      [
-      46,
-      65,
+      57,
+      118,
+      63
+     ],
+     [
+      28,
+      64,
       61
      ],
      [
       29,
-      76,
-      65
-     ],
-     [
-      29,
-      69,
-      76
-     ],
-     [
-      28,
       65,
       64
      ],
      [
-      69,
-      70,
-      77
-     ],
-     [
-      28,
-      64,
-      44
-     ],
-     [
-      70,
-      71,
-      78
-     ],
-     [
-      37,
-      72,
-      83
-     ],
-     [
-      75,
-      76,
-      77
-     ],
-     [
-      63,
-      78,
-      79
-     ],
-     [
-      74,
-      76,
-      75
-     ],
-     [
-      71,
-      79,
-      78
-     ],
-     [
-      70,
-      78,
-      77
-     ],
-     [
-      69,
-      77,
-      76
-     ],
-     [
+      45,
       58,
-      79,
-      82
-     ],
-     [
-      60,
-      81,
-      157
-     ],
-     [
-      59,
-      80,
-      81
-     ],
-     [
-      82,
-      80,
       59
-     ],
-     [
-      56,
-      77,
-      78
-     ],
-     [
-      56,
-      75,
-      77
-     ],
-     [
-      62,
-      74,
-      75
-     ],
-     [
-      36,
-      83,
-      82
-     ],
-     [
-      35,
-      82,
-      79
-     ],
-     [
-      73,
-      150,
-      81
-     ],
-     [
-      72,
-      73,
-      80
-     ],
-     [
-      43,
-      79,
-      71
-     ],
-     [
-      58,
-      63,
-      79
-     ],
-     [
-      59,
-      81,
-      60
-     ],
-     [
-      58,
-      82,
-      59
-     ],
-     [
-      3,
-      55,
-      56
-     ],
-     [
-      20,
-      47,
-      53
-     ],
-     [
-      4,
-      57,
-      47
      ],
      [
       45,
+      59,
+      60
+     ],
+     [
+      48,
       64,
+      62
+     ],
+     [
+      48,
+      62,
+      63
+     ],
+     [
+      49,
+      63,
+      123
+     ],
+     [
+      47,
+      61,
+      64
+     ],
+     [
+      54,
+      60,
+      59
+     ],
+     [
+      55,
+      61,
+      60
+     ],
+     [
+      60,
+      61,
+      50
+     ],
+     [
+      48,
+      63,
+      49
+     ],
+     [
+      47,
+      64,
+      48
+     ],
+     [
+      60,
+      50,
       46
      ],
      [
-      44,
-      64,
-      45
+      45,
+      60,
+      46
+     ],
+     [
+      26,
+      34,
+      33
+     ],
+     [
+      27,
+      28,
+      61
+     ],
+     [
+      31,
+      33,
+      32
+     ],
+     [
+      32,
+      34,
+      53
+     ],
+     [
+      32,
+      33,
+      34
+     ],
+     [
+      31,
+      54,
+      33
+     ],
+     [
+      27,
+      61,
+      34
+     ],
+     [
+      28,
+      29,
+      64
+     ],
+     [
+      29,
+      30,
+      65
+     ],
+     [
+      0,
+      35,
+      44
+     ],
+     [
+      35,
+      51,
+      44
      ],
      [
       2,
       46,
-      61
+      36
+     ],
+     [
+      16,
+      36,
+      42
+     ],
+     [
+      1,
+      44,
+      45
+     ],
+     [
+      15,
+      29,
+      28
      ],
      [
       2,
@@ -14852,174 +15115,84 @@
       46
      ],
      [
-      0,
-      44,
-      45
+      17,
+      43,
+      37
      ],
      [
       36,
       37,
-      83
+      43
      ],
      [
-      35,
       36,
-      82
-     ],
-     [
-      34,
-      79,
-      43
-     ],
-     [
-      38,
-      69,
-      41
-     ],
-     [
-      40,
-      42,
-      43
-     ],
-     [
-      39,
-      41,
-      42
-     ],
-     [
-      40,
-      43,
-      68
-     ],
-     [
-      39,
-      42,
-      40
-     ],
-     [
-      38,
-      41,
-      39
-     ],
-     [
-      4,
-      56,
-      57
-     ],
-     [
-      18,
-      62,
-      55
-     ],
-     [
-      6,
-      59,
-      49
-     ],
-     [
-      21,
-      54,
-      48
-     ],
-     [
-      57,
-      78,
-      63
-     ],
-     [
-      61,
-      74,
-      62
-     ],
-     [
-      56,
-      78,
-      57
-     ],
-     [
-      56,
-      62,
-      75
-     ],
-     [
-      57,
-      63,
-      58
-     ],
-     [
-      50,
-      60,
-      135
-     ],
-     [
-      49,
-      59,
-      60
-     ],
-     [
-      48,
-      58,
-      59
-     ],
-     [
-      33,
       43,
       42
-     ],
-     [
-      47,
-      57,
-      58
-     ],
-     [
-      51,
-      52,
-      73
-     ],
-     [
-      26,
-      53,
-      54
      ],
      [
       17,
-      61,
-      62
-     ],
-     [
-      49,
-      60,
-      50
-     ],
-     [
-      47,
-      58,
+      37,
       48
      ],
      [
-      21,
-      48,
-      59
-     ],
-     [
+      36,
       47,
-      54,
-      53
+      37
      ],
      [
+      38,
+      49,
+      39
+     ],
+     [
+      22,
+      42,
+      43
+     ],
+     [
+      40,
+      41,
+      57
+     ],
+     [
+      44,
+      58,
+      45
+     ],
+     [
+      36,
+      46,
+      47
+     ],
+     [
+      37,
       47,
+      48
+     ],
+     [
+      38,
       48,
-      54
+      49
      ],
      [
-      55,
-      62,
-      56
+      39,
+      49,
+      108
      ],
      [
-      145,
-      165,
-      166
+      46,
+      50,
+      47
+     ],
+     [
+      4,
+      48,
+      38
+     ],
+     [
+      130,
+      129,
+      121
      ]
     ]
    }
@@ -23469,7 +23642,7 @@
    "name": "散斗 sandou",
    "type": "sandou",
    "hanzi": "散斗",
-   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local X, across the carried gong). [ref §2]",
+   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local Y, perpendicular to its long face). [ref §2]",
    "dims": {
     "face_l": 16,
     "face_w": 14,
@@ -23487,7 +23660,7 @@
      "ping": 2.0,
      "qi": 4.0
     },
-    "mouth": "x",
+    "mouth": "y",
     "notch_width": 10.0,
     "bottom_inset_each_side": 2.0,
     "baoer": null,
@@ -23598,8 +23771,8 @@
       6.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       6.0
      ],
      [
@@ -23608,8 +23781,8 @@
       10.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -23634,21 +23807,21 @@
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       6.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       6.0
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       10.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       10.0
      ],
@@ -23673,23 +23846,23 @@
       4.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       6.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       6.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       10.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -23713,8 +23886,8 @@
       4.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       6.0
      ],
      [
@@ -23723,8 +23896,8 @@
       6.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       10.0
      ],
      [
@@ -23740,19 +23913,24 @@
       8
      ],
      [
-      18,
-      27,
-      19
+      20,
+      22,
+      28
      ],
      [
       19,
-      21,
-      20
-     ],
-     [
-      19,
-      28,
+      29,
       21
+     ],
+     [
+      21,
+      31,
+      23
+     ],
+     [
+      22,
+      23,
+      31
      ],
      [
       8,
@@ -23790,103 +23968,98 @@
       29
      ],
      [
-      12,
-      21,
-      28
-     ],
-     [
-      12,
-      28,
-      30
-     ],
-     [
-      17,
-      26,
-      18
-     ],
-     [
       13,
-      29,
+      28,
       27
      ],
      [
-      14,
+      20,
+      23,
+      22
+     ],
+     [
+      21,
+      29,
+      31
+     ],
+     [
+      22,
+      31,
+      30
+     ],
+     [
+      27,
+      28,
+      29
+     ],
+     [
+      28,
+      30,
+      29
+     ],
+     [
+      29,
       30,
       31
      ],
      [
-      19,
-      29,
-      28
-     ],
-     [
-      28,
-      29,
-      31
-     ],
-     [
-      28,
-      31,
-      30
-     ],
-     [
-      6,
-      5,
-      4
-     ],
-     [
-      6,
       7,
-      5
-     ],
-     [
-      7,
-      21,
+      4,
       5
      ],
      [
       6,
       4,
-      22
-     ],
-     [
-      6,
-      23,
       7
      ],
      [
-      22,
-      4,
-      20
-     ],
-     [
       6,
-      22,
-      23
+      12,
+      4
      ],
      [
       7,
-      23,
-      21
+      5,
+      15
+     ],
+     [
+      6,
+      7,
+      15
      ],
      [
       15,
-      31,
-      29
+      5,
+      13
      ],
      [
-      16,
-      25,
-      17
+      6,
+      14,
+      12
      ],
      [
-      1,
-      24,
-      16
+      6,
+      15,
+      14
+     ],
+     [
+      22,
+      30,
+      28
+     ],
+     [
+      20,
+      21,
+      23
+     ],
+     [
+      20,
+      28,
+      5
      ],
      [
       3,
-      19,
+      21,
       20
      ],
      [
@@ -23920,19 +24093,14 @@
       3
      ],
      [
-      11,
-      4,
-      5
+      3,
+      5,
+      4
      ],
      [
       3,
       20,
-      4
-     ],
-     [
-      12,
-      5,
-      21
+      5
      ],
      [
       0,
@@ -23971,43 +24139,23 @@
      ],
      [
       11,
-      13,
+      12,
       27
      ],
      [
-      5,
+      4,
       12,
       11
      ],
      [
-      11,
+      28,
+      13,
+      5
+     ],
+     [
+      27,
       12,
       13
-     ],
-     [
-      12,
-      14,
-      13
-     ],
-     [
-      13,
-      14,
-      15
-     ],
-     [
-      13,
-      15,
-      29
-     ],
-     [
-      12,
-      30,
-      14
-     ],
-     [
-      14,
-      31,
-      15
      ],
      [
       0,
@@ -24025,14 +24173,39 @@
       19
      ],
      [
-      23,
-      20,
+      3,
+      19,
       21
      ],
      [
-      22,
-      20,
-      23
+      1,
+      24,
+      16
+     ],
+     [
+      16,
+      25,
+      17
+     ],
+     [
+      17,
+      26,
+      18
+     ],
+     [
+      18,
+      27,
+      19
+     ],
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      14,
+      15,
+      13
      ]
     ]
    }
@@ -24042,7 +24215,7 @@
    "name": "散斗 sandou",
    "type": "sandou",
    "hanzi": "散斗",
-   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local X, across the carried gong). [ref §2]",
+   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local Y, perpendicular to its long face). [ref §2]",
    "dims": {
     "face_l": 16,
     "face_w": 14,
@@ -24060,7 +24233,7 @@
      "ping": 2.0,
      "qi": 4.0
     },
-    "mouth": "x",
+    "mouth": "y",
     "notch_width": 10.0,
     "bottom_inset_each_side": 2.0,
     "baoer": null,
@@ -24171,8 +24344,8 @@
       6.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       6.0
      ],
      [
@@ -24181,8 +24354,8 @@
       10.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -24207,21 +24380,21 @@
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       6.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       6.0
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       10.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       10.0
      ],
@@ -24246,23 +24419,23 @@
       4.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       6.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       6.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       10.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -24286,8 +24459,8 @@
       4.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       6.0
      ],
      [
@@ -24296,8 +24469,8 @@
       6.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       10.0
      ],
      [
@@ -24313,19 +24486,24 @@
       8
      ],
      [
-      18,
-      27,
-      19
+      20,
+      22,
+      28
      ],
      [
       19,
-      21,
-      20
-     ],
-     [
-      19,
-      28,
+      29,
       21
+     ],
+     [
+      21,
+      31,
+      23
+     ],
+     [
+      22,
+      23,
+      31
      ],
      [
       8,
@@ -24363,103 +24541,98 @@
       29
      ],
      [
-      12,
-      21,
-      28
-     ],
-     [
-      12,
-      28,
-      30
-     ],
-     [
-      17,
-      26,
-      18
-     ],
-     [
       13,
-      29,
+      28,
       27
      ],
      [
-      14,
+      20,
+      23,
+      22
+     ],
+     [
+      21,
+      29,
+      31
+     ],
+     [
+      22,
+      31,
+      30
+     ],
+     [
+      27,
+      28,
+      29
+     ],
+     [
+      28,
+      30,
+      29
+     ],
+     [
+      29,
       30,
       31
      ],
      [
-      19,
-      29,
-      28
-     ],
-     [
-      28,
-      29,
-      31
-     ],
-     [
-      28,
-      31,
-      30
-     ],
-     [
-      6,
-      5,
-      4
-     ],
-     [
-      6,
       7,
-      5
-     ],
-     [
-      7,
-      21,
+      4,
       5
      ],
      [
       6,
       4,
-      22
-     ],
-     [
-      6,
-      23,
       7
      ],
      [
-      22,
-      4,
-      20
-     ],
-     [
       6,
-      22,
-      23
+      12,
+      4
      ],
      [
       7,
-      23,
-      21
+      5,
+      15
+     ],
+     [
+      6,
+      7,
+      15
      ],
      [
       15,
-      31,
-      29
+      5,
+      13
      ],
      [
-      16,
-      25,
-      17
+      6,
+      14,
+      12
      ],
      [
-      1,
-      24,
-      16
+      6,
+      15,
+      14
+     ],
+     [
+      22,
+      30,
+      28
+     ],
+     [
+      20,
+      21,
+      23
+     ],
+     [
+      20,
+      28,
+      5
      ],
      [
       3,
-      19,
+      21,
       20
      ],
      [
@@ -24493,19 +24666,14 @@
       3
      ],
      [
-      11,
-      4,
-      5
+      3,
+      5,
+      4
      ],
      [
       3,
       20,
-      4
-     ],
-     [
-      12,
-      5,
-      21
+      5
      ],
      [
       0,
@@ -24544,43 +24712,23 @@
      ],
      [
       11,
-      13,
+      12,
       27
      ],
      [
-      5,
+      4,
       12,
       11
      ],
      [
-      11,
+      28,
+      13,
+      5
+     ],
+     [
+      27,
       12,
       13
-     ],
-     [
-      12,
-      14,
-      13
-     ],
-     [
-      13,
-      14,
-      15
-     ],
-     [
-      13,
-      15,
-      29
-     ],
-     [
-      12,
-      30,
-      14
-     ],
-     [
-      14,
-      31,
-      15
      ],
      [
       0,
@@ -24598,14 +24746,39 @@
       19
      ],
      [
-      23,
-      20,
+      3,
+      19,
       21
      ],
      [
-      22,
-      20,
-      23
+      1,
+      24,
+      16
+     ],
+     [
+      16,
+      25,
+      17
+     ],
+     [
+      17,
+      26,
+      18
+     ],
+     [
+      18,
+      27,
+      19
+     ],
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      14,
+      15,
+      13
      ]
     ]
    }
@@ -25398,18 +25571,6 @@
       "top",
       10.0,
       10.0
-     ],
-     [
-      -41.0,
-      "bottom",
-      14.0,
-      4.0
-     ],
-     [
-      41.0,
-      "bottom",
-      14.0,
-      4.0
      ]
     ],
     "mortises": [
@@ -25511,21 +25672,6 @@
       0.0
      ],
      [
-      -48.0,
-      -5.0,
-      0.0
-     ],
-     [
-      -48.0,
-      -5.0,
-      4.0
-     ],
-     [
-      -34.0,
-      -5.0,
-      0.0
-     ],
-     [
       -22.0,
       -5.0,
       0.0
@@ -25539,11 +25685,6 @@
       -5.0,
       -5.0,
       0.0
-     ],
-     [
-      -34.0,
-      -5.0,
-      4.0
      ],
      [
       -5.0,
@@ -25576,16 +25717,6 @@
       15.0
      ],
      [
-      -48.0,
-      -5.0,
-      15.0
-     ],
-     [
-      -34.0,
-      -5.0,
-      15.0
-     ],
-     [
       -22.0,
       -5.0,
       15.0
@@ -25611,16 +25742,6 @@
       0.0
      ],
      [
-      -48.0,
-      5.0,
-      0.0
-     ],
-     [
-      -48.0,
-      5.0,
-      4.0
-     ],
-     [
       -22.0,
       1.0,
       0.0
@@ -25639,11 +25760,6 @@
       -18.0,
       1.0,
       4.0
-     ],
-     [
-      -34.0,
-      5.0,
-      0.0
      ],
      [
       -22.0,
@@ -25659,11 +25775,6 @@
       -5.0,
       5.0,
       0.0
-     ],
-     [
-      -34.0,
-      5.0,
-      4.0
      ],
      [
       -5.0,
@@ -25676,18 +25787,8 @@
       15.0
      ],
      [
-      -48.0,
-      5.0,
-      15.0
-     ],
-     [
       -22.0,
       1.0,
-      15.0
-     ],
-     [
-      -34.0,
-      5.0,
       15.0
      ],
      [
@@ -25721,21 +25822,11 @@
       0.0
      ],
      [
-      34.0,
-      -5.0,
-      0.0
-     ],
-     [
       5.0,
       -5.0,
       5.0
      ],
      [
-      34.0,
-      -5.0,
-      4.0
-     ],
-     [
       18.0,
       -1.0,
       0.0
@@ -25754,11 +25845,6 @@
       22.0,
       -1.0,
       4.0
-     ],
-     [
-      48.0,
-      -5.0,
-      0.0
      ],
      [
       75.0,
@@ -25766,11 +25852,6 @@
       0.0
      ],
      [
-      48.0,
-      -5.0,
-      4.0
-     ],
-     [
       5.0,
       -5.0,
       15.0
@@ -25786,18 +25867,8 @@
       15.0
      ],
      [
-      34.0,
-      -5.0,
-      15.0
-     ],
-     [
       18.0,
       -1.0,
-      15.0
-     ],
-     [
-      48.0,
-      -5.0,
       15.0
      ],
      [
@@ -25841,34 +25912,14 @@
       0.0
      ],
      [
-      34.0,
-      5.0,
-      0.0
-     ],
-     [
       5.0,
       5.0,
       5.0
      ],
      [
-      34.0,
-      5.0,
-      4.0
-     ],
-     [
-      48.0,
-      5.0,
-      0.0
-     ],
-     [
       75.0,
       5.0,
       0.0
-     ],
-     [
-      48.0,
-      5.0,
-      4.0
      ],
      [
       18.0,
@@ -25887,16 +25938,6 @@
      ],
      [
       22.0,
-      5.0,
-      15.0
-     ],
-     [
-      34.0,
-      5.0,
-      15.0
-     ],
-     [
-      48.0,
       5.0,
       15.0
      ],
@@ -25909,103 +25950,8 @@
     "faces": [
      [
       0,
-      1,
-      2
-     ],
-     [
-      42,
-      56,
-      55
-     ],
-     [
-      44,
-      54,
-      53
-     ],
-     [
-      53,
-      54,
-      57
-     ],
-     [
-      54,
-      55,
-      57
-     ],
-     [
-      44,
-      53,
-      68
-     ],
-     [
-      53,
-      57,
-      73
-     ],
-     [
-      55,
-      73,
-      57
-     ],
-     [
-      55,
-      56,
-      77
-     ],
-     [
-      45,
-      52,
-      58
-     ],
-     [
-      45,
-      58,
-      56
-     ],
-     [
-      56,
-      58,
-      78
-     ],
-     [
-      40,
-      65,
-      60
-     ],
-     [
-      46,
-      60,
-      62
-     ],
-     [
-      40,
-      64,
-      65
-     ],
-     [
-      47,
-      63,
-      61
-     ],
-     [
-      41,
-      55,
-      54
-     ],
-     [
-      45,
-      72,
-      52
-     ],
-     [
-      48,
-      63,
-      49
-     ],
-     [
-      8,
-      44,
-      68
+      5,
+      1
      ],
      [
       42,
@@ -26013,679 +25959,534 @@
       45
      ],
      [
-      41,
+      28,
+      46,
+      47
+     ],
+     [
+      32,
+      42,
+      44
+     ],
+     [
+      28,
       47,
       42
      ],
      [
       40,
-      41,
-      54
-     ],
-     [
-      40,
-      54,
-      44
-     ],
-     [
-      41,
-      42,
-      55
-     ],
-     [
-      42,
-      45,
-      56
-     ],
-     [
-      6,
-      64,
-      40
-     ],
-     [
-      60,
-      61,
-      63
-     ],
-     [
-      40,
-      60,
-      46
-     ],
-     [
-      41,
-      46,
-      47
-     ],
-     [
-      42,
-      67,
-      43
-     ],
-     [
-      43,
-      67,
-      45
-     ],
-     [
-      46,
-      48,
-      47
-     ],
-     [
-      42,
-      47,
-      67
-     ],
-     [
-      47,
-      48,
-      49
-     ],
-     [
-      47,
-      49,
-      63
-     ],
-     [
-      46,
-      62,
-      48
-     ],
-     [
-      40,
-      46,
-      41
-     ],
-     [
-      60,
-      63,
-      62
-     ],
-     [
-      60,
-      66,
-      61
-     ],
-     [
-      56,
-      78,
-      77
-     ],
-     [
-      69,
-      77,
-      72
-     ],
-     [
-      72,
-      77,
-      78
-     ],
-     [
-      50,
-      51,
-      59
-     ],
-     [
-      50,
-      59,
-      52
-     ],
-     [
-      50,
-      52,
-      70
-     ],
-     [
-      50,
-      71,
+      39,
       51
      ],
      [
-      59,
-      58,
-      52
-     ],
-     [
-      51,
-      79,
-      59
-     ],
-     [
-      59,
-      79,
-      58
-     ],
-     [
-      70,
-      52,
-      72
-     ],
-     [
-      50,
-      70,
-      71
-     ],
-     [
-      51,
-      71,
-      79
-     ],
-     [
-      70,
-      72,
-      71
-     ],
-     [
-      71,
-      72,
-      78
-     ],
-     [
-      69,
-      76,
-      77
-     ],
-     [
-      73,
-      76,
-      75
-     ],
-     [
-      66,
-      75,
-      76
-     ],
-     [
-      65,
-      74,
-      75
-     ],
-     [
-      45,
-      67,
-      69
-     ],
-     [
-      48,
-      62,
-      63
-     ],
-     [
-      64,
-      68,
-      65
-     ],
-     [
-      64,
-      32,
-      68
-     ],
-     [
-      60,
-      65,
-      66
-     ],
-     [
-      61,
-      66,
-      67
-     ],
-     [
-      68,
-      74,
-      65
-     ],
-     [
-      47,
-      61,
-      67
-     ],
-     [
-      65,
-      75,
-      66
-     ],
-     [
-      67,
-      76,
-      69
-     ],
-     [
-      45,
-      69,
-      72
-     ],
-     [
-      53,
-      73,
-      75
-     ],
-     [
-      53,
-      74,
-      68
-     ],
-     [
-      53,
-      75,
-      74
-     ],
-     [
-      55,
-      76,
-      73
-     ],
-     [
-      55,
-      77,
-      76
-     ],
-     [
-      66,
-      76,
-      67
-     ],
-     [
-      6,
+      37,
       40,
-      44
+      51
+     ],
+     [
+      31,
+      37,
+      49
      ],
      [
       38,
       39,
-      32
+      40
      ],
      [
-      35,
+      37,
+      38,
+      40
+     ],
+     [
+      31,
       38,
       37
      ],
      [
-      5,
-      10,
-      30
+      29,
+      39,
+      38
      ],
      [
-      10,
-      12,
-      26
-     ],
-     [
-      11,
-      26,
-      12
-     ],
-     [
-      0,
-      14,
-      13
-     ],
-     [
-      2,
-      7,
-      15
-     ],
-     [
-      2,
-      15,
-      14
-     ],
-     [
-      13,
-      14,
-      34
-     ],
-     [
-      14,
-      15,
-      36
-     ],
-     [
-      4,
-      17,
-      16
-     ],
-     [
-      5,
-      18,
-      17
-     ],
-     [
-      7,
-      16,
-      15
-     ],
-     [
-      15,
-      16,
-      19
-     ],
-     [
-      16,
-      17,
-      19
-     ],
-     [
-      8,
-      32,
-      18
-     ],
-     [
-      15,
-      19,
+      34,
+      45,
       35
      ],
      [
-      5,
-      30,
-      6
-     ],
-     [
-      9,
-      25,
-      11
-     ],
-     [
-      10,
-      11,
-      12
-     ],
-     [
-      9,
-      11,
-      10
-     ],
-     [
-      0,
-      2,
-      14
-     ],
-     [
-      0,
-      21,
-      1
-     ],
-     [
-      1,
-      21,
-      2
-     ],
-     [
-      0,
-      13,
-      20
-     ],
-     [
-      2,
+      4,
       31,
-      7
+      49
      ],
      [
-      3,
-      9,
-      4
-     ],
-     [
-      4,
-      10,
-      5
-     ],
-     [
-      17,
-      35,
-      19
-     ],
-     [
-      5,
-      6,
-      8
-     ],
-     [
-      3,
-      4,
-      16
-     ],
-     [
-      4,
-      5,
-      17
-     ],
-     [
-      3,
-      16,
-      7
-     ],
-     [
-      5,
-      8,
-      18
-     ],
-     [
-      3,
-      7,
-      27
-     ],
-     [
-      4,
-      9,
-      10
-     ],
-     [
-      3,
-      23,
-      9
-     ],
-     [
-      6,
-      44,
-      8
-     ],
-     [
-      17,
-      18,
-      39
-     ],
-     [
-      0,
-      20,
-      21
-     ],
-     [
-      2,
-      21,
-      22
-     ],
-     [
-      28,
-      31,
-      36
-     ],
-     [
-      29,
-      38,
-      30
-     ],
-     [
-      38,
-      32,
-      30
-     ],
-     [
-      13,
       33,
-      20
+      34,
+      35
      ],
      [
-      13,
+      32,
       34,
       33
      ],
      [
-      14,
-      36,
-      34
-     ],
-     [
-      22,
-      34,
-      31
-     ],
-     [
-      28,
-      37,
-      29
-     ],
-     [
-      22,
-      33,
-      34
-     ],
-     [
-      15,
-      35,
-      37
-     ],
-     [
-      17,
-      38,
-      35
-     ],
-     [
-      15,
-      37,
-      36
-     ],
-     [
-      18,
-      32,
-      39
-     ],
-     [
-      17,
-      39,
-      38
-     ],
-     [
-      28,
-      36,
-      37
-     ],
-     [
       29,
-      37,
-      38
-     ],
-     [
-      31,
-      34,
-      36
-     ],
-     [
-      79,
-      78,
-      58
-     ],
-     [
-      30,
       32,
-      64
+      33
      ],
      [
-      27,
-      31,
+      32,
+      44,
+      34
+     ],
+     [
+      28,
+      42,
+      32
+     ],
+     [
+      3,
+      46,
       28
      ],
      [
-      2,
-      22,
+      29,
+      30,
+      39
+     ],
+     [
+      28,
+      38,
       31
      ],
      [
-      20,
-      33,
-      21
+      28,
+      29,
+      38
      ],
      [
-      21,
+      29,
       33,
-      22
+      30
+     ],
+     [
+      42,
+      45,
+      44
+     ],
+     [
+      28,
+      32,
+      29
+     ],
+     [
+      42,
+      48,
+      43
+     ],
+     [
+      46,
+      49,
+      47
+     ],
+     [
+      50,
+      48,
+      54
+     ],
+     [
+      50,
+      43,
+      48
+     ],
+     [
+      36,
+      50,
+      55
+     ],
+     [
+      50,
+      33,
+      43
+     ],
+     [
+      45,
+      43,
+      33
+     ],
+     [
+      41,
+      55,
+      39
+     ],
+     [
+      36,
+      55,
+      41
+     ],
+     [
+      41,
+      39,
+      30
+     ],
+     [
+      36,
+      30,
+      50
+     ],
+     [
+      50,
+      30,
+      33
+     ],
+     [
+      36,
+      41,
+      30
+     ],
+     [
+      35,
+      45,
+      33
+     ],
+     [
+      51,
+      54,
+      53
+     ],
+     [
+      48,
+      53,
+      54
+     ],
+     [
+      47,
+      52,
+      53
+     ],
+     [
+      51,
+      39,
+      54
+     ],
+     [
+      37,
+      53,
+      52
+     ],
+     [
+      37,
+      52,
+      49
+     ],
+     [
+      37,
+      51,
+      53
+     ],
+     [
+      47,
+      53,
+      48
+     ],
+     [
+      47,
+      49,
+      52
+     ],
+     [
+      42,
+      47,
+      48
+     ],
+     [
+      22,
+      49,
+      46
+     ],
+     [
+      34,
+      44,
+      45
      ],
      [
       3,
       28,
+      31
+     ],
+     [
+      22,
+      26,
+      27
+     ],
+     [
+      24,
+      26,
+      25
+     ],
+     [
+      4,
+      22,
+      12
+     ],
+     [
+      10,
+      11,
+      13
+     ],
+     [
+      2,
+      12,
+      11
+     ],
+     [
+      1,
+      11,
+      10
+     ],
+     [
+      9,
+      13,
+      24
+     ],
+     [
+      9,
+      10,
+      13
+     ],
+     [
+      0,
+      10,
+      9
+     ],
+     [
+      7,
+      18,
+      8
+     ],
+     [
+      6,
+      8,
+      18
+     ],
+     [
+      2,
+      6,
+      21
+     ],
+     [
+      2,
+      21,
+      3
+     ],
+     [
+      5,
+      17,
+      7
+     ],
+     [
+      6,
+      7,
+      8
+     ],
+     [
+      5,
+      7,
+      6
+     ],
+     [
+      1,
+      5,
+      6
+     ],
+     [
+      2,
+      4,
+      12
+     ],
+     [
+      1,
+      2,
+      11
+     ],
+     [
+      3,
+      31,
+      4
+     ],
+     [
+      2,
+      3,
+      4
+     ],
+     [
+      1,
+      6,
+      2
+     ],
+     [
+      0,
+      9,
+      14
+     ],
+     [
+      0,
+      15,
+      5
+     ],
+     [
+      0,
+      1,
+      10
+     ],
+     [
+      11,
+      24,
+      13
+     ],
+     [
+      11,
+      12,
+      27
+     ],
+     [
+      0,
+      14,
+      19
+     ],
+     [
+      0,
+      19,
+      15
+     ],
+     [
+      20,
+      25,
+      26
+     ],
+     [
+      11,
+      27,
+      26
+     ],
+     [
+      12,
+      22,
+      27
+     ],
+     [
+      11,
+      26,
+      24
+     ],
+     [
+      23,
+      25,
+      19
+     ],
+     [
+      9,
+      24,
+      25
+     ],
+     [
+      9,
+      25,
       23
      ],
      [
       9,
       23,
-      25
+      14
      ],
      [
-      23,
-      24,
-      26
-     ],
-     [
-      23,
+      21,
       26,
-      25
+      22
      ],
      [
-      24,
-      29,
-      30
+      20,
+      26,
+      21
      ],
      [
-      3,
-      27,
-      28
+      19,
+      25,
+      20
+     ],
+     [
+      55,
+      54,
+      39
+     ],
+     [
+      21,
+      22,
+      46
+     ],
+     [
+      15,
+      19,
+      20
+     ],
+     [
+      4,
+      49,
+      22
      ],
      [
       7,
-      31,
-      27
+      17,
+      18
      ],
      [
-      10,
-      26,
-      24
-     ],
-     [
-      10,
-      24,
-      30
+      3,
+      21,
+      46
      ],
      [
       6,
-      30,
-      64
+      16,
+      21
      ],
      [
-      11,
-      25,
-      26
+      6,
+      18,
+      16
      ],
      [
-      8,
-      68,
-      32
+      15,
+      20,
+      16
      ],
      [
+      15,
+      18,
+      17
+     ],
+     [
+      15,
+      16,
+      18
+     ],
+     [
+      5,
+      15,
+      17
+     ],
+     [
+      14,
       23,
-      28,
-      29
+      19
      ],
      [
-      23,
-      29,
-      24
+      16,
+      20,
+      21
      ],
      [
-      71,
-      78,
-      79
+      50,
+      54,
+      55
      ]
     ]
    }
@@ -26695,7 +26496,7 @@
    "name": "散斗 sandou",
    "type": "sandou",
    "hanzi": "散斗",
-   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local X, across the carried gong). [ref §2]",
+   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local Y, perpendicular to its long face). [ref §2]",
    "dims": {
     "face_l": 16,
     "face_w": 14,
@@ -26713,7 +26514,7 @@
      "ping": 2.0,
      "qi": 4.0
     },
-    "mouth": "x",
+    "mouth": "y",
     "notch_width": 10.0,
     "bottom_inset_each_side": 2.0,
     "baoer": null,
@@ -26824,8 +26625,8 @@
       6.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       6.0
      ],
      [
@@ -26834,8 +26635,8 @@
       10.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -26860,21 +26661,21 @@
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       6.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       6.0
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       10.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       10.0
      ],
@@ -26899,23 +26700,23 @@
       4.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       6.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       6.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       10.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -26939,8 +26740,8 @@
       4.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       6.0
      ],
      [
@@ -26949,8 +26750,8 @@
       6.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       10.0
      ],
      [
@@ -26966,19 +26767,24 @@
       8
      ],
      [
-      18,
-      27,
-      19
+      20,
+      22,
+      28
      ],
      [
       19,
-      21,
-      20
-     ],
-     [
-      19,
-      28,
+      29,
       21
+     ],
+     [
+      21,
+      31,
+      23
+     ],
+     [
+      22,
+      23,
+      31
      ],
      [
       8,
@@ -27016,103 +26822,98 @@
       29
      ],
      [
-      12,
-      21,
-      28
-     ],
-     [
-      12,
-      28,
-      30
-     ],
-     [
-      17,
-      26,
-      18
-     ],
-     [
       13,
-      29,
+      28,
       27
      ],
      [
-      14,
+      20,
+      23,
+      22
+     ],
+     [
+      21,
+      29,
+      31
+     ],
+     [
+      22,
+      31,
+      30
+     ],
+     [
+      27,
+      28,
+      29
+     ],
+     [
+      28,
+      30,
+      29
+     ],
+     [
+      29,
       30,
       31
      ],
      [
-      19,
-      29,
-      28
-     ],
-     [
-      28,
-      29,
-      31
-     ],
-     [
-      28,
-      31,
-      30
-     ],
-     [
-      6,
-      5,
-      4
-     ],
-     [
-      6,
       7,
-      5
-     ],
-     [
-      7,
-      21,
+      4,
       5
      ],
      [
       6,
       4,
-      22
-     ],
-     [
-      6,
-      23,
       7
      ],
      [
-      22,
-      4,
-      20
-     ],
-     [
       6,
-      22,
-      23
+      12,
+      4
      ],
      [
       7,
-      23,
-      21
+      5,
+      15
+     ],
+     [
+      6,
+      7,
+      15
      ],
      [
       15,
-      31,
-      29
+      5,
+      13
      ],
      [
-      16,
-      25,
-      17
+      6,
+      14,
+      12
      ],
      [
-      1,
-      24,
-      16
+      6,
+      15,
+      14
+     ],
+     [
+      22,
+      30,
+      28
+     ],
+     [
+      20,
+      21,
+      23
+     ],
+     [
+      20,
+      28,
+      5
      ],
      [
       3,
-      19,
+      21,
       20
      ],
      [
@@ -27146,19 +26947,14 @@
       3
      ],
      [
-      11,
-      4,
-      5
+      3,
+      5,
+      4
      ],
      [
       3,
       20,
-      4
-     ],
-     [
-      12,
-      5,
-      21
+      5
      ],
      [
       0,
@@ -27197,43 +26993,23 @@
      ],
      [
       11,
-      13,
+      12,
       27
      ],
      [
-      5,
+      4,
       12,
       11
      ],
      [
-      11,
+      28,
+      13,
+      5
+     ],
+     [
+      27,
       12,
       13
-     ],
-     [
-      12,
-      14,
-      13
-     ],
-     [
-      13,
-      14,
-      15
-     ],
-     [
-      13,
-      15,
-      29
-     ],
-     [
-      12,
-      30,
-      14
-     ],
-     [
-      14,
-      31,
-      15
      ],
      [
       0,
@@ -27251,14 +27027,39 @@
       19
      ],
      [
-      23,
-      20,
+      3,
+      19,
       21
      ],
      [
-      22,
-      20,
-      23
+      1,
+      24,
+      16
+     ],
+     [
+      16,
+      25,
+      17
+     ],
+     [
+      17,
+      26,
+      18
+     ],
+     [
+      18,
+      27,
+      19
+     ],
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      14,
+      15,
+      13
      ]
     ]
    }
@@ -27268,7 +27069,7 @@
    "name": "散斗 sandou",
    "type": "sandou",
    "hanzi": "散斗",
-   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local X, across the carried gong). [ref §2]",
+   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local Y, perpendicular to its long face). [ref §2]",
    "dims": {
     "face_l": 16,
     "face_w": 14,
@@ -27286,7 +27087,7 @@
      "ping": 2.0,
      "qi": 4.0
     },
-    "mouth": "x",
+    "mouth": "y",
     "notch_width": 10.0,
     "bottom_inset_each_side": 2.0,
     "baoer": null,
@@ -27397,8 +27198,8 @@
       6.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       6.0
      ],
      [
@@ -27407,8 +27208,8 @@
       10.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -27433,21 +27234,21 @@
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       6.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       6.0
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       10.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       10.0
      ],
@@ -27472,23 +27273,23 @@
       4.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       6.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       6.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       10.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -27512,8 +27313,8 @@
       4.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       6.0
      ],
      [
@@ -27522,8 +27323,8 @@
       6.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       10.0
      ],
      [
@@ -27539,19 +27340,24 @@
       8
      ],
      [
-      18,
-      27,
-      19
+      20,
+      22,
+      28
      ],
      [
       19,
-      21,
-      20
-     ],
-     [
-      19,
-      28,
+      29,
       21
+     ],
+     [
+      21,
+      31,
+      23
+     ],
+     [
+      22,
+      23,
+      31
      ],
      [
       8,
@@ -27589,103 +27395,98 @@
       29
      ],
      [
-      12,
-      21,
-      28
-     ],
-     [
-      12,
-      28,
-      30
-     ],
-     [
-      17,
-      26,
-      18
-     ],
-     [
       13,
-      29,
+      28,
       27
      ],
      [
-      14,
+      20,
+      23,
+      22
+     ],
+     [
+      21,
+      29,
+      31
+     ],
+     [
+      22,
+      31,
+      30
+     ],
+     [
+      27,
+      28,
+      29
+     ],
+     [
+      28,
+      30,
+      29
+     ],
+     [
+      29,
       30,
       31
      ],
      [
-      19,
-      29,
-      28
-     ],
-     [
-      28,
-      29,
-      31
-     ],
-     [
-      28,
-      31,
-      30
-     ],
-     [
-      6,
-      5,
-      4
-     ],
-     [
-      6,
       7,
-      5
-     ],
-     [
-      7,
-      21,
+      4,
       5
      ],
      [
       6,
       4,
-      22
-     ],
-     [
-      6,
-      23,
       7
      ],
      [
-      22,
-      4,
-      20
-     ],
-     [
       6,
-      22,
-      23
+      12,
+      4
      ],
      [
       7,
-      23,
-      21
+      5,
+      15
+     ],
+     [
+      6,
+      7,
+      15
      ],
      [
       15,
-      31,
-      29
+      5,
+      13
      ],
      [
-      16,
-      25,
-      17
+      6,
+      14,
+      12
      ],
      [
-      1,
-      24,
-      16
+      6,
+      15,
+      14
+     ],
+     [
+      22,
+      30,
+      28
+     ],
+     [
+      20,
+      21,
+      23
+     ],
+     [
+      20,
+      28,
+      5
      ],
      [
       3,
-      19,
+      21,
       20
      ],
      [
@@ -27719,19 +27520,14 @@
       3
      ],
      [
-      11,
-      4,
-      5
+      3,
+      5,
+      4
      ],
      [
       3,
       20,
-      4
-     ],
-     [
-      12,
-      5,
-      21
+      5
      ],
      [
       0,
@@ -27770,43 +27566,23 @@
      ],
      [
       11,
-      13,
+      12,
       27
      ],
      [
-      5,
+      4,
       12,
       11
      ],
      [
-      11,
+      28,
+      13,
+      5
+     ],
+     [
+      27,
       12,
       13
-     ],
-     [
-      12,
-      14,
-      13
-     ],
-     [
-      13,
-      14,
-      15
-     ],
-     [
-      13,
-      15,
-      29
-     ],
-     [
-      12,
-      30,
-      14
-     ],
-     [
-      14,
-      31,
-      15
      ],
      [
       0,
@@ -27824,14 +27600,39 @@
       19
      ],
      [
-      23,
-      20,
+      3,
+      19,
       21
      ],
      [
-      22,
-      20,
-      23
+      1,
+      24,
+      16
+     ],
+     [
+      16,
+      25,
+      17
+     ],
+     [
+      17,
+      26,
+      18
+     ],
+     [
+      18,
+      27,
+      19
+     ],
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      14,
+      15,
+      13
      ]
     ]
    }
@@ -28432,18 +28233,6 @@
       "top",
       10.0,
       7.0
-     ],
-     [
-      -30.0,
-      "bottom",
-      14.0,
-      4.0
-     ],
-     [
-      30.0,
-      "bottom",
-      14.0,
-      4.0
      ]
     ],
     "juansha": [
@@ -28552,29 +28341,9 @@
       0.0
      ],
      [
-      -37.0,
-      -5.0,
-      0.0
-     ],
-     [
-      -37.0,
-      -5.0,
-      4.0
-     ],
-     [
-      -23.0,
-      -5.0,
-      0.0
-     ],
-     [
       -5.0,
       -5.0,
       0.0
-     ],
-     [
-      -23.0,
-      -5.0,
-      4.0
      ],
      [
       -5.0,
@@ -28583,16 +28352,6 @@
      ],
      [
       -52.0,
-      -5.0,
-      12.0
-     ],
-     [
-      -37.0,
-      -5.0,
-      12.0
-     ],
-     [
-      -23.0,
       -5.0,
       12.0
      ],
@@ -28607,29 +28366,9 @@
       0.0
      ],
      [
-      -37.0,
-      5.0,
-      0.0
-     ],
-     [
-      -37.0,
-      5.0,
-      4.0
-     ],
-     [
-      -23.0,
-      5.0,
-      0.0
-     ],
-     [
       -5.0,
       5.0,
       0.0
-     ],
-     [
-      -23.0,
-      5.0,
-      4.0
      ],
      [
       -5.0,
@@ -28642,27 +28381,12 @@
       12.0
      ],
      [
-      -37.0,
-      5.0,
-      12.0
-     ],
-     [
-      -23.0,
-      5.0,
-      12.0
-     ],
-     [
       -5.0,
       5.0,
       12.0
      ],
      [
       5.0,
-      -5.0,
-      0.0
-     ],
-     [
-      23.0,
       -5.0,
       0.0
      ],
@@ -28672,37 +28396,12 @@
       5.0
      ],
      [
-      23.0,
-      -5.0,
-      4.0
-     ],
-     [
-      37.0,
-      -5.0,
-      0.0
-     ],
-     [
       52.0,
       -5.0,
       0.0
      ],
      [
-      37.0,
-      -5.0,
-      4.0
-     ],
-     [
       5.0,
-      -5.0,
-      12.0
-     ],
-     [
-      23.0,
-      -5.0,
-      12.0
-     ],
-     [
-      37.0,
       -5.0,
       12.0
      ],
@@ -28713,11 +28412,6 @@
      ],
      [
       5.0,
-      5.0,
-      0.0
-     ],
-     [
-      23.0,
       5.0,
       0.0
      ],
@@ -28727,37 +28421,12 @@
       5.0
      ],
      [
-      23.0,
-      5.0,
-      4.0
-     ],
-     [
-      37.0,
-      5.0,
-      0.0
-     ],
-     [
       52.0,
       5.0,
       0.0
      ],
      [
-      37.0,
       5.0,
-      4.0
-     ],
-     [
-      5.0,
-      5.0,
-      12.0
-     ],
-     [
-      23.0,
-      5.0,
-      12.0
-     ],
-     [
-      37.0,
       5.0,
       12.0
      ],
@@ -28770,423 +28439,183 @@
     "faces": [
      [
       0,
-      1,
-      2
-     ],
-     [
-      33,
-      17,
-      35
-     ],
-     [
-      33,
-      35,
-      34
-     ],
-     [
-      25,
-      34,
-      36
-     ],
-     [
-      22,
-      33,
-      34
-     ],
-     [
-      30,
-      31,
-      42
-     ],
-     [
-      25,
-      31,
-      30
-     ],
-     [
-      25,
-      28,
-      31
-     ],
-     [
-      29,
-      30,
-      41
-     ],
-     [
-      24,
-      29,
-      35
-     ],
-     [
-      24,
-      30,
-      29
-     ],
-     [
-      25,
-      39,
-      28
-     ],
-     [
-      6,
-      24,
-      35
-     ],
-     [
-      23,
-      34,
-      25
-     ],
-     [
-      22,
-      34,
-      23
-     ],
-     [
-      4,
-      33,
-      22
-     ],
-     [
-      22,
-      25,
-      30
-     ],
-     [
-      22,
-      30,
-      24
-     ],
-     [
-      35,
-      40,
-      34
-     ],
-     [
-      22,
-      23,
-      25
-     ],
-     [
-      34,
-      40,
-      36
-     ],
-     [
-      29,
-      40,
-      35
-     ],
-     [
-      38,
-      39,
-      42
-     ],
-     [
-      37,
-      39,
-      38
-     ],
-     [
-      27,
-      38,
-      43
-     ],
-     [
-      26,
-      37,
-      38
-     ],
-     [
-      37,
-      28,
-      39
-     ],
-     [
-      32,
-      43,
-      31
-     ],
-     [
-      27,
-      43,
-      32
-     ],
-     [
-      32,
-      31,
-      28
-     ],
-     [
-      26,
-      38,
-      27
-     ],
-     [
-      26,
-      28,
-      37
-     ],
-     [
-      26,
-      32,
-      28
-     ],
-     [
-      26,
-      27,
-      32
-     ],
-     [
-      39,
-      41,
-      42
-     ],
-     [
-      36,
-      41,
-      39
-     ],
-     [
-      30,
-      42,
-      41
-     ],
-     [
-      36,
-      40,
-      41
-     ],
-     [
-      29,
-      41,
-      40
-     ],
-     [
-      25,
-      36,
-      39
-     ],
-     [
-      4,
-      22,
-      24
-     ],
-     [
-      20,
-      21,
-      17
-     ],
-     [
-      10,
-      17,
-      21
-     ],
-     [
-      5,
-      10,
-      9
-     ],
-     [
-      8,
-      9,
-      20
-     ],
-     [
-      7,
-      8,
-      19
-     ],
-     [
-      2,
-      9,
-      8
-     ],
-     [
-      2,
-      5,
-      9
-     ],
-     [
-      0,
-      8,
-      7
-     ],
-     [
       3,
+      5
+     ],
+     [
+      2,
+      11,
+      16
+     ],
+     [
       15,
-      4
+      7,
+      16
      ],
      [
-      3,
-      5,
-      14
-     ],
-     [
-      3,
-      6,
+      14,
+      11,
       10
      ],
      [
-      4,
-      24,
-      6
+      12,
+      14,
+      10
      ],
      [
-      3,
+      12,
       10,
-      5
+      17
      ],
      [
-      3,
-      4,
-      6
-     ],
-     [
-      2,
-      16,
-      5
-     ],
-     [
-      0,
-      7,
-      11
+      13,
+      11,
+      14
      ],
      [
       1,
+      15,
+      10
+     ],
+     [
+      13,
+      16,
+      11
+     ],
+     [
+      13,
+      14,
+      19
+     ],
+     [
+      17,
+      10,
+      15
+     ],
+     [
+      17,
+      15,
+      16
+     ],
+     [
+      18,
+      17,
+      16
+     ],
+     [
       12,
+      17,
+      19
+     ],
+     [
+      13,
+      18,
+      16
+     ],
+     [
+      12,
+      19,
+      14
+     ],
+     [
+      1,
+      10,
+      11
+     ],
+     [
+      8,
+      9,
+      7
+     ],
+     [
+      4,
+      7,
+      9
+     ],
+     [
+      0,
+      1,
       2
      ],
      [
       0,
-      12,
+      2,
+      4
+     ],
+     [
+      1,
+      11,
+      2
+     ],
+     [
+      0,
+      6,
       1
      ],
      [
       0,
+      4,
+      3
+     ],
+     [
       2,
-      8
+      7,
+      4
      ],
      [
-      6,
-      17,
-      10
-     ],
-     [
-      9,
-      10,
-      21
+      3,
+      4,
+      9
      ],
      [
       0,
-      11,
-      12
+      5,
+      6
+     ],
+     [
+      5,
+      8,
+      6
+     ],
+     [
+      1,
+      6,
+      15
      ],
      [
       2,
-      12,
-      13
-     ],
-     [
-      9,
-      21,
-      20
-     ],
-     [
       16,
-      19,
-      20
+      7
      ],
      [
-      13,
-      18,
-      19
-     ],
-     [
-      13,
-      19,
-      16
+      6,
+      7,
+      15
      ],
      [
       8,
-      20,
-      19
+      7,
+      6
      ],
      [
-      7,
+      3,
+      8,
+      5
+     ],
+     [
+      3,
+      9,
+      8
+     ],
+     [
+      13,
       19,
       18
      ],
      [
-      7,
       18,
-      11
-     ],
-     [
-      20,
-      17,
-      15
-     ],
-     [
-      43,
-      42,
-      31
-     ],
-     [
-      16,
-      20,
-      15
-     ],
-     [
-      14,
-      16,
-      15
-     ],
-     [
-      6,
-      35,
+      19,
       17
-     ],
-     [
-      4,
-      15,
-      33
-     ],
-     [
-      5,
-      16,
-      14
-     ],
-     [
-      3,
-      14,
-      15
-     ],
-     [
-      12,
-      18,
-      13
-     ],
-     [
-      11,
-      18,
-      12
-     ],
-     [
-      2,
-      13,
-      16
-     ],
-     [
-      15,
-      17,
-      33
-     ],
-     [
-      38,
-      42,
-      43
      ]
     ]
    }
@@ -29577,7 +29006,7 @@
    "name": "散斗 sandou",
    "type": "sandou",
    "hanzi": "散斗",
-   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local X, across the carried gong). [ref §2]",
+   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local Y, perpendicular to its long face). [ref §2]",
    "dims": {
     "face_l": 16,
     "face_w": 14,
@@ -29595,7 +29024,7 @@
      "ping": 2.0,
      "qi": 4.0
     },
-    "mouth": "x",
+    "mouth": "y",
     "notch_width": 10.0,
     "bottom_inset_each_side": 2.0,
     "baoer": null,
@@ -29706,8 +29135,8 @@
       6.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       6.0
      ],
      [
@@ -29716,8 +29145,8 @@
       10.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -29742,21 +29171,21 @@
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       6.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       6.0
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       10.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       10.0
      ],
@@ -29781,23 +29210,23 @@
       4.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       6.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       6.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       10.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -29821,8 +29250,8 @@
       4.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       6.0
      ],
      [
@@ -29831,8 +29260,8 @@
       6.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       10.0
      ],
      [
@@ -29848,19 +29277,24 @@
       8
      ],
      [
-      18,
-      27,
-      19
+      20,
+      22,
+      28
      ],
      [
       19,
-      21,
-      20
-     ],
-     [
-      19,
-      28,
+      29,
       21
+     ],
+     [
+      21,
+      31,
+      23
+     ],
+     [
+      22,
+      23,
+      31
      ],
      [
       8,
@@ -29898,103 +29332,98 @@
       29
      ],
      [
-      12,
-      21,
-      28
-     ],
-     [
-      12,
-      28,
-      30
-     ],
-     [
-      17,
-      26,
-      18
-     ],
-     [
       13,
-      29,
+      28,
       27
      ],
      [
-      14,
+      20,
+      23,
+      22
+     ],
+     [
+      21,
+      29,
+      31
+     ],
+     [
+      22,
+      31,
+      30
+     ],
+     [
+      27,
+      28,
+      29
+     ],
+     [
+      28,
+      30,
+      29
+     ],
+     [
+      29,
       30,
       31
      ],
      [
-      19,
-      29,
-      28
-     ],
-     [
-      28,
-      29,
-      31
-     ],
-     [
-      28,
-      31,
-      30
-     ],
-     [
-      6,
-      5,
-      4
-     ],
-     [
-      6,
       7,
-      5
-     ],
-     [
-      7,
-      21,
+      4,
       5
      ],
      [
       6,
       4,
-      22
-     ],
-     [
-      6,
-      23,
       7
      ],
      [
-      22,
-      4,
-      20
-     ],
-     [
       6,
-      22,
-      23
+      12,
+      4
      ],
      [
       7,
-      23,
-      21
+      5,
+      15
+     ],
+     [
+      6,
+      7,
+      15
      ],
      [
       15,
-      31,
-      29
+      5,
+      13
      ],
      [
-      16,
-      25,
-      17
+      6,
+      14,
+      12
      ],
      [
-      1,
-      24,
-      16
+      6,
+      15,
+      14
+     ],
+     [
+      22,
+      30,
+      28
+     ],
+     [
+      20,
+      21,
+      23
+     ],
+     [
+      20,
+      28,
+      5
      ],
      [
       3,
-      19,
+      21,
       20
      ],
      [
@@ -30028,19 +29457,14 @@
       3
      ],
      [
-      11,
-      4,
-      5
+      3,
+      5,
+      4
      ],
      [
       3,
       20,
-      4
-     ],
-     [
-      12,
-      5,
-      21
+      5
      ],
      [
       0,
@@ -30079,43 +29503,23 @@
      ],
      [
       11,
-      13,
+      12,
       27
      ],
      [
-      5,
+      4,
       12,
       11
      ],
      [
-      11,
+      28,
+      13,
+      5
+     ],
+     [
+      27,
       12,
       13
-     ],
-     [
-      12,
-      14,
-      13
-     ],
-     [
-      13,
-      14,
-      15
-     ],
-     [
-      13,
-      15,
-      29
-     ],
-     [
-      12,
-      30,
-      14
-     ],
-     [
-      14,
-      31,
-      15
      ],
      [
       0,
@@ -30133,14 +29537,39 @@
       19
      ],
      [
-      23,
-      20,
+      3,
+      19,
       21
      ],
      [
-      22,
-      20,
-      23
+      1,
+      24,
+      16
+     ],
+     [
+      16,
+      25,
+      17
+     ],
+     [
+      17,
+      26,
+      18
+     ],
+     [
+      18,
+      27,
+      19
+     ],
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      14,
+      15,
+      13
      ]
     ]
    }
@@ -30150,7 +29579,7 @@
    "name": "散斗 sandou",
    "type": "sandou",
    "hanzi": "散斗",
-   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local X, across the carried gong). [ref §2]",
+   "role": "End dou: directional 16×14 body, er/ping/qi 4/2/4, 横开 mouth (corridor along local Y, perpendicular to its long face). [ref §2]",
    "dims": {
     "face_l": 16,
     "face_w": 14,
@@ -30168,7 +29597,7 @@
      "ping": 2.0,
      "qi": 4.0
     },
-    "mouth": "x",
+    "mouth": "y",
     "notch_width": 10.0,
     "bottom_inset_each_side": 2.0,
     "baoer": null,
@@ -30279,8 +29708,8 @@
       6.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       6.0
      ],
      [
@@ -30289,8 +29718,8 @@
       10.0
      ],
      [
-      -8.0,
       -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -30315,21 +29744,21 @@
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       6.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       6.0
      ],
      [
       -8.0,
-      5.0,
+      7.0,
       10.0
      ],
      [
-      -8.0,
+      -5.0,
       7.0,
       10.0
      ],
@@ -30354,23 +29783,23 @@
       4.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       6.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       6.0
      ],
      [
-      8.0,
+      5.0,
       -7.0,
       10.0
      ],
      [
       8.0,
-      -5.0,
+      -7.0,
       10.0
      ],
      [
@@ -30394,8 +29823,8 @@
       4.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       6.0
      ],
      [
@@ -30404,8 +29833,8 @@
       6.0
      ],
      [
-      8.0,
       5.0,
+      7.0,
       10.0
      ],
      [
@@ -30421,19 +29850,24 @@
       8
      ],
      [
-      18,
-      27,
-      19
+      20,
+      22,
+      28
      ],
      [
       19,
-      21,
-      20
-     ],
-     [
-      19,
-      28,
+      29,
       21
+     ],
+     [
+      21,
+      31,
+      23
+     ],
+     [
+      22,
+      23,
+      31
      ],
      [
       8,
@@ -30471,103 +29905,98 @@
       29
      ],
      [
-      12,
-      21,
-      28
-     ],
-     [
-      12,
-      28,
-      30
-     ],
-     [
-      17,
-      26,
-      18
-     ],
-     [
       13,
-      29,
+      28,
       27
      ],
      [
-      14,
+      20,
+      23,
+      22
+     ],
+     [
+      21,
+      29,
+      31
+     ],
+     [
+      22,
+      31,
+      30
+     ],
+     [
+      27,
+      28,
+      29
+     ],
+     [
+      28,
+      30,
+      29
+     ],
+     [
+      29,
       30,
       31
      ],
      [
-      19,
-      29,
-      28
-     ],
-     [
-      28,
-      29,
-      31
-     ],
-     [
-      28,
-      31,
-      30
-     ],
-     [
-      6,
-      5,
-      4
-     ],
-     [
-      6,
       7,
-      5
-     ],
-     [
-      7,
-      21,
+      4,
       5
      ],
      [
       6,
       4,
-      22
-     ],
-     [
-      6,
-      23,
       7
      ],
      [
-      22,
-      4,
-      20
-     ],
-     [
       6,
-      22,
-      23
+      12,
+      4
      ],
      [
       7,
-      23,
-      21
+      5,
+      15
+     ],
+     [
+      6,
+      7,
+      15
      ],
      [
       15,
-      31,
-      29
+      5,
+      13
      ],
      [
-      16,
-      25,
-      17
+      6,
+      14,
+      12
      ],
      [
-      1,
-      24,
-      16
+      6,
+      15,
+      14
+     ],
+     [
+      22,
+      30,
+      28
+     ],
+     [
+      20,
+      21,
+      23
+     ],
+     [
+      20,
+      28,
+      5
      ],
      [
       3,
-      19,
+      21,
       20
      ],
      [
@@ -30601,19 +30030,14 @@
       3
      ],
      [
-      11,
-      4,
-      5
+      3,
+      5,
+      4
      ],
      [
       3,
       20,
-      4
-     ],
-     [
-      12,
-      5,
-      21
+      5
      ],
      [
       0,
@@ -30652,43 +30076,23 @@
      ],
      [
       11,
-      13,
+      12,
       27
      ],
      [
-      5,
+      4,
       12,
       11
      ],
      [
-      11,
+      28,
+      13,
+      5
+     ],
+     [
+      27,
       12,
       13
-     ],
-     [
-      12,
-      14,
-      13
-     ],
-     [
-      13,
-      14,
-      15
-     ],
-     [
-      13,
-      15,
-      29
-     ],
-     [
-      12,
-      30,
-      14
-     ],
-     [
-      14,
-      31,
-      15
      ],
      [
       0,
@@ -30706,14 +30110,39 @@
       19
      ],
      [
-      23,
-      20,
+      3,
+      19,
       21
      ],
      [
-      22,
-      20,
-      23
+      1,
+      24,
+      16
+     ],
+     [
+      16,
+      25,
+      17
+     ],
+     [
+      17,
+      26,
+      18
+     ],
+     [
+      18,
+      27,
+      19
+     ],
+     [
+      14,
+      13,
+      12
+     ],
+     [
+      14,
+      15,
+      13
      ]
     ]
    }
@@ -31307,18 +30736,6 @@
       "top",
       10.0,
       10.0
-     ],
-     [
-      -30.0,
-      "bottom",
-      14.0,
-      4.0
-     ],
-     [
-      30.0,
-      "bottom",
-      14.0,
-      4.0
      ]
     ],
     "mortises": [],
@@ -31405,29 +30822,9 @@
       0.0
      ],
      [
-      -37.0,
-      -5.0,
-      0.0
-     ],
-     [
-      -23.0,
-      -5.0,
-      0.0
-     ],
-     [
       -5.0,
       -5.0,
       0.0
-     ],
-     [
-      -37.0,
-      -5.0,
-      4.0
-     ],
-     [
-      -23.0,
-      -5.0,
-      4.0
      ],
      [
       -5.0,
@@ -31436,16 +30833,6 @@
      ],
      [
       -75.0,
-      -5.0,
-      15.0
-     ],
-     [
-      -37.0,
-      -5.0,
-      15.0
-     ],
-     [
-      -23.0,
       -5.0,
       15.0
      ],
@@ -31460,29 +30847,9 @@
       0.0
      ],
      [
-      -37.0,
-      5.0,
-      0.0
-     ],
-     [
-      -23.0,
-      5.0,
-      0.0
-     ],
-     [
       -5.0,
       5.0,
       0.0
-     ],
-     [
-      -37.0,
-      5.0,
-      4.0
-     ],
-     [
-      -23.0,
-      5.0,
-      4.0
      ],
      [
       -5.0,
@@ -31495,32 +30862,12 @@
       15.0
      ],
      [
-      -37.0,
-      5.0,
-      15.0
-     ],
-     [
-      -23.0,
-      5.0,
-      15.0
-     ],
-     [
       -5.0,
       5.0,
       15.0
      ],
      [
       5.0,
-      -5.0,
-      0.0
-     ],
-     [
-      23.0,
-      -5.0,
-      0.0
-     ],
-     [
-      37.0,
       -5.0,
       0.0
      ],
@@ -31530,16 +30877,6 @@
       5.0
      ],
      [
-      23.0,
-      -5.0,
-      4.0
-     ],
-     [
-      37.0,
-      -5.0,
-      4.0
-     ],
-     [
       75.0,
       -5.0,
       0.0
@@ -31550,32 +30887,12 @@
       15.0
      ],
      [
-      23.0,
-      -5.0,
-      15.0
-     ],
-     [
-      37.0,
-      -5.0,
-      15.0
-     ],
-     [
       75.0,
       -5.0,
       15.0
      ],
      [
       5.0,
-      5.0,
-      0.0
-     ],
-     [
-      23.0,
-      5.0,
-      0.0
-     ],
-     [
-      37.0,
       5.0,
       0.0
      ],
@@ -31585,32 +30902,12 @@
       5.0
      ],
      [
-      23.0,
-      5.0,
-      4.0
-     ],
-     [
-      37.0,
-      5.0,
-      4.0
-     ],
-     [
       75.0,
       5.0,
       0.0
      ],
      [
       5.0,
-      5.0,
-      15.0
-     ],
-     [
-      23.0,
-      5.0,
-      15.0
-     ],
-     [
-      37.0,
       5.0,
       15.0
      ],
@@ -31623,423 +30920,183 @@
     "faces": [
      [
       0,
-      1,
-      4
-     ],
-     [
-      33,
-      36,
-      34
-     ],
-     [
-      26,
-      37,
-      38
-     ],
-     [
-      26,
-      34,
-      37
-     ],
-     [
-      22,
-      33,
-      34
-     ],
-     [
-      30,
-      31,
-      42
-     ],
-     [
-      29,
-      30,
-      41
-     ],
-     [
-      25,
-      29,
-      36
-     ],
-     [
-      26,
-      31,
-      30
-     ],
-     [
-      25,
-      30,
-      29
-     ],
-     [
-      26,
-      27,
-      31
-     ],
-     [
-      26,
-      38,
-      27
-     ],
-     [
-      6,
-      25,
-      36
-     ],
-     [
-      23,
-      34,
-      26
-     ],
-     [
-      22,
-      34,
-      23
-     ],
-     [
       3,
-      33,
-      22
+      5
      ],
      [
-      22,
-      30,
-      25
+      2,
+      11,
+      16
      ],
      [
-      22,
-      26,
-      30
+      15,
+      7,
+      16
      ],
      [
-      33,
-      17,
-      36
-     ],
-     [
-      22,
-      23,
-      26
-     ],
-     [
-      34,
-      40,
-      37
-     ],
-     [
-      29,
-      40,
-      36
-     ],
-     [
-      39,
-      38,
-      42
-     ],
-     [
-      35,
-      38,
-      39
-     ],
-     [
-      28,
-      39,
-      43
-     ],
-     [
-      24,
-      35,
-      39
-     ],
-     [
-      35,
-      27,
-      38
-     ],
-     [
-      32,
-      43,
-      31
-     ],
-     [
-      28,
-      43,
-      32
-     ],
-     [
-      32,
-      31,
-      27
-     ],
-     [
-      24,
-      39,
-      28
-     ],
-     [
-      24,
-      28,
-      32
-     ],
-     [
-      24,
-      32,
-      27
-     ],
-     [
-      24,
-      27,
-      35
-     ],
-     [
-      38,
-      41,
-      42
-     ],
-     [
-      37,
-      40,
-      41
-     ],
-     [
-      37,
-      41,
-      38
-     ],
-     [
-      30,
-      42,
-      41
-     ],
-     [
-      29,
-      41,
-      40
-     ],
-     [
-      36,
-      40,
-      34
-     ],
-     [
-      3,
-      22,
-      25
-     ],
-     [
-      20,
-      21,
-      17
-     ],
-     [
-      16,
-      19,
-      20
-     ],
-     [
-      6,
-      17,
+      14,
+      11,
       10
      ],
      [
-      5,
+      12,
+      14,
+      10
+     ],
+     [
+      12,
       10,
-      9
+      17
      ],
      [
-      4,
-      9,
-      8
+      13,
+      11,
+      14
      ],
      [
-      4,
-      5,
-      9
+      1,
+      15,
+      10
      ],
      [
-      7,
-      8,
+      13,
+      16,
+      11
+     ],
+     [
+      13,
+      14,
       19
      ],
      [
-      0,
+      17,
+      10,
+      15
+     ],
+     [
+      17,
+      15,
+      16
+     ],
+     [
+      18,
+      17,
+      16
+     ],
+     [
+      12,
+      17,
+      19
+     ],
+     [
+      13,
+      18,
+      16
+     ],
+     [
+      12,
+      19,
+      14
+     ],
+     [
+      1,
+      10,
+      11
+     ],
+     [
       8,
+      9,
       7
      ],
      [
       4,
-      16,
-      5
+      7,
+      9
      ],
      [
-      2,
-      14,
-      3
-     ],
-     [
-      2,
-      5,
-      13
+      0,
+      1,
+      2
      ],
      [
       1,
-      12,
+      11,
+      2
+     ],
+     [
+      0,
+      2,
       4
      ],
      [
-      2,
+      0,
       6,
-      10
-     ],
-     [
-      2,
-      10,
-      5
-     ],
-     [
-      3,
-      25,
-      6
-     ],
-     [
-      2,
-      3,
-      6
-     ],
-     [
-      0,
-      7,
-      11
-     ],
-     [
-      0,
-      12,
       1
      ],
      [
       0,
       4,
-      8
+      3
      ],
      [
-      8,
-      9,
-      20
+      2,
+      7,
+      4
      ],
      [
-      9,
-      10,
-      21
+      3,
+      4,
+      9
      ],
      [
       0,
-      11,
-      12
+      5,
+      6
      ],
      [
-      11,
-      18,
-      12
+      5,
+      8,
+      6
      ],
      [
-      15,
-      19,
-      16
+      1,
+      6,
+      15
      ],
      [
-      9,
-      21,
-      20
+      2,
+      16,
+      7
      ],
      [
-      10,
-      17,
-      21
+      6,
+      7,
+      15
      ],
      [
       8,
-      20,
-      19
-     ],
-     [
-      15,
-      18,
-      19
-     ],
-     [
       7,
+      6
+     ],
+     [
+      3,
+      8,
+      5
+     ],
+     [
+      3,
+      9,
+      8
+     ],
+     [
+      13,
       19,
       18
      ],
      [
-      7,
       18,
-      11
-     ],
-     [
-      20,
-      17,
-      14
-     ],
-     [
-      43,
-      42,
-      31
-     ],
-     [
-      16,
-      20,
-      14
-     ],
-     [
-      13,
-      16,
-      14
-     ],
-     [
-      6,
-      36,
+      19,
       17
-     ],
-     [
-      4,
-      15,
-      16
-     ],
-     [
-      3,
-      14,
-      33
-     ],
-     [
-      2,
-      13,
-      14
-     ],
-     [
-      5,
-      16,
-      13
-     ],
-     [
-      4,
-      12,
-      15
-     ],
-     [
-      12,
-      18,
-      15
-     ],
-     [
-      14,
-      17,
-      33
-     ],
-     [
-      39,
-      42,
-      43
      ]
     ]
    }
