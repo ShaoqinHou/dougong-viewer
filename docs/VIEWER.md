@@ -5,8 +5,9 @@ Run `python tools/serve.py 8017`, then open
 
 ## Reading the screen
 
-- The centre is the finished-solid model. Drag to orbit, wheel to zoom, and
-  use **Frame** after changing assembly progress.
+- The centre is the finished-solid model. Drag to orbit and wheel to zoom.
+  Stable 0%/100% endpoints reframe automatically; **Frame** remains available
+  after an intermediate scrub or manual orbit.
 - The left rail states the exact model scope, part/jump/joint counts, strict
   result, family inventory, and selected-part proof.
 - The right ledger is the real installation sequence. Each row is a physical
@@ -55,6 +56,10 @@ uses the physical withdrawal appropriate to each member (lift, grain slide,
 ang slide, or pin slide), moves above a clear staging plane, then parks the
 piece in a unique gallery cell beyond the eave.
 
+The footprint-packed gallery derives each disjoint 30-fen-margin cell from the
+generated part's transformed footprint, instead of repeating the longest
+member across a whole grid row or column.
+
 The release audit checks complete swept segments with continuous dynamic SAT.
 It includes parts already parked in the gallery; they do not disappear from
 the physical problem.
@@ -70,7 +75,8 @@ The browser calls `/api/build` and receives the same payload/audit used by
 static exports. Supported controls are:
 
 - canonical puzuo 4–8 (which closes the miao/ang inventory);
-- one outer and inner run per jump, each in `(0, 30]` fen;
+- one run per canonical spatial jump, each in `(0, 30]` fen: outer counts are
+  1–5 for puzuo 4–8 and inner counts are 1, 2, 2, 3, and 4 respectively;
 - ang slope in the documented/reconstructed range;
 - cai grade 1–8;
 - building/bay fang length.
@@ -83,7 +89,7 @@ rejected before construction rather than dressed as a preset.
 Example:
 
 ```text
-/api/build?miao=2&ang=3&runs=30,25,24,23,22&inner_runs=27,25,24&slope=.3&grade=8&fang_length=180
+/api/build?miao=2&ang=3&runs=30,25,24,23,22&inner_runs=27,25,24,22&slope=.3&grade=8&fang_length=180
 ```
 
 ## Deep links and static deployment
@@ -102,9 +108,10 @@ new deployments do not mix a new UI with stale geometry payloads.
 npm --prefix viewer test
 ```
 
-The state tests cover canonical dataset exposure, deep-link rejection,
-arc-length multi-segment path interpolation, exact home/parking endpoints, and
-piecewise global sequence windows. The release interaction review in
+The frontend tests cover canonical dataset exposure, deep-link rejection,
+arc-length multi-segment path interpolation, exact home/parking endpoints,
+piecewise global sequence windows, frame-rate-independent playback, and every
+builder preset's canonical outer/inner topology. The release interaction review in
 `docs/EDU_REVIEW.md` records the browser-exercised model load, selection/mates,
 proof disclosure, explode/intermediate/assemble states, strict and unsafe
 parameter flows, responsive layouts, and console result.

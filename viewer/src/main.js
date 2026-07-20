@@ -1,12 +1,13 @@
 // main.js — bootstrap & wiring: dataset loading (plain script include so the
 // viewer also works from file://), selection sync, HUD controls, edu-mode
 // chain step-through + follow-load, labels toggle, guide mode, __viewer hook.
-import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260719-solid3';
-import { familyCounts, glossOf } from './glossary.js?v=20260719-solid3';
-import { Scene3D } from './scene3d.js?v=20260719-solid3';
-import { CTX, followLoad, oneLine } from './educhain.js?v=20260719-solid3';
-import * as panels from './panels.js?v=20260719-solid3';
-import { initParamPanel } from './param.js?v=20260719-solid3';
+import { DATASETS, resolveDataset, pendingFlags } from './state.js?v=20260720-motion6';
+import { familyCounts, glossOf } from './glossary.js?v=20260720-motion6';
+import { Scene3D } from './scene3d.js?v=20260720-motion6';
+import { CTX, followLoad, oneLine } from './educhain.js?v=20260720-motion6';
+import * as panels from './panels.js?v=20260720-motion6';
+import { initParamPanel } from './param.js?v=20260720-motion6';
+import { advanceAssembly, advanceGuide } from './motion.js?v=20260720-motion6';
 
 const $ = id => document.getElementById(id);
 
@@ -16,6 +17,7 @@ let datasetKey = null;
 let selectedId = null;
 let playing = false;
 let playDirection = 1;
+let playSkipElapsed = false;  // first frame starts at the user's click
 let loadToken = 0;          // guards against out-of-order script loads
 
 let eduOn = false;
@@ -73,6 +75,7 @@ function startMotion(direction) {
   if (playDirection < 0 && t <= 0.0001) applyT(1);
   if (playDirection > 0 && t >= 0.9999) applyT(0);
   playing = true;
+  playSkipElapsed = true;
   $('play').textContent = 'Ⅱ';
   $('play').setAttribute('aria-label', 'Pause assembly motion');
 }
@@ -228,7 +231,9 @@ function enterGuide() {
   if (playing) $('play').click();            // stop the free play-through
   if (eduOn) setEdu(false);                  // guide ↔ edu are mutually exclusive
   clearSelection();                          // guide owns the one active highlight
-  guide = { step: 1, playing: false, acc: 0, follow: true };
+  guide = {
+    step: 1, playing: false, acc: 0, follow: true, skipElapsed: false,
+  };
   $('guide').classList.add('on');
   $('guideBar').style.display = 'block';
   $('guideFollow').classList.add('on');
@@ -356,6 +361,13 @@ function initHud() {
     if (guide) exitGuide({ reframe: false });  // manual slider takes over
     applyT(+e.target.value);
   });
+  // A drag should not leave a fully parked gallery outside the old assembled
+  // camera.  Reframe only at the two stable endpoints; intermediate scrubbing
+  // deliberately preserves the user's camera.
+  $('t').addEventListener('change', e => {
+    const t = +e.target.value;
+    if (t <= 0.0001 || t >= 0.9999) view.frame();
+  });
   $('play').addEventListener('click', () => {
     if (guide) exitGuide({ reframe: false });
     if (playing) {
@@ -393,6 +405,7 @@ function initHud() {
     if (!guide) return;
     guide.playing = !guide.playing;
     guide.acc = 0;
+    guide.skipElapsed = guide.playing;
     renderGuideStep();
   });
   $('guideFollow').addEventListener('click', () => guide && setGuideFollow(!guide.follow));
@@ -480,23 +493,31 @@ function initHud() {
       clearSelection();
     }
   };
-  view.onFrame = () => {
+  view.onFrame = (elapsed = 0) => {
     if (playing) {
-      let t = +$('t').value + 0.0032 * playDirection;
-      if (t <= 0 || t >= 1) {
-        t = Math.max(0, Math.min(1, t));
+      const motionElapsed = playSkipElapsed ? 0 : elapsed;
+      playSkipElapsed = false;
+      const motion = advanceAssembly(
+        +$('t').value, playDirection, motionElapsed,
+      );
+      if (motion.done) {
         playing = false;
         $('play').textContent = '▶';
         $('play').setAttribute('aria-label', 'Play assembly motion');
       }
-      applyT(t);
+      applyT(motion.value);
+      if (motion.done) view.frame();
     }
     if (guide && guide.playing) {
-      guide.acc += 1 / 60;
-      if (guide.acc >= 1.1) {
-        guide.acc = 0;
-        if (guide.step >= A.parts.length) guide.playing = false;
-        else guide.step++;
+      const motionElapsed = guide.skipElapsed ? 0 : elapsed;
+      guide.skipElapsed = false;
+      const motion = advanceGuide(
+        guide.step, A.parts.length, guide.acc, motionElapsed,
+      );
+      guide.acc = motion.accumulator;
+      if (motion.step !== guide.step || motion.done) {
+        guide.step = motion.step;
+        guide.playing = !motion.done;
         renderGuideStep();
       }
     }

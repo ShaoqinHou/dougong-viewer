@@ -111,6 +111,46 @@ def _signed_area(points: list[tuple[float, float]]) -> float:
     return a / 2
 
 
+def _clean_profile(
+    points: list[tuple[float, float]], tol: float = 1e-9,
+) -> list[tuple[float, float]]:
+    """Remove duplicate/collinear clipping vertices without changing a face.
+
+    Boolean clipping often records both the point where a fitted plane enters
+    a stock edge and a numerically adjacent point on that same plane.  Keeping
+    all of them makes ear clipping fall back to a zero-area cap triangle,
+    which in turn produces missing faces and unstable flat shading after CSG.
+    Collinear removal is geometry-preserving: only points lying on the same
+    directed segment are discarded.
+    """
+
+    clean: list[tuple[float, float]] = []
+    for point in points:
+        if not clean or math.dist(point, clean[-1]) > tol:
+            clean.append(point)
+    if len(clean) > 1 and math.dist(clean[0], clean[-1]) <= tol:
+        clean.pop()
+
+    changed = True
+    while changed and len(clean) >= 3:
+        changed = False
+        for index in range(len(clean)):
+            a, b, c = clean[index - 1], clean[index], clean[(index + 1) % len(clean)]
+            ab = (b[0] - a[0], b[1] - a[1])
+            bc = (c[0] - b[0], c[1] - b[1])
+            cross = ab[0] * bc[1] - ab[1] * bc[0]
+            scale = max(1.0, math.hypot(*ab) * math.hypot(*bc))
+            # A clipping intersection can overshoot an adjacent stock edge
+            # by a few thousandths of a fen and then double back on the same
+            # line.  That zero-area hair is just as non-material as an
+            # ordinary point between its neighbours, so remove either form.
+            if abs(cross) <= tol * scale:
+                clean.pop(index)
+                changed = True
+                break
+    return clean
+
+
 def _triangulate(points: list[tuple[float, float]]) -> list[tuple[int, int, int]]:
     """Ear-clipping triangulation of a simple (possibly non-convex) polygon."""
     idx = list(range(len(points)))
@@ -317,7 +357,9 @@ class Mesh:
         Caps are ear-clip triangulated, so non-convex profiles (the 昂's
         seat shoulders) render correctly in any viewer.
         """
-        if y1 - y0 <= 1e-9 or abs(_signed_area(points)) <= 1e-9:
+        points = _clean_profile(points)
+        if len(points) < 3 or y1 - y0 <= 1e-9 or \
+                abs(_signed_area(points)) <= 1e-9:
             return
         n = len(points)
         self.prisms.append((list(points), y0, y1))
@@ -345,7 +387,9 @@ class Mesh:
         required for reciprocal ang/gong mouths: the ang slope runs across
         the *width* of a longitudinal gong, not along its stock length.
         """
-        if x1 - x0 <= 1e-9 or abs(_signed_area(points)) <= 1e-9:
+        points = _clean_profile(points)
+        if len(points) < 3 or x1 - x0 <= 1e-9 or \
+                abs(_signed_area(points)) <= 1e-9:
             return
         n = len(points)
         self.y_prisms.append((list(points), x0, x1))

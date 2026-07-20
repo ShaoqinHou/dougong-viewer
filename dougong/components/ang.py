@@ -16,10 +16,10 @@
   琴面/批竹 styles — still needs the 图样 reconstruction, ref §4);
 - the dou on the ang's back sits 归平 (level): a level seat is cut into
   the sloping top under the head dou's whole base (what the 斜开镫口 does
-  in built examples; REFERENCES.md §4, §7). The seat is levelled at the
-  slope line under the dou's centre, so it is coplanar with the dou's
-  bottom by construction; the rise of at most 2分 past the centre is the
-  documented 昂面中䫜 (§4).
+  in built examples; REFERENCES.md §4, §7). The seat is cut down to the
+  natural top at its outer shoulder, so the complete platform is subtractive
+  and coplanar with the dou bottom; no inner portion is filled above the
+  prescribed 15-fen stock.
 
 华头子: wedge inside the bearing dou's mouth supporting the ang's
 underside (自斗口外长9分, 两卷瓣). The assembly sizes its step heights to
@@ -54,12 +54,18 @@ class XiaAng(Component):
     slope: float = IDEAL_SLOPE
     height: float = CAI_H
     width: float = CAI_W
-    rear_len: float = 67.0       # 昂尾 behind bearing; derived from overall length
-    overall_length: float | None = 120.0  # j.17 inventory length when known
-    # The level 鐙口 must clear the widening qi and ping zones, not merely
-    # the 14-fen bottom footprint.  Its run therefore follows the complete
-    # 18-fen 交互斗 face (plate 03-2-4).
-    seat_half: float = 9.0
+    rear_len: float = 67.0       # horizontal 昂尾 reach when no stock length is known
+    # Juan 17's 身长 is measured along the sloping timber, not as a plan/X
+    # projection.  The assembly fixes the horizontal bearing/head stations;
+    # the remaining prescribed stock therefore projects into ``effective_rear``.
+    overall_length: float | None = 120.0  # sloping j.17 stock length
+    # The head-dou 鐙口 is cut down from the 15-fen stock.  The 交互斗 bottom
+    # is 14 fen in the radial direction; the reconstructed platform projects
+    # one further fen on the outer side (academic reconstruction, fig. 6).
+    # Keeping the two shoulders explicit prevents the old symmetric 18-fen
+    # pad from inventing timber above the natural sloping stock.
+    seat_back: float = 7.0
+    seat_front: float = 8.0
     support_half: float = 5.0    # full 10-fen bearing band under the ang
     support_back: float = 0.0    # the flat bearing starts at the dou centre
     support_front: float = 9.0   # and runs out to the dou's outer face
@@ -79,6 +85,14 @@ class XiaAng(Component):
     # mouth, matching the counted-heart 深二分 ang opening in juan 4.
     mortises: list[tuple[float, float, float, float, float, float]] = \
         field(default_factory=list)
+    # Counted-heart (逐跳计心) square/oblique mouths.  Juan 4 fixes the
+    # worked depth at two fen; unlike ``top_clearances`` and
+    # ``bottom_clearances`` these faces remain parallel to the ang body and
+    # therefore preserve the prescribed 15-fen stock web.  Rows are
+    # (local-x centre, run, face, depth), where face is ``top`` or ``bottom``.
+    # The reciprocal member owns the rest of the crossing cut.
+    counted_mouths: list[tuple[float, float, str, float]] = \
+        field(default_factory=list)
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -86,8 +100,12 @@ class XiaAng(Component):
             "jumps": self.jumps, "run": self.run, "tip_reach": self.tip_reach,
             "slope": round(self.slope, 4), "section": [self.height, self.width],
             "rear_len": self.effective_rear,
-            "overall_length": self.front_x + self.effective_rear,
-            "head_seat": [self.head_x, self.seat_half, self.head_seat_z],
+            "overall_length": self.overall_length,
+            "horizontal_projection": self.front_x + self.effective_rear,
+            "head_seat": [
+                self.head_x, self.seat_back, self.seat_front,
+                self.head_seat_z,
+            ],
             "support_seat": [-self.support_half, self.support_half, -HALF],
             "bearing_interface": [
                 -self.support_back, self.support_front,
@@ -98,8 +116,19 @@ class XiaAng(Component):
             "top_clearances": self.top_clearances,
             "bottom_clearances": self.bottom_clearances,
             "mortises": self.mortises,
+            "counted_mouths": self.counted_mouths,
             "vertical_channels": self.vertical_channels,
         }
+
+        for centre, run, side, depth in self.counted_mouths:
+            if run <= 0:
+                raise ValueError("counted-heart ang mouth run must be positive")
+            if side not in {"top", "bottom"}:
+                raise ValueError("counted-heart ang mouth face must be top/bottom")
+            if depth <= 0 or depth > 2.0 + 1e-9:
+                raise ValueError(
+                    "YZF juan 4 limits counted-heart ang mouths to 2 fen"
+                )
 
     @property
     def angle_deg(self) -> float:
@@ -117,14 +146,21 @@ class XiaAng(Component):
     @property
     def effective_rear(self) -> float:
         if self.overall_length is not None:
-            return max(0.0, self.overall_length - self.front_x)
+            horizontal = self.overall_length / math.sqrt(1.0 + self.slope ** 2)
+            return max(0.0, horizontal - self.front_x)
         return self.rear_len
 
     @property
     def head_seat_z(self) -> float:
-        """Flat 归平 seat: levelled at the slope line under the dou's centre,
-        so it is coplanar with the placed dou's bottom by construction."""
-        return self.top_z(self.head_x)
+        """Lowest natural top across the cut-down level head-dou platform.
+
+        A level seat can only be made by removing stock.  Taking the value at
+        the outer shoulder keeps the entire platform at or below the natural
+        sloping top.  The previous centre-line value filled the outer half
+        with invented material and then relied on a later collision pass to
+        cut the same 2--3 fen away again.
+        """
+        return self.top_z(self.head_x + self.seat_front)
 
     def top_z(self, x: float) -> float:
         """Top edge height at x (axis through local origin, ±7.5 vertical)."""
@@ -135,7 +171,7 @@ class XiaAng(Component):
         xf, xr = self.front_x, -self.effective_rear
         xh = self.head_x
         seat = self.head_seat_z
-        xl, xrr = xh - self.seat_half, xh + self.seat_half
+        xl, xrr = xh - self.seat_back, xh + self.seat_front
         tip_start = min(xf, xh + self.tip_outer)
         tip_bottom = self.top_z(xf) - self.tip_thickness
         sr, sl = self.support_front, -self.support_back
@@ -157,6 +193,8 @@ class XiaAng(Component):
             if s > 1e-9:
                 # Natural top/bottom crossing the flat fitted surface.
                 breaks |= {(HALF - value) / s, (-HALF - value) / s}
+        for centre, run, _side, _depth in self.counted_mouths:
+            breaks |= {centre - run / 2, centre + run / 2}
         for cx, _cy, sx, _sy in self.vertical_channels:
             breaks |= {cx - sx / 2, cx + sx / 2}
         for cx, sx, _cy, _sy, _z0, _z1 in self.mortises:
@@ -172,12 +210,15 @@ class XiaAng(Component):
         def top_at(x: float, mid: float) -> float:
             top = self.top_z(x)
             if xl < mid < xrr:
-                # The 归平 seat is a level pad under the head dou's whole
-                # base: it cuts the rising back and fills the falling one.
-                top = seat
+                # 归平 is a cut-down platform.  Never add material above the
+                # prescribed 15-fen sloping stock.
+                top = min(top, seat)
             for centre, run, ceiling in self.top_clearances:
                 if abs(mid - centre) < run / 2:
                     top = min(top, ceiling)
+            for centre, run, side, depth in self.counted_mouths:
+                if side == "top" and abs(mid - centre) < run / 2:
+                    top = min(top, self.top_z(x) - depth)
             return top
 
         def bottom_at(x: float, mid: float) -> float:
@@ -187,6 +228,9 @@ class XiaAng(Component):
             for centre, run, floor in self.bottom_clearances:
                 if abs(mid - centre) < run / 2:
                     bottom = max(bottom, floor)
+            for centre, run, side, depth in self.counted_mouths:
+                if side == "bottom" and abs(mid - centre) < run / 2:
+                    bottom = max(bottom, natural_bottom(x) + depth)
             return bottom
 
         m = Mesh(self.type_name)

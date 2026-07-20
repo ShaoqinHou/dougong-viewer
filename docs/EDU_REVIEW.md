@@ -1,30 +1,37 @@
 # Interaction and visual review
 
-Reviewed 2026-07-18 against the final local service and freshly regenerated
-viewer datasets. The browser was used as a first-time visitor at narrow mobile
-and 1050-pixel tablet widths; source hooks were not substituted for the visible
-flows.
+Reviewed through 2026-07-20 against the local service and freshly regenerated
+viewer datasets. Chrome was driven through the visible controls as a first-time
+visitor, including the 958-pixel release viewport and the earlier narrow/mobile
+and tablet passes. Read-only DOM inspection was used only to confirm displayed
+values; it did not substitute for clicks, typing, sliders, orbiting, playback,
+or parameter submission.
 
 ## User journeys exercised
 
 | journey | observed result |
 |---|---|
-| Open default five-puzuo | 54 named parts, 130 joint contracts, strict pass, 0 errors/path issues |
-| Open full proof | exact Juan 17 inventory, 54 single solids, 130 measured joints, 54 continuous paths, proof-kernel description |
-| Select `xiaang` from ledger | identity, limitation, five-segment withdrawal, 12 mates, measured areas, support chain, grades and source links visible |
+| Open default five-puzuo | 54 named parts, 116 joint contracts, 270 swept segments, strict pass, 0 errors/path issues |
+| Open full proof | exact Juan 17 inventory, one canonical solid per physical part, measured joints, continuous paths, and proof-kernel description |
+| Select `xiaang` from ledger | identity, limitations, generated withdrawal, measured mates/support chain, evidence grades and source links visible |
 | Mobile ledger → detail handoff | selected-part evidence opens and scrolls directly to the timber instead of the assembly summary |
 | Scrub to 50% | 27/54 seated; the installed prefix remains at home and the remainder follows exported paths |
-| Frame full explode | 0/54 seated in the compact X–Y parking gallery; no release path issue |
+| Five-puzuo step 52 | guided follow/orbit isolates the terminal `qixindou` between the two seated `sandou`; the center and flanks remain distinct at both oblique and profile views |
+| Frame full n=8 explode | 0/106 seated in a visible footprint-packed 647×492-fen gallery; no part disappears and no release path issue is introduced |
 | Guided assembly | step 1 shows only 栌斗, its role caption, one active highlight, and previous/next/play/follow/exit controls |
-| Play from 0% | reaches 100%, `Assembled`, and 54/54 seated |
-| Switch to canonical eight-puzuo | 106 named parts, 228 joints, 106 paths, strict pass |
-| Unsafe four-puzuo fit (24-fen runs) | strict mode refuses it with one named final overlap and 29 path issues (32 errors total) |
-| Same fit with explicit unsafe opt-in | proposal loads with a red blocking chip and retains all diagnostics; it is never presented as valid |
-| Non-default eight-puzuo room fit | `30,25,24,23,22` outer runs, `27,25,24` inner runs, slope `.3`, grade 8 and 180-fen ties pass and load: 106 parts, 236 joints, 5,565 pairs, 530 segments |
+| Play n=8 from 100% → 0% → 100% | visible disassembly reaches `Apart`, endpoint framing shows all 106 parked pieces, reverse playback restores `Assembled` and 106/106 seated |
+| Switch to canonical seven/eight-puzuo | n=7 shows 87 parts/201 joints; n=8 shows 106 parts/232 joints; both display strict pass with complete geometry and clean flat faces |
+| Builder eight-puzuo preset | visible form supplies five outer runs and four inner runs; the obsolete reduced three-inner-run proposal is no longer substituted |
+| Feasible eight-puzuo room fit | `30,25,24,23,22` outer, `27,25,24,22` inner, slope `.3`, grade 8, 180-fen ties: strict pass, 106 parts, 229 joints, 5,565 pairs, 531 swept segments |
+| Adjacent infeasible room fit | changing only the last inner run to 23 fen is blocked with the named 240.000-fen³ second-`xiaang`/high-inner-`anqi` overlap and continuous path diagnostics; unsafe remains off |
 
-The final browser console was empty. Static dataset switching, proof opening,
-ledger search/selection, parameter entry, checkbox policy, range scrubbing,
-guided stepping, and full playback were exercised through visible controls.
+The fresh release/timing tab recorded no console warnings or errors. An
+auxiliary automation-attached build tab recorded three Chrome extension
+message-channel-close errors at attachment time; they had no application stack
+or source and did not recur in the fresh release tab. Static dataset switching,
+proof opening, ledger search/selection, parameter entry, checkbox policy,
+range scrubbing, guided stepping, orbiting, and full playback were exercised
+through visible controls.
 
 ## Visual issues found and fixed during the review
 
@@ -44,6 +51,23 @@ guided stepping, and full playback were exercised through visible controls.
 5. **Slope wording implied a universal default.** The ang role now says the
    canonical presets use 3/5, 3/8, or 3/11, matching the source/reconstruction
    policy and generated presets.
+6. **Rendered solids showed holes and false flat-face shadows.** Numeric hair
+   vertices are removed before prism triangulation, near-coincident frustum
+   events are normalized, and the renderer no longer performs a destructive
+   second weld after the validated Manifold result. All 135 unique canonical
+   generated solids now produce one watertight outward shell.
+7. **The fully exploded n=8 viewport looked empty.** The former square-cell
+   gallery repeated each long timber's width/height across a whole row/column.
+   Deterministic footprint-aware shelves reduce its center range from roughly
+   1,712×1,520 to 647×492 fen while retaining disjoint 30-fen-margin cells and
+   the same proof-checked physical path grammar. Stable endpoints auto-frame.
+8. **Playback speed depended on display refresh rate.** Free and guided motion
+   now integrate real elapsed time, preserve dropped-frame remainder, clamp
+   stable endpoints, and ignore pre-click elapsed time on the first frame.
+9. **The n=8 builder exposed the wrong interior topology.** Its preset still
+   used the comparison plate's reduced three-inner-run proposal. It now emits
+   the canonical four inner runs, with a frontend regression checking all
+   outer/inner preset counts.
 
 ## Evidence shown in the interface
 

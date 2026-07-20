@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
+from functools import lru_cache
 
 from .component import PartInstance
 from .contracts import AuditReport, ValidationIssue
@@ -201,7 +202,8 @@ def part_prims(part: PartInstance) -> list[PRIM]:
     return out
 
 
-def solid_component_count(part: PartInstance, tol: float = 1e-6) -> int:
+def solid_component_count(part: PartInstance, tol: float = 1e-6, *,
+                          primitives: list[PRIM] | None = None) -> int:
     """Count area-connected islands in one generated component solid.
 
     The mesh intentionally stores adjacent analytic primitives without
@@ -211,7 +213,7 @@ def solid_component_count(part: PartInstance, tol: float = 1e-6) -> int:
     cannot join pieces of wood and remains disconnected.
     """
 
-    prims = part_prims(part)
+    prims = primitives if primitives is not None else part_prims(part)
     if not prims:
         return 0
     parent = list(range(len(prims)))
@@ -1076,6 +1078,7 @@ _HEX_EDGES = (
 )
 
 
+@lru_cache(maxsize=131072)
 def _prim_vertices(prim: PRIM) -> tuple[tuple[float, float, float], ...]:
     """Eight ordered vertices of one convex analytic primitive."""
 
@@ -1135,6 +1138,7 @@ def _unit(v):
     return out
 
 
+@lru_cache(maxsize=131072)
 def _sat_axes(vertices):
     axes = []
     seen_normals = set()
@@ -1214,8 +1218,19 @@ def _moving_sat_interval(a: PRIM, b: PRIM, delta,
 
 
 def segment_collision(moving: list[PRIM], obstacles: list[PRIM], p0, p1,
-                      tol: float = 1e-7) -> tuple[float, float] | None:
-    """Return the earliest exact collision time interval for one segment."""
+                      volume_tol: float = TOL,
+                      separation_tol: float = 1e-7) -> tuple[float, float] | None:
+    """Return the earliest continuously proved material collision interval.
+
+    Dynamic SAT works in linear projection units, while the release contract
+    defines a solid collision in cubic fen.  Fitted analytic cells can retain
+    micrometre-scale coincident seams after Boolean subdivision; treating the
+    resulting zero-volume SAT interval as a timber collision deadlocks a
+    physically valid withdrawal.  A swept AABB is a conservative volume upper
+    bound for the *whole* interval.  We discard a candidate only when that
+    bound proves it cannot reach ``volume_tol``; every larger possibility still
+    goes through continuous dynamic SAT.
+    """
 
     shifted = _shift(moving, p0)
     delta = tuple(p1[i] - p0[i] for i in range(3))
@@ -1223,9 +1238,23 @@ def segment_collision(moving: list[PRIM], obstacles: list[PRIM], p0, p1,
     for mp in shifted:
         swept = _swept_bounds(_combined([mp]), (0.0, 0.0, 0.0), delta)
         for op in obstacles:
-            if not _aabb_hit(swept, _combined([op])):
+            obstacle_bounds = _combined([op])
+            if not _aabb_hit(swept, obstacle_bounds):
                 continue
-            interval = _moving_sat_interval(mp, op, delta, tol)
+            # Cheap proof over the complete segment.  This is an upper bound,
+            # so it cannot hide a collision at or above the release tolerance.
+            if _overlap_aabb(swept, obstacle_bounds) <= volume_tol:
+                continue
+            interval = _moving_sat_interval(mp, op, delta, separation_tol)
+            if interval is not None:
+                lo_t, hi_t = interval
+                interval_swept = _swept_bounds(
+                    _combined([mp]),
+                    tuple(value * lo_t for value in delta),
+                    tuple(value * hi_t for value in delta),
+                )
+                if _overlap_aabb(interval_swept, obstacle_bounds) <= volume_tol:
+                    interval = None
             if interval is not None and (earliest is None or interval[0] < earliest[0]):
                 earliest = interval
     return earliest
@@ -1279,6 +1308,7 @@ def verify_paths_detailed(bracket_set, tol: float = TOL,
                     continue
                 interval = segment_collision(
                     home[moving.instance_id], obstacle_prims, p0, p1,
+                    volume_tol=tol,
                 )
                 if interval is None:
                     continue
@@ -1512,6 +1542,7 @@ def audit(bracket_set, tol: float = TOL, *, check_paths: bool = True) -> AuditRe
             "relation": relation,
             "minimum": joint.min_area,
             "load_bearing": joint.load_bearing,
+            "install_order": joint.install_order,
             "ok": ok,
             "measure_method": method,
             "evidence": joint.evidence,

@@ -39,8 +39,8 @@ def test_independent_render_mesh_audit_is_a_clean_full_release_artifact():
     assert [row["puzuo"] for row in report["sets"]] == [4, 5, 6, 7, 8]
     assert report["totals"]["parts"] == 346
     assert report["totals"]["final_pairs"] == 13378
-    assert report["totals"]["motion_segments"] == 1731
-    assert report["totals"]["sampled_interior_states"] == 17310
+    assert report["totals"]["motion_segments"] == 1732
+    assert report["totals"]["sampled_interior_states"] == 17320
     assert report["totals"]["topology_errors"] == 0
     assert report["totals"]["boolean_errors"] == 0
     assert report["totals"]["material_overlap_errors"] == 0

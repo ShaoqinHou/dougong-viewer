@@ -32,7 +32,7 @@ def canonical_audits(canonical_sets):
 def room_fit_eight():
     return build_puzuo(PuzuoParams(
         miao=2, ang=3, runs=[30, 25, 24, 23, 22],
-        inner_runs=[27, 25, 24], ang_slope=0.3,
+        inner_runs=[27, 25, 24, 22], ang_slope=0.3,
         grade=8, fang_length=180,
     ))
 

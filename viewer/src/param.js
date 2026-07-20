@@ -2,12 +2,12 @@
 // /api/build runs the same full audit as release exports, then either rejects
 // it or returns an explicitly unsafe payload when the user opts in.
 
-const PRESETS = {
+export const PRESETS = {
   4: { miao: 0, ang: 1, runs: '30', innerRuns: '30', slope: 3 / 5 },
   5: { miao: 1, ang: 1, runs: '30,30', innerRuns: '30,30', slope: 3 / 8 },
   6: { miao: 1, ang: 2, runs: '30,30,30', innerRuns: '30,30', slope: 3 / 8 },
   7: { miao: 2, ang: 2, runs: '30,26,26,26', innerRuns: '28,26,26', slope: 3 / 11 },
-  8: { miao: 2, ang: 3, runs: '30,26,26,26,26', innerRuns: '28,26,26', slope: 3 / 11 },
+  8: { miao: 2, ang: 3, runs: '30,26,26,26,26', innerRuns: '28,26,26,26', slope: 3 / 11 },
 };
 
 const $ = id => document.getElementById(id);

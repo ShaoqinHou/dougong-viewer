@@ -43,6 +43,12 @@ MotionKind = Literal[
     "pin-slide",        # withdraw along the pin axis
 ]
 
+InstallOrder = Literal[
+    "mate-before-part",  # ordinary bearing / member lowered onto its mate
+    "part-before-mate",  # receiver first, inserted member follows its guide
+    "motion-solved",     # no hard order; continuous sweep chooses safely
+]
+
 
 @dataclass(frozen=True)
 class JointContract:
@@ -70,6 +76,11 @@ class JointContract:
     max_gap: float = 0.05
     load_bearing: bool = True
     note: str = ""
+    # Contact geometry and installation order are related but not identical.
+    # A through-passage may have no resting contact yet still require its
+    # receiver to exist before the inserted timber.  Keeping this explicit
+    # prevents the scheduler from guessing sequence from overlap ownership.
+    install_order: InstallOrder = "motion-solved"
 
 
 @dataclass(frozen=True)

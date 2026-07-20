@@ -90,6 +90,10 @@ class Gong(Component):
         tuple[float, float, float, float, float, float]
     ] = field(default_factory=list)
     vertical_channels: list[tuple[float, float, float, float]] = field(default_factory=list)
+    # True when the member's surviving profile and mouths come directly from
+    # a named source rule/plate control grid.  Assembly collision passes may
+    # validate this geometry but must never mutate it to make a clash vanish.
+    source_profile_locked: bool = False
 
     def __post_init__(self) -> None:
         self.dims_fen = {
@@ -115,6 +119,7 @@ class Gong(Component):
             "petal_sides": self.petal_sides,
             "vertical_channels": self.vertical_channels,
             "beak": self.beak,
+            "source_profile_locked": self.source_profile_locked,
         }
 
     def _beak_profiles(self) -> tuple[tuple[float, ...], ...]:

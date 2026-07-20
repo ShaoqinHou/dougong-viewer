@@ -69,7 +69,12 @@ def test_wupuzuo_vertical_arithmetic(canonical_sets):
     assert z("guazigong_o1") == 33.0         # 27 + small-dou seat 6
     assert z("mangong_o1") == 54.0           # gong 15 + concealed qi 6
     assert z("luohanfang_o1") == 75.0
-    assert z("xiaang_1") == pytest.approx(55.125)
+    # The part origin is an internal centreline datum.  The actual historical
+    # control is the cut-down outer shoulder of its level head-dou seat:
+    # 48 + (3/8) * (30 + 8) - 7.5 = 54.75, and that shoulder lands at Z=48.
+    assert z("xiaang_1") == pytest.approx(54.75)
+    assert z("xiaang_1") + part(bs, "xiaang_1").component.head_seat_z \
+        == pytest.approx(z("jiaohudou_o2"))
     assert x("xiaang_1") == 30.0             # 安枓处准一跳: bears at jump 1
     assert z("jiaohudou_o2") == 48.0
     assert x("jiaohudou_o2") == 60.0         # 每跳30分
@@ -110,11 +115,12 @@ def test_explode_on_real_assembly(canonical_sets):
         home = p.transform.offset
         d = (off[0] - home[0], off[1] - home[1], off[2] - home[2])
         assert d == pytest.approx(p.assembly_path[-1])
-    # The compact gallery is legible; a linear lane per piece used to exceed
-    # nine thousand fen and made the exploded view effectively blank.
-    parked = [p.assembly_path[-1] for p in ps]
-    assert max(q[0] for q in parked) - min(q[0] for q in parked) < 1800
-    assert max(q[1] for q in parked) - min(q[1] for q in parked) < 1800
+    # The footprint-packed gallery is legible.  A linear lane per piece used
+    # to exceed nine thousand fen; the later square-cell grid still inflated
+    # n=8 to roughly 1,700 x 1,500 fen and looked blank in the real viewer.
+    parked_world = [pl0[p.instance_id].offset for p in ps]
+    assert max(q[0] for q in parked_world) - min(q[0] for q in parked_world) < 1000
+    assert max(q[1] for q in parked_world) - min(q[1] for q in parked_world) < 1000
     # mid-progress: arrived parts form a prefix of the install order
     plm = placements(parts, 0.5)
     arrived = [p.instance_id for p in ps if plm[p.instance_id] == p.transform]

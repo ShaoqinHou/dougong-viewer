@@ -148,7 +148,7 @@ def parse_params(qs: dict) -> tuple[PuzuoParams | None, list[str]]:
 
     runs = parse_runs("runs", jumps if 1 <= jumps <= 5 else None,
                       "outer jump runs")
-    canonical_inner = {4: 1, 5: 2, 6: 2, 7: 3, 8: 3}.get(jumps + 3)
+    canonical_inner = {4: 1, 5: 2, 6: 2, 7: 3, 8: 4}.get(jumps + 3)
     inner_runs = parse_runs("inner_runs", canonical_inner, "inner jump runs")
 
     if violations:

@@ -124,7 +124,13 @@ presets are:
 | 5 | 1 miao + 1 lower ang | 30, 30 | 30, 30 |
 | 6 | 1 miao + 2 lower ang | 30, 30, 30 | 30, 30 |
 | 7 | 2 miao + 2 lower ang | 30, 26, 26, 26 | 28, 26, 26 |
-| 8 | 2 miao + 3 lower ang | 30, 26, 26, 26, 26 | 28, 26, 26 |
+| 8 | 2 miao + 3 lower ang | 30, 26, 26, 26, 26 | 28, 26, 26, 26 |
+
+Juan 17 reduces the inner side by one *puzuo*, not by an arbitrary visual
+layer: canonical eight-puzuo therefore has a seven-puzuo inner side with four
+spatial jumps. Plate 07-2's explicitly reduced inner-six-puzuo/three-miao
+proposal remains comparison evidence and is not substituted for that primary
+topology.
 
 Every run is a parameter but cannot exceed the juan-4 limit of 30 fen. Only
 the closed 重栱计心 inventories are presented as release presets. 偷心 and
@@ -209,8 +215,11 @@ The installation order is a topological schedule generated from load-bearing
 and pin dependencies. For each mechanically eligible removal, the planner
 tests prescribed lift, grain-slide, ang-slide, and pin-slide candidates against
 the finished solids. A selected path rises to a clear staging plane, crosses
-above the model, and descends to a unique cell in a compact gallery beyond the
-eave.
+above the model, and descends to a unique 30-fen-margin cell in a compact
+footprint-packed shelf gallery beyond the eave. The packing layout is derived
+from each generated part's transformed footprint; it changes only the
+unsourced display parking field, never the historically claimed seated
+transform or contact geometry.
 
 `dougong.verify` checks every entire segment with continuous dynamic SAT; it
 does not sample animation keyframes. Already parked pieces remain obstacles.

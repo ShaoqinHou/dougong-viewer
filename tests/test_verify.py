@@ -1,6 +1,28 @@
 """Release-level physical integrity: solids, contacts, paths, and evidence."""
 from __future__ import annotations
 
+from dougong.assembly import PuzuoParams, build_puzuo
+from dougong.verify import audit, segment_collision
+
+
+def test_continuous_path_kernel_ignores_only_proved_sub_tolerance_seams():
+    moving = [("box", ((0.0, 0.0, 0.0), (1.0, 1.0, 1.0)))]
+    # One-millionth-fen overlap in one axis: even the swept AABB proves the
+    # whole upward withdrawal stays far below the 0.01-fen³ solid tolerance.
+    seam = [("box", ((1.0 - 1e-6, 0.0, 0.0), (2.0, 1.0, 1.0)))]
+    assert segment_collision(moving, seam, (0.0, 0.0, 0.0),
+                             (0.0, 0.0, 10.0)) is None
+
+
+def test_continuous_path_kernel_catches_between_keyframe_collision():
+    moving = [("box", ((0.0, 0.0, 0.0), (1.0, 1.0, 1.0)))]
+    obstacle = [("box", ((2.0, 0.0, 0.0), (3.0, 1.0, 1.0)))]
+    interval = segment_collision(moving, obstacle, (0.0, 0.0, 0.0),
+                                 (4.0, 0.0, 0.0))
+    assert interval is not None
+    assert 0.24 < interval[0] < 0.26
+    assert 0.74 < interval[1] < 0.76
+
 
 def test_every_canonical_set_passes_the_complete_release_audit(
         canonical_sets, canonical_audits):
@@ -37,6 +59,38 @@ def test_room_fit_variant_passes_identical_strict_contracts(
     assert report.proof["motion_paths_checked"] == len(room_fit_eight.parts)
 
 
+def test_infeasible_room_fit_is_detected_instead_of_trimmed_or_loaded(monkeypatch):
+    """A one-fen room change must not silently manufacture a fake joint.
+
+    With this slope, a 23-fen fourth inner run places the second xiaang
+    through the full depth of the high inner anqi.  There is no connected
+    top/bottom corridor in which to cut a documented 随所用 mouth.  The exact
+    solid pass therefore has to flag the proposal; source-locked parts may
+    not be collision-trimmed merely to make arbitrary parameters green.
+    """
+
+    import dougong.assembly as assembly
+
+    monkeypatch.setattr(assembly._Builder, "plan_paths", lambda _self: [])
+    failed = build_puzuo(PuzuoParams(
+        miao=2, ang=3, runs=[30, 25, 24, 23, 22],
+        inner_runs=[27, 25, 24, 23], ang_slope=0.3,
+        grade=8, fang_length=180,
+    ))
+    report = audit(failed, check_paths=False)
+    by_id = {part.instance_id: part.component.type_name
+             for part in failed.parts}
+    overlaps = [
+        {by_id[part_id] for part_id in issue.parts}
+        for issue in report.errors if issue.code == "solid-overlap"
+    ]
+
+    assert not report.ok
+    assert {"xiaang", "anqi"} in overlaps
+    assert any("no connected top/bottom stock remains" in row
+               for row in failed.unresolved)
+
+
 def test_load_support_is_face_based_and_line_or_point_is_never_inferred(
         canonical_sets, canonical_audits):
     for n, bs in canonical_sets.items():
@@ -65,17 +119,23 @@ def test_key_ang_interfaces_are_positive_measured_faces(
     report = canonical_audits[5]
     ang_id = next(p.instance_id for p in bs.parts
                   if p.component.type_name == "xiaang")
-    required_kinds = {
-        "bearing", "qixindou-on-ang-open-mouth", "ang-worked-mouth",
-        "shuaitou-ang-bearing",
+    required_kinds = {"bearing", "ang-worked-mouth",
+                      "shuaitou-ang-bearing"}
+    qixindou_kinds = {
+        "qixindou-on-ang-open-mouth", "ang-on-qixindou-open-mouth",
+        "counted-ang-dou-seat", "counted-ang-dou-top-bridge",
+        "counted-ang-dou-bottom-bridge",
     }
     found = set()
+    found_qixindou = False
     for row in report.joints:
         if ang_id not in (row["part"], row["mate"]):
             continue
-        if row["kind"] in required_kinds:
+        if row["kind"] in required_kinds or row["kind"] in qixindou_kinds:
             found.add(row["kind"])
+            found_qixindou |= row["kind"] in qixindou_kinds
             assert row["contact_dimension"] == 2
             assert row["measure"] > 0
             assert row["ok"]
-    assert found == required_kinds
+    assert required_kinds <= found
+    assert found_qixindou

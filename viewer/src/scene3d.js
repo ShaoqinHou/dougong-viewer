@@ -73,6 +73,7 @@ export class Scene3D {
     this.inspectionMateIds = new Set();
     this.t = 1;
     this._time = 0;
+    this._lastAnimationAt = performance.now();
     this.guideFocus = null;        // max visible install step (guide mode)
     this.gridOn = false;           // jump-lattice floor grid toggle
     this.gridGroup = null;
@@ -929,8 +930,16 @@ export class Scene3D {
 
   _animate() {
     requestAnimationFrame(() => this._animate());
-    this._time += 1 / 60;
-    if (this.onFrame) this.onFrame();
+    const now = performance.now();
+    // Real elapsed time keeps playback stable on 30/60/120 Hz displays and
+    // under ordinary frame drops.  Limit a resumed background tab to one
+    // guide beat so it does not skip the whole construction at once.
+    const elapsed = Math.max(
+      0, Math.min(1.5, (now - this._lastAnimationAt) / 1000),
+    );
+    this._lastAnimationAt = now;
+    this._time += elapsed;
+    if (this.onFrame) this.onFrame(elapsed);
     // camera fly-to tween (guide follow); cancelled by a user orbit
     if (this._tween) {
       const tw = this._tween;

@@ -81,7 +81,12 @@ def _validated_component(result, name: str):
                    for component in components]
         return None, f"{len(components)} positive-volume islands {volumes}"
     solid = components[0]
-    solid.process(validate=True)
+    # ``result`` was already processed before it was split.  Processing the
+    # extracted component a second time re-runs Trimesh's vertex weld; on a
+    # fitted oblique dou edge it can merge two distinct boundary vertices only
+    # ~3e-8 fen apart, collapse the intervening face, and manufacture a hole in
+    # an otherwise watertight Manifold result.  Keep the certified component's
+    # boundary exactly as returned by the first validation pass.
     if not solid.is_watertight:
         return None, "boundary is not watertight"
     if not solid.is_winding_consistent:

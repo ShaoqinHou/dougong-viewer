@@ -10,13 +10,13 @@ def parsed(query):
 
 def test_api_accepts_a_closed_room_fit_proposal():
     params, violations = parsed(
-        "miao=2&ang=3&runs=30,25,24,23,22&inner_runs=27,25,24"
+        "miao=2&ang=3&runs=30,25,24,23,22&inner_runs=27,25,24,22"
         "&slope=.3&grade=8&fang_length=180&jixin=1"
     )
     assert violations == []
     assert params.puzuo == 8
     assert params.runs == [30, 25, 24, 23, 22]
-    assert params.inner_runs == [27, 25, 24]
+    assert params.inner_runs == [27, 25, 24, 22]
 
 
 def test_api_rejects_unsupported_topology_before_geometry():

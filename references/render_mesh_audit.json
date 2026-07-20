@@ -1,6 +1,6 @@
 {
   "schema": "dougong.render-mesh-audit.v2",
-  "generated_at": "2026-07-19T11:24:22.437498+00:00",
+  "generated_at": "2026-07-20T05:12:05.034493+00:00",
   "method": {
     "input": "exact triangulated viewer payload meshes",
     "topology": "per-part single connected shell, positive volume, watertight boundary and consistent winding",
@@ -33,7 +33,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 328,
+            "triangles": 324,
             "shells": 1
           },
           {
@@ -97,7 +97,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 342,
+            "triangles": 338,
             "shells": 1
           },
           {
@@ -105,7 +105,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 76,
+            "triangles": 84,
             "shells": 1
           },
           {
@@ -129,7 +129,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -145,7 +145,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 372,
+            "triangles": 376,
             "shells": 1
           },
           {
@@ -153,7 +153,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 182,
+            "triangles": 180,
             "shells": 1
           },
           {
@@ -189,6 +189,30 @@
             "shells": 1
           },
           {
+            "part": "part032_angshuan_left",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 12,
+            "shells": 1
+          },
+          {
+            "part": "part033_angshuan_right",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 12,
+            "shells": 1
+          },
+          {
+            "part": "part015_zhutoufang_central",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 156,
+            "shells": 1
+          },
+          {
             "part": "part020_sandou_o_ling_-30",
             "watertight": true,
             "winding_consistent": true,
@@ -221,54 +245,6 @@
             "shells": 1
           },
           {
-            "part": "part028_qixindou_i_terminal",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part032_angshuan_left",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 12,
-            "shells": 1
-          },
-          {
-            "part": "part033_angshuan_right",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 12,
-            "shells": 1
-          },
-          {
-            "part": "part031_chenfangtou",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 92,
-            "shells": 1
-          },
-          {
-            "part": "part015_zhutoufang_central",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 156,
-            "shells": 1
-          },
-          {
-            "part": "part018_qixindou_central_port",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
             "part": "part024_liaoyanfang",
             "watertight": true,
             "winding_consistent": true,
@@ -293,11 +269,35 @@
             "shells": 1
           },
           {
+            "part": "part028_qixindou_i_terminal",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
             "part": "part029_suantifang",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
             "triangles": 84,
+            "shells": 1
+          },
+          {
+            "part": "part031_chenfangtou",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 84,
+            "shells": 1
+          },
+          {
+            "part": "part018_qixindou_central_port",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
             "shells": 1
           }
         ],
@@ -309,26 +309,20 @@
         "boolean_pairs": 76,
         "reported_epsilon_hits": [
           {
-            "a": "part009_mangong_central",
-            "b": "part003_charu_ang_1",
-            "volume_fen3": 1.1761e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
             "a": "part003_charu_ang_1",
             "b": "part030_shuaitou",
-            "volume_fen3": 5.1482e-05,
+            "volume_fen3": 1.5262e-05,
             "classification": "numeric-epsilon"
           }
         ],
-        "max_overlap_fen3": 5.1482e-05
+        "max_overlap_fen3": 1.5262e-05
       },
       "motion": {
         "segments": 171,
         "samples_per_segment": 10,
         "sampled_interior_states": 1710,
-        "broad_phase_candidates": 100,
-        "boolean_pairs": 100,
+        "broad_phase_candidates": 96,
+        "boolean_pairs": 96,
         "reported_epsilon_hits": [],
         "max_overlap_fen3": 0.0
       },
@@ -367,7 +361,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 52,
             "shells": 1
           },
           {
@@ -375,7 +369,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 320,
+            "triangles": 116,
             "shells": 1
           },
           {
@@ -447,7 +441,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 96,
+            "triangles": 68,
             "shells": 1
           },
           {
@@ -455,7 +449,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 290,
+            "triangles": 240,
             "shells": 1
           },
           {
@@ -511,7 +505,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 166,
+            "triangles": 178,
             "shells": 1
           },
           {
@@ -535,23 +529,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 112,
-            "shells": 1
-          },
-          {
-            "part": "part034_sandou_i1_upper_-1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part035_sandou_i1_upper_+1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
+            "triangles": 84,
             "shells": 1
           },
           {
@@ -567,7 +545,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 244,
+            "triangles": 176,
             "shells": 1
           },
           {
@@ -575,15 +553,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 306,
-            "shells": 1
-          },
-          {
-            "part": "part037_luohanfang_i1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 144,
+            "triangles": 390,
             "shells": 1
           },
           {
@@ -591,7 +561,23 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 152,
+            "triangles": 144,
+            "shells": 1
+          },
+          {
+            "part": "part052_angshuan_left",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 12,
+            "shells": 1
+          },
+          {
+            "part": "part053_angshuan_right",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 12,
             "shells": 1
           },
           {
@@ -623,7 +609,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 104,
+            "triangles": 100,
             "shells": 1
           },
           {
@@ -631,7 +617,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -639,7 +625,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 300,
+            "triangles": 296,
             "shells": 1
           },
           {
@@ -647,7 +633,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 202,
+            "triangles": 626,
             "shells": 1
           },
           {
@@ -671,7 +657,39 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 304,
+            "triangles": 344,
+            "shells": 1
+          },
+          {
+            "part": "part029_luohanfang_o1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 84,
+            "shells": 1
+          },
+          {
+            "part": "part034_sandou_i1_upper_-1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part035_sandou_i1_upper_+1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part037_luohanfang_i1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 102,
             "shells": 1
           },
           {
@@ -695,27 +713,11 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 418,
+            "triangles": 456,
             "shells": 1
           },
           {
             "part": "part042_timu",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 84,
-            "shells": 1
-          },
-          {
-            "part": "part051_chenfangtou",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 160,
-            "shells": 1
-          },
-          {
-            "part": "part029_luohanfang_o1",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
@@ -751,7 +753,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 374,
+            "triangles": 428,
             "shells": 1
           },
           {
@@ -763,19 +765,11 @@
             "shells": 1
           },
           {
-            "part": "part052_angshuan_left",
+            "part": "part051_chenfangtou",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 12,
-            "shells": 1
-          },
-          {
-            "part": "part053_angshuan_right",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 12,
+            "triangles": 184,
             "shells": 1
           }
         ],
@@ -783,37 +777,13 @@
       },
       "final": {
         "pairs": 1431,
-        "broad_phase_candidates": 112,
-        "boolean_pairs": 112,
+        "broad_phase_candidates": 97,
+        "boolean_pairs": 97,
         "reported_epsilon_hits": [
-          {
-            "a": "part003_jiaohudou_i1",
-            "b": "part052_angshuan_left",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part003_jiaohudou_i1",
-            "b": "part053_angshuan_right",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part005_huatouzi_huagong_2",
-            "b": "part052_angshuan_left",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part005_huatouzi_huagong_2",
-            "b": "part053_angshuan_right",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon"
-          },
           {
             "a": "part049_shuaitou_i",
             "b": "part007_xiaang_1",
-            "volume_fen3": 2.9605e-05,
+            "volume_fen3": 0.000101511,
             "classification": "numeric-epsilon"
           },
           {
@@ -821,359 +791,18 @@
             "b": "part047_qixindou_i_terminal",
             "volume_fen3": 2.7404e-05,
             "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part049_shuaitou_i",
-            "b": "part052_angshuan_left",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part049_shuaitou_i",
-            "b": "part053_angshuan_right",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part036_qixindou_i1",
-            "b": "part052_angshuan_left",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part036_qixindou_i1",
-            "b": "part053_angshuan_right",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part007_xiaang_1",
-            "b": "part052_angshuan_left",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part007_xiaang_1",
-            "b": "part053_angshuan_right",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon"
           }
         ],
-        "max_overlap_fen3": 0.000114441
+        "max_overlap_fen3": 0.000101511
       },
       "motion": {
         "segments": 270,
         "samples_per_segment": 10,
         "sampled_interior_states": 2700,
-        "broad_phase_candidates": 136,
-        "boolean_pairs": 136,
-        "reported_epsilon_hits": [
-          {
-            "a": "part052_angshuan_left",
-            "b": "part003_jiaohudou_i1",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part049_shuaitou_i",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part049_shuaitou_i",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 2.6307e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part049_shuaitou_i",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part049_shuaitou_i",
-            "volume_fen3": 8.0994e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part052_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 3.0849e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.545455
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part003_jiaohudou_i1",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part049_shuaitou_i",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part049_shuaitou_i",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 2.6307e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part049_shuaitou_i",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part049_shuaitou_i",
-            "volume_fen3": 8.0994e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part036_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part053_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 3.0849e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.545455
-          }
-        ],
-        "max_overlap_fen3": 0.000114441
+        "broad_phase_candidates": 84,
+        "boolean_pairs": 84,
+        "reported_epsilon_hits": [],
+        "max_overlap_fen3": 0.0
       },
       "boolean_errors": [],
       "material_overlap_errors": [],
@@ -1210,7 +839,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 52,
             "shells": 1
           },
           {
@@ -1218,7 +847,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 320,
+            "triangles": 116,
             "shells": 1
           },
           {
@@ -1290,7 +919,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 96,
+            "triangles": 68,
             "shells": 1
           },
           {
@@ -1298,7 +927,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 290,
+            "triangles": 286,
             "shells": 1
           },
           {
@@ -1306,7 +935,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 116,
+            "triangles": 256,
             "shells": 1
           },
           {
@@ -1378,23 +1007,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 112,
-            "shells": 1
-          },
-          {
-            "part": "part044_sandou_i1_upper_-1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part045_sandou_i1_upper_+1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
+            "triangles": 84,
             "shells": 1
           },
           {
@@ -1402,15 +1015,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 306,
-            "shells": 1
-          },
-          {
-            "part": "part047_luohanfang_i1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 144,
+            "triangles": 224,
             "shells": 1
           },
           {
@@ -1442,7 +1047,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 90,
             "shells": 1
           },
           {
@@ -1450,7 +1055,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 248,
+            "triangles": 168,
             "shells": 1
           },
           {
@@ -1458,47 +1063,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 132,
-            "shells": 1
-          },
-          {
-            "part": "part052_sandou_i_terminal_upper_-1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part053_sandou_i_terminal_upper_+1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part054_qixindou_i_terminal",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part058_linggong_i",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part060_shuaitou_i",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 420,
+            "triangles": 148,
             "shells": 1
           },
           {
@@ -1506,7 +1071,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 280,
+            "triangles": 428,
             "shells": 1
           },
           {
@@ -1530,7 +1095,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 144,
+            "triangles": 102,
             "shells": 1
           },
           {
@@ -1538,7 +1103,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
+            "triangles": 210,
             "shells": 1
           },
           {
@@ -1546,7 +1111,63 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 48,
+            "shells": 1
+          },
+          {
+            "part": "part044_sandou_i1_upper_-1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part045_sandou_i1_upper_+1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part047_luohanfang_i1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 96,
+            "shells": 1
+          },
+          {
+            "part": "part052_sandou_i_terminal_upper_-1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part053_sandou_i_terminal_upper_+1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part054_qixindou_i_terminal",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 398,
+            "shells": 1
+          },
+          {
+            "part": "part058_linggong_i",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
             "shells": 1
           },
           {
@@ -1554,7 +1175,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 176,
+            "triangles": 200,
             "shells": 1
           },
           {
@@ -1586,7 +1207,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 120,
+            "triangles": 116,
             "shells": 1
           },
           {
@@ -1610,7 +1231,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 92,
+            "triangles": 96,
             "shells": 1
           },
           {
@@ -1634,7 +1255,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -1642,23 +1263,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 428,
-            "shells": 1
-          },
-          {
-            "part": "part056_timu",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 44,
-            "shells": 1
-          },
-          {
-            "part": "part062_chenfangtou",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 164,
+            "triangles": 412,
             "shells": 1
           },
           {
@@ -1678,6 +1283,14 @@
             "shells": 1
           },
           {
+            "part": "part056_timu",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 36,
+            "shells": 1
+          },
+          {
             "part": "part057_liaoyanfang",
             "watertight": true,
             "winding_consistent": true,
@@ -1690,7 +1303,23 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 36,
+            "triangles": 48,
+            "shells": 1
+          },
+          {
+            "part": "part060_shuaitou_i",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 112,
+            "shells": 1
+          },
+          {
+            "part": "part062_chenfangtou",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 144,
             "shells": 1
           },
           {
@@ -1714,501 +1343,95 @@
       },
       "final": {
         "pairs": 2080,
-        "broad_phase_candidates": 152,
-        "boolean_pairs": 152,
+        "broad_phase_candidates": 140,
+        "boolean_pairs": 140,
         "reported_epsilon_hits": [
-          {
-            "a": "part003_jiaohudou_i1",
-            "b": "part063_angshuan_left",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part003_jiaohudou_i1",
-            "b": "part064_angshuan_right",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part005_huatouzi_huagong_2",
-            "b": "part063_angshuan_left",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part005_huatouzi_huagong_2",
-            "b": "part064_angshuan_right",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon"
-          },
           {
             "a": "part020_zhutoufang_central",
             "b": "part007_xiaang_1",
-            "volume_fen3": 1.5522e-05,
+            "volume_fen3": 3.283e-06,
             "classification": "numeric-epsilon"
           },
           {
-            "a": "part046_qixindou_i1",
-            "b": "part063_angshuan_left",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part046_qixindou_i1",
-            "b": "part064_angshuan_right",
-            "volume_fen3": 5.5119e-05,
+            "a": "part051_mangong_i_terminal",
+            "b": "part007_xiaang_1",
+            "volume_fen3": 0.000321035,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part007_xiaang_1",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 3.308e-06,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part007_xiaang_1",
-            "b": "part063_angshuan_left",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part007_xiaang_1",
-            "b": "part064_angshuan_right",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part060_shuaitou_i",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 0.000199323,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part060_shuaitou_i",
-            "b": "part063_angshuan_left",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part060_shuaitou_i",
-            "b": "part064_angshuan_right",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part009_xiaang_2",
-            "b": "part061_shuaitou_o",
-            "volume_fen3": 1.519e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part009_xiaang_2",
-            "b": "part063_angshuan_left",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part009_xiaang_2",
-            "b": "part064_angshuan_right",
-            "volume_fen3": 0.000114441,
+            "b": "part054_qixindou_i_terminal",
+            "volume_fen3": 0.00014109,
             "classification": "numeric-epsilon"
           }
         ],
-        "max_overlap_fen3": 0.000199323
+        "max_overlap_fen3": 0.000321035
       },
       "motion": {
         "segments": 325,
         "samples_per_segment": 10,
         "sampled_interior_states": 3250,
-        "broad_phase_candidates": 316,
-        "boolean_pairs": 316,
+        "broad_phase_candidates": 233,
+        "boolean_pairs": 233,
         "reported_epsilon_hits": [
           {
-            "a": "part063_angshuan_left",
-            "b": "part003_jiaohudou_i1",
-            "volume_fen3": 4.3548e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part046_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part063_angshuan_left",
+            "a": "part060_shuaitou_i",
             "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 2.9296e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
           },
           {
-            "a": "part063_angshuan_left",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 4.1841e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part046_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part063_angshuan_left",
+            "a": "part060_shuaitou_i",
             "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 2.7024e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
           },
           {
-            "a": "part063_angshuan_left",
-            "b": "part046_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
+            "a": "part060_shuaitou_i",
+            "b": "part009_xiaang_2",
+            "volume_fen3": 0.000104885,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
           },
           {
-            "a": "part063_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part063_angshuan_left",
+            "a": "part060_shuaitou_i",
             "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part046_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
+            "volume_fen3": 7.7303e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.363636
           },
           {
-            "a": "part063_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part063_angshuan_left",
+            "a": "part060_shuaitou_i",
             "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 4.7844e-05,
+            "volume_fen3": 8.984e-06,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
           },
           {
-            "a": "part063_angshuan_left",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part063_angshuan_left",
+            "a": "part060_shuaitou_i",
             "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part063_angshuan_left",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 0.000104715,
+            "volume_fen3": 0.000114972,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.545455
           },
           {
-            "a": "part063_angshuan_left",
+            "a": "part060_shuaitou_i",
             "b": "part009_xiaang_2",
-            "volume_fen3": 1.369e-06,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.636364
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part003_jiaohudou_i1",
-            "volume_fen3": 4.3548e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 5.0863e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part046_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part005_huatouzi_huagong_2",
-            "volume_fen3": 4.1841e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part046_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part046_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part046_qixindou_i1",
-            "volume_fen3": 5.5119e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 6.6729e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part007_xiaang_1",
-            "volume_fen3": 4.7844e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part060_shuaitou_i",
-            "volume_fen3": 4.5776e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 0.000104715,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.545455
-          },
-          {
-            "a": "part064_angshuan_right",
-            "b": "part009_xiaang_2",
-            "volume_fen3": 1.369e-06,
+            "volume_fen3": 3.9277e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.636364
           }
         ],
-        "max_overlap_fen3": 0.000114441
+        "max_overlap_fen3": 0.000114972
       },
       "boolean_errors": [],
       "material_overlap_errors": [],
@@ -2229,7 +1452,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 116,
+            "triangles": 328,
             "shells": 1
           },
           {
@@ -2237,7 +1460,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 128,
+            "triangles": 192,
             "shells": 1
           },
           {
@@ -2245,7 +1468,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 100,
             "shells": 1
           },
           {
@@ -2253,7 +1476,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 244,
+            "triangles": 116,
             "shells": 1
           },
           {
@@ -2277,7 +1500,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 116,
+            "triangles": 164,
             "shells": 1
           },
           {
@@ -2309,7 +1532,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 268,
+            "triangles": 340,
             "shells": 1
           },
           {
@@ -2421,7 +1644,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 396,
+            "triangles": 388,
             "shells": 1
           },
           {
@@ -2445,7 +1668,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 116,
+            "triangles": 164,
             "shells": 1
           },
           {
@@ -2477,7 +1700,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 156,
+            "triangles": 212,
             "shells": 1
           },
           {
@@ -2501,7 +1724,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 234,
+            "triangles": 60,
             "shells": 1
           },
           {
@@ -2509,7 +1732,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 84,
+            "triangles": 96,
             "shells": 1
           },
           {
@@ -2549,7 +1772,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 444,
+            "triangles": 448,
             "shells": 1
           },
           {
@@ -2557,7 +1780,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 276,
+            "triangles": 278,
             "shells": 1
           },
           {
@@ -2565,23 +1788,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part063_sandou_i2_upper_-1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part064_sandou_i2_upper_+1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
+            "triangles": 212,
             "shells": 1
           },
           {
@@ -2589,47 +1796,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part066_luohanfang_i2",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 96,
-            "shells": 1
-          },
-          {
-            "part": "part074_sandou_i_ling_-30",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part075_sandou_i_ling_30",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part076_qixindou_i_terminal",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 324,
-            "shells": 1
-          },
-          {
-            "part": "part077_suantifang",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 96,
+            "triangles": 528,
             "shells": 1
           },
           {
@@ -2637,7 +1804,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 232,
+            "triangles": 196,
             "shells": 1
           },
           {
@@ -2645,7 +1812,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 128,
+            "triangles": 148,
             "shells": 1
           },
           {
@@ -2669,7 +1836,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 120,
+            "triangles": 114,
             "shells": 1
           },
           {
@@ -2693,11 +1860,83 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 110,
+            "triangles": 102,
             "shells": 1
           },
           {
             "part": "part043_guazigong_o3",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 50,
+            "shells": 1
+          },
+          {
+            "part": "part063_sandou_i2_upper_-1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part064_sandou_i2_upper_+1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part066_luohanfang_i2",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 100,
+            "shells": 1
+          },
+          {
+            "part": "part074_sandou_i_ling_-30",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part075_sandou_i_ling_30",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part076_qixindou_i_terminal",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 322,
+            "shells": 1
+          },
+          {
+            "part": "part077_suantifang",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part078_qixindou_i_high",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 158,
+            "shells": 1
+          },
+          {
+            "part": "part079_anqi_i_bay",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
@@ -2741,7 +1980,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
+            "triangles": 288,
             "shells": 1
           },
           {
@@ -2749,7 +1988,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 92,
+            "triangles": 102,
             "shells": 1
           },
           {
@@ -2773,7 +2012,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 92,
+            "triangles": 84,
             "shells": 1
           },
           {
@@ -2797,23 +2036,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
-            "shells": 1
-          },
-          {
-            "part": "part068_sandou_o_ling_-30",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part069_sandou_o_ling_30",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -2821,31 +2044,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 560,
-            "shells": 1
-          },
-          {
-            "part": "part070_qixindou_o_terminal",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 496,
-            "shells": 1
-          },
-          {
-            "part": "part071_timu",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 84,
-            "shells": 1
-          },
-          {
-            "part": "part084_chenfangtou",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 184,
+            "triangles": 508,
             "shells": 1
           },
           {
@@ -2865,6 +2064,38 @@
             "shells": 1
           },
           {
+            "part": "part068_sandou_o_ling_-30",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part069_sandou_o_ling_30",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part070_qixindou_o_terminal",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 618,
+            "shells": 1
+          },
+          {
+            "part": "part071_timu",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 84,
+            "shells": 1
+          },
+          {
             "part": "part072_liaoyanfang",
             "watertight": true,
             "winding_consistent": true,
@@ -2873,19 +2104,11 @@
             "shells": 1
           },
           {
-            "part": "part078_qixindou_i_high",
+            "part": "part084_chenfangtou",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part079_anqi_i_bay",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 44,
+            "triangles": 212,
             "shells": 1
           },
           {
@@ -2925,131 +2148,101 @@
       },
       "final": {
         "pairs": 3741,
-        "broad_phase_candidates": 189,
-        "boolean_pairs": 189,
+        "broad_phase_candidates": 196,
+        "boolean_pairs": 196,
         "reported_epsilon_hits": [
           {
             "a": "part008_huatouzi_huagong_3",
             "b": "part010_xiaang_1",
-            "volume_fen3": 0.000111898,
+            "volume_fen3": 0.000350952,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part008_huatouzi_huagong_3",
             "b": "part085_angshuan_left",
-            "volume_fen3": 0.000137329,
+            "volume_fen3": 2.384e-06,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part008_huatouzi_huagong_3",
             "b": "part086_angshuan_right",
-            "volume_fen3": 0.000137329,
+            "volume_fen3": 2.384e-06,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part082_shuaitou_i",
+            "b": "part065_qixindou_i2",
+            "volume_fen3": 6.4841e-05,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part082_shuaitou_i",
             "b": "part010_xiaang_1",
-            "volume_fen3": 8.8516e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part082_shuaitou_i",
-            "b": "part085_angshuan_left",
-            "volume_fen3": 9.5e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part082_shuaitou_i",
-            "b": "part086_angshuan_right",
-            "volume_fen3": 9.5e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part010_xiaang_1",
-            "b": "part034_luohanfang_o1",
-            "volume_fen3": 1.9382e-05,
+            "volume_fen3": 6.6114e-05,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part010_xiaang_1",
             "b": "part085_angshuan_left",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.2398e-05,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part010_xiaang_1",
             "b": "part086_angshuan_right",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.2398e-05,
             "classification": "numeric-epsilon"
           },
           {
-            "a": "part038_mangong_o2",
+            "a": "part034_luohanfang_o1",
             "b": "part012_xiaang_2",
-            "volume_fen3": 5.763e-06,
+            "volume_fen3": 1.7339e-05,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part012_xiaang_2",
             "b": "part083_shuaitou_o",
-            "volume_fen3": 0.000168953,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part012_xiaang_2",
-            "b": "part084_chenfangtou",
-            "volume_fen3": 2.6013e-05,
+            "volume_fen3": 5.94e-06,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part012_xiaang_2",
             "b": "part085_angshuan_left",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.4305e-05,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part012_xiaang_2",
             "b": "part086_angshuan_right",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part084_chenfangtou",
+            "b": "part085_angshuan_left",
+            "volume_fen3": 1.04e-06,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part084_chenfangtou",
+            "b": "part086_angshuan_right",
+            "volume_fen3": 1.04e-06,
             "classification": "numeric-epsilon"
           }
         ],
-        "max_overlap_fen3": 0.000168953
+        "max_overlap_fen3": 0.000350952
       },
       "motion": {
         "segments": 435,
         "samples_per_segment": 10,
         "sampled_interior_states": 4350,
-        "broad_phase_candidates": 248,
-        "boolean_pairs": 248,
+        "broad_phase_candidates": 275,
+        "boolean_pairs": 275,
         "reported_epsilon_hits": [
           {
-            "a": "part084_chenfangtou",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 5.0159e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part084_chenfangtou",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 1.1204e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
             "a": "part085_angshuan_left",
             "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 0.000137329,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part085_angshuan_left",
-            "b": "part082_shuaitou_i",
-            "volume_fen3": 9.5e-05,
+            "volume_fen3": 2.384e-06,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
@@ -3057,7 +2250,7 @@
           {
             "a": "part085_angshuan_left",
             "b": "part010_xiaang_1",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.2398e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
@@ -3065,7 +2258,15 @@
           {
             "a": "part085_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          },
+          {
+            "a": "part085_angshuan_left",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
@@ -3073,15 +2274,7 @@
           {
             "a": "part085_angshuan_left",
             "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 0.000137329,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part085_angshuan_left",
-            "b": "part082_shuaitou_i",
-            "volume_fen3": 9.5e-05,
+            "volume_fen3": 2.384e-06,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -3089,7 +2282,7 @@
           {
             "a": "part085_angshuan_left",
             "b": "part010_xiaang_1",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.2398e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -3097,7 +2290,15 @@
           {
             "a": "part085_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.181818
+          },
+          {
+            "a": "part085_angshuan_left",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -3105,15 +2306,7 @@
           {
             "a": "part085_angshuan_left",
             "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 0.000103107,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part085_angshuan_left",
-            "b": "part082_shuaitou_i",
-            "volume_fen3": 9.5e-05,
+            "volume_fen3": 2.384e-06,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
@@ -3121,7 +2314,7 @@
           {
             "a": "part085_angshuan_left",
             "b": "part010_xiaang_1",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.2398e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
@@ -3129,23 +2322,23 @@
           {
             "a": "part085_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.4305e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
           },
           {
             "a": "part085_angshuan_left",
-            "b": "part082_shuaitou_i",
-            "volume_fen3": 9.3752e-05,
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
-            "sample_fraction": 0.363636
+            "sample_fraction": 0.272727
           },
           {
             "a": "part085_angshuan_left",
             "b": "part010_xiaang_1",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.2398e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.363636
@@ -3153,7 +2346,15 @@
           {
             "a": "part085_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.363636
+          },
+          {
+            "a": "part085_angshuan_left",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.363636
@@ -3161,7 +2362,7 @@
           {
             "a": "part085_angshuan_left",
             "b": "part010_xiaang_1",
-            "volume_fen3": 8.095e-05,
+            "volume_fen3": 3.665e-06,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
@@ -3169,7 +2370,15 @@
           {
             "a": "part085_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.454545
+          },
+          {
+            "a": "part085_angshuan_left",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
@@ -3177,157 +2386,197 @@
           {
             "a": "part085_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 0.000113925,
+            "volume_fen3": 7.953e-06,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.545455
+          },
+          {
+            "a": "part085_angshuan_left",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.545455
+          },
+          {
+            "a": "part085_angshuan_left",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.316e-06,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.636364
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part008_huatouzi_huagong_3",
+            "volume_fen3": 2.384e-06,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 1.2398e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part008_huatouzi_huagong_3",
+            "volume_fen3": 2.384e-06,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.181818
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 1.2398e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.181818
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.181818
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.181818
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part008_huatouzi_huagong_3",
+            "volume_fen3": 2.384e-06,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.272727
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 1.2398e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.272727
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.272727
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.272727
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 1.2398e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.363636
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.363636
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.363636
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 3.665e-06,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.454545
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 1.4305e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.454545
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.454545
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 7.953e-06,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.545455
           },
           {
             "a": "part086_angshuan_right",
-            "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 0.000137329,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part082_shuaitou_i",
-            "volume_fen3": 9.5e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part010_xiaang_1",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 0.000137329,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part082_shuaitou_i",
-            "volume_fen3": 9.5e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part010_xiaang_1",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 0.000103107,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part082_shuaitou_i",
-            "volume_fen3": 9.5e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part010_xiaang_1",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part082_shuaitou_i",
-            "volume_fen3": 9.3752e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part010_xiaang_1",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part010_xiaang_1",
-            "volume_fen3": 8.095e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 0.000114441,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.454545
-          },
-          {
-            "a": "part086_angshuan_right",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 0.000113925,
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.0143e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.545455
+          },
+          {
+            "a": "part086_angshuan_right",
+            "b": "part084_chenfangtou",
+            "volume_fen3": 1.316e-06,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.636364
           }
         ],
-        "max_overlap_fen3": 0.000137329
+        "max_overlap_fen3": 1.4305e-05
       },
       "boolean_errors": [],
       "material_overlap_errors": [],
@@ -3348,7 +2597,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 328,
+            "triangles": 116,
             "shells": 1
           },
           {
@@ -3364,7 +2613,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 100,
+            "triangles": 68,
             "shells": 1
           },
           {
@@ -3460,7 +2709,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 116,
+            "triangles": 324,
             "shells": 1
           },
           {
@@ -3532,7 +2781,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 132,
             "shells": 1
           },
           {
@@ -3604,7 +2853,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 100,
+            "triangles": 172,
             "shells": 1
           },
           {
@@ -3620,15 +2869,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 584,
-            "shells": 1
-          },
-          {
-            "part": "part017_jiaohudou_i4",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 116,
+            "triangles": 552,
             "shells": 1
           },
           {
@@ -3684,7 +2925,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
+            "triangles": 202,
             "shells": 1
           },
           {
@@ -3692,23 +2933,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part075_sandou_i2_upper_-1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part076_sandou_i2_upper_+1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
+            "triangles": 212,
             "shells": 1
           },
           {
@@ -3716,39 +2941,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part078_luohanfang_i2",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 96,
-            "shells": 1
-          },
-          {
-            "part": "part080_sandou_i3_lower_-1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part081_sandou_i3_lower_+1",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part082_mangong_i3",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 108,
+            "triangles": 494,
             "shells": 1
           },
           {
@@ -3756,7 +2949,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 260,
+            "triangles": 196,
             "shells": 1
           },
           {
@@ -3764,7 +2957,15 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 128,
+            "triangles": 148,
+            "shells": 1
+          },
+          {
+            "part": "part017_jiaohudou_i4",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 116,
             "shells": 1
           },
           {
@@ -3788,7 +2989,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 120,
+            "triangles": 114,
             "shells": 1
           },
           {
@@ -3812,7 +3013,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 110,
+            "triangles": 102,
             "shells": 1
           },
           {
@@ -3820,11 +3021,11 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 50,
             "shells": 1
           },
           {
-            "part": "part083_sandou_i3_upper_-1",
+            "part": "part075_sandou_i2_upper_-1",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
@@ -3832,7 +3033,7 @@
             "shells": 1
           },
           {
-            "part": "part084_sandou_i3_upper_+1",
+            "part": "part076_sandou_i2_upper_+1",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
@@ -3840,19 +3041,35 @@
             "shells": 1
           },
           {
-            "part": "part101_shuaitou_i",
+            "part": "part078_luohanfang_i2",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 476,
+            "triangles": 176,
             "shells": 1
           },
           {
-            "part": "part085_qixindou_i3",
+            "part": "part080_sandou_i3_lower_-1",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 272,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part081_sandou_i3_lower_+1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part082_mangong_i3",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 84,
             "shells": 1
           },
           {
@@ -3860,7 +3077,55 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
+            "triangles": 68,
+            "shells": 1
+          },
+          {
+            "part": "part101_shuaitou_i",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 404,
+            "shells": 1
+          },
+          {
+            "part": "part085_qixindou_i3",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 158,
+            "shells": 1
+          },
+          {
+            "part": "part093_sandou_i_ling_-30",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
             "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part094_sandou_i_ling_30",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part095_qixindou_i_terminal",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 752,
+            "shells": 1
+          },
+          {
+            "part": "part096_suantifang",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 96,
             "shells": 1
           },
           {
@@ -3868,7 +3133,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 260,
+            "triangles": 168,
             "shells": 1
           },
           {
@@ -3876,7 +3141,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 128,
+            "triangles": 156,
             "shells": 1
           },
           {
@@ -3900,7 +3165,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
+            "triangles": 288,
             "shells": 1
           },
           {
@@ -3908,7 +3173,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 96,
+            "triangles": 110,
             "shells": 1
           },
           {
@@ -3940,7 +3205,23 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
+            "triangles": 50,
+            "shells": 1
+          },
+          {
+            "part": "part097_qixindou_i_high",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 328,
+            "shells": 1
+          },
+          {
+            "part": "part098_anqi_i_bay",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 72,
             "shells": 1
           },
           {
@@ -3948,7 +3229,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 168,
+            "triangles": 144,
             "shells": 1
           },
           {
@@ -3980,7 +3261,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
+            "triangles": 976,
             "shells": 1
           },
           {
@@ -3988,7 +3269,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 92,
+            "triangles": 94,
             "shells": 1
           },
           {
@@ -4012,7 +3293,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 92,
+            "triangles": 84,
             "shells": 1
           },
           {
@@ -4036,23 +3317,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 68,
-            "shells": 1
-          },
-          {
-            "part": "part087_sandou_o_ling_-30",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part088_sandou_o_ling_30",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
+            "triangles": 36,
             "shells": 1
           },
           {
@@ -4060,31 +3325,7 @@
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 688,
-            "shells": 1
-          },
-          {
-            "part": "part089_qixindou_o_terminal",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 496,
-            "shells": 1
-          },
-          {
-            "part": "part090_timu",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 84,
-            "shells": 1
-          },
-          {
-            "part": "part103_chenfangtou",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 176,
+            "triangles": 444,
             "shells": 1
           },
           {
@@ -4104,6 +3345,54 @@
             "shells": 1
           },
           {
+            "part": "part083_sandou_i3_upper_-1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part084_sandou_i3_upper_+1",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part087_sandou_o_ling_-30",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part088_sandou_o_ling_30",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 60,
+            "shells": 1
+          },
+          {
+            "part": "part089_qixindou_o_terminal",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 618,
+            "shells": 1
+          },
+          {
+            "part": "part090_timu",
+            "watertight": true,
+            "winding_consistent": true,
+            "positive_volume": true,
+            "triangles": 84,
+            "shells": 1
+          },
+          {
             "part": "part091_liaoyanfang",
             "watertight": true,
             "winding_consistent": true,
@@ -4112,51 +3401,11 @@
             "shells": 1
           },
           {
-            "part": "part093_sandou_i_ling_-30",
+            "part": "part103_chenfangtou",
             "watertight": true,
             "winding_consistent": true,
             "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part094_sandou_i_ling_30",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part095_qixindou_i_terminal",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part096_suantifang",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part097_qixindou_i_high",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 60,
-            "shells": 1
-          },
-          {
-            "part": "part098_anqi_i_bay",
-            "watertight": true,
-            "winding_consistent": true,
-            "positive_volume": true,
-            "triangles": 44,
+            "triangles": 164,
             "shells": 1
           },
           {
@@ -4202,149 +3451,137 @@
           {
             "a": "part008_huatouzi_huagong_3",
             "b": "part010_xiaang_1",
-            "volume_fen3": 0.000111898,
+            "volume_fen3": 0.000350952,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part008_huatouzi_huagong_3",
             "b": "part104_angshuan_left",
-            "volume_fen3": 6.8665e-05,
+            "volume_fen3": 5.0863e-05,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part008_huatouzi_huagong_3",
             "b": "part105_angshuan_right",
-            "volume_fen3": 6.8665e-05,
+            "volume_fen3": 5.0863e-05,
+            "classification": "numeric-epsilon"
+          },
+          {
+            "a": "part016_huagong_inner_4",
+            "b": "part077_qixindou_i2",
+            "volume_fen3": 3.704e-06,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part016_huagong_inner_4",
             "b": "part010_xiaang_1",
-            "volume_fen3": 7.2539e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part016_huagong_inner_4",
-            "b": "part104_angshuan_left",
-            "volume_fen3": 6.817e-06,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part016_huagong_inner_4",
-            "b": "part105_angshuan_right",
-            "volume_fen3": 6.817e-06,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part010_xiaang_1",
-            "b": "part038_luohanfang_o1",
-            "volume_fen3": 6.4401e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part010_xiaang_1",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 5.249e-06,
+            "volume_fen3": 1.414e-06,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part010_xiaang_1",
             "b": "part104_angshuan_left",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 9.9182e-05,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part010_xiaang_1",
             "b": "part105_angshuan_right",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 9.9182e-05,
             "classification": "numeric-epsilon"
           },
           {
-            "a": "part042_mangong_o2",
+            "a": "part038_luohanfang_o1",
             "b": "part012_xiaang_2",
-            "volume_fen3": 7.66e-07,
+            "volume_fen3": 0.000153166,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part101_shuaitou_i",
             "b": "part012_xiaang_2",
-            "volume_fen3": 0.000469333,
+            "volume_fen3": 3.4827e-05,
             "classification": "numeric-epsilon"
           },
           {
-            "a": "part101_shuaitou_i",
-            "b": "part104_angshuan_left",
-            "volume_fen3": 2.2888e-05,
+            "a": "part096_suantifang",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 1.8398e-05,
             "classification": "numeric-epsilon"
           },
           {
-            "a": "part101_shuaitou_i",
-            "b": "part105_angshuan_right",
-            "volume_fen3": 2.2888e-05,
+            "a": "part012_xiaang_2",
+            "b": "part046_luohanfang_o2",
+            "volume_fen3": 4.801e-06,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part012_xiaang_2",
             "b": "part104_angshuan_left",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part012_xiaang_2",
             "b": "part105_angshuan_right",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part046_luohanfang_o2",
             "b": "part014_xiaang_3",
-            "volume_fen3": 2.3475e-05,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part050_mangong_o3",
-            "b": "part014_xiaang_3",
-            "volume_fen3": 0.00038147,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part014_xiaang_3",
-            "b": "part102_shuaitou_o",
-            "volume_fen3": 0.000274385,
-            "classification": "numeric-epsilon"
-          },
-          {
-            "a": "part014_xiaang_3",
-            "b": "part103_chenfangtou",
-            "volume_fen3": 4.6854e-05,
+            "volume_fen3": 0.000630859,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part014_xiaang_3",
             "b": "part104_angshuan_left",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon"
           },
           {
             "a": "part014_xiaang_3",
             "b": "part105_angshuan_right",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon"
           }
         ],
-        "max_overlap_fen3": 0.000469333
+        "max_overlap_fen3": 0.000630859
       },
       "motion": {
-        "segments": 530,
+        "segments": 531,
         "samples_per_segment": 10,
-        "sampled_interior_states": 5300,
-        "broad_phase_candidates": 384,
-        "boolean_pairs": 384,
+        "sampled_interior_states": 5310,
+        "broad_phase_candidates": 405,
+        "boolean_pairs": 405,
         "reported_epsilon_hits": [
           {
-            "a": "part103_chenfangtou",
+            "a": "part104_angshuan_left",
+            "b": "part008_huatouzi_huagong_3",
+            "volume_fen3": 5.0863e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          },
+          {
+            "a": "part104_angshuan_left",
+            "b": "part010_xiaang_1",
+            "volume_fen3": 9.9182e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          },
+          {
+            "a": "part104_angshuan_left",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 0.000114441,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.090909
+          },
+          {
+            "a": "part104_angshuan_left",
             "b": "part014_xiaang_3",
-            "volume_fen3": 0.000849467,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
@@ -4352,63 +3589,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 6.8665e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part016_huagong_inner_4",
-            "volume_fen3": 6.817e-06,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part010_xiaang_1",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 2.2888e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 6.8665e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part016_huagong_inner_4",
-            "volume_fen3": 6.817e-06,
+            "volume_fen3": 5.0863e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -4416,15 +3597,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part010_xiaang_1",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 2.2888e-05,
+            "volume_fen3": 9.9182e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -4432,7 +3605,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -4440,7 +3613,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -4448,15 +3621,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 4.0109e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part016_huagong_inner_4",
-            "volume_fen3": 6.817e-06,
+            "volume_fen3": 1.6015e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
@@ -4464,15 +3629,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part010_xiaang_1",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 2.2888e-05,
+            "volume_fen3": 9.9182e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
@@ -4480,7 +3637,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
@@ -4488,15 +3645,31 @@
           {
             "a": "part104_angshuan_left",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
           },
           {
             "a": "part104_angshuan_left",
-            "b": "part016_huagong_inner_4",
-            "volume_fen3": 1.325e-06,
+            "b": "part010_xiaang_1",
+            "volume_fen3": 9.9182e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.363636
+          },
+          {
+            "a": "part104_angshuan_left",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 0.000114441,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.363636
+          },
+          {
+            "a": "part104_angshuan_left",
+            "b": "part014_xiaang_3",
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.363636
@@ -4504,39 +3677,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part010_xiaang_1",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 2.2888e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part104_angshuan_left",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 1.0304e-05,
+            "volume_fen3": 4.603e-06,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
@@ -4544,7 +3685,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
@@ -4552,7 +3693,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
@@ -4560,7 +3701,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part012_xiaang_2",
-            "volume_fen3": 2.863e-06,
+            "volume_fen3": 4.3254e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.545455
@@ -4568,7 +3709,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.545455
@@ -4576,7 +3717,7 @@
           {
             "a": "part104_angshuan_left",
             "b": "part014_xiaang_3",
-            "volume_fen3": 1.4149e-05,
+            "volume_fen3": 7.4276e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.636364
@@ -4584,15 +3725,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 6.8665e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part016_huagong_inner_4",
-            "volume_fen3": 6.817e-06,
+            "volume_fen3": 5.0863e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
@@ -4600,15 +3733,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part010_xiaang_1",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.090909
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 2.2888e-05,
+            "volume_fen3": 9.9182e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
@@ -4616,7 +3741,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
@@ -4624,7 +3749,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.090909
@@ -4632,15 +3757,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 6.8665e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part016_huagong_inner_4",
-            "volume_fen3": 6.817e-06,
+            "volume_fen3": 5.0863e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -4648,15 +3765,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part010_xiaang_1",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.181818
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 2.2888e-05,
+            "volume_fen3": 9.9182e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -4664,7 +3773,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -4672,7 +3781,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.181818
@@ -4680,15 +3789,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part008_huatouzi_huagong_3",
-            "volume_fen3": 4.0109e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part016_huagong_inner_4",
-            "volume_fen3": 6.817e-06,
+            "volume_fen3": 1.6015e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
@@ -4696,15 +3797,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part010_xiaang_1",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.272727
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 2.2888e-05,
+            "volume_fen3": 9.9182e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
@@ -4712,7 +3805,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
@@ -4720,15 +3813,31 @@
           {
             "a": "part105_angshuan_right",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.272727
           },
           {
             "a": "part105_angshuan_right",
-            "b": "part016_huagong_inner_4",
-            "volume_fen3": 1.325e-06,
+            "b": "part010_xiaang_1",
+            "volume_fen3": 9.9182e-05,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.363636
+          },
+          {
+            "a": "part105_angshuan_right",
+            "b": "part012_xiaang_2",
+            "volume_fen3": 0.000114441,
+            "classification": "numeric-epsilon",
+            "segment": 0,
+            "sample_fraction": 0.363636
+          },
+          {
+            "a": "part105_angshuan_right",
+            "b": "part014_xiaang_3",
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.363636
@@ -4736,39 +3845,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part010_xiaang_1",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 2.2888e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
-            "classification": "numeric-epsilon",
-            "segment": 0,
-            "sample_fraction": 0.363636
-          },
-          {
-            "a": "part105_angshuan_right",
-            "b": "part101_shuaitou_i",
-            "volume_fen3": 1.0304e-05,
+            "volume_fen3": 4.603e-06,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
@@ -4776,7 +3853,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part012_xiaang_2",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
@@ -4784,7 +3861,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.454545
@@ -4792,7 +3869,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part012_xiaang_2",
-            "volume_fen3": 2.863e-06,
+            "volume_fen3": 4.3254e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.545455
@@ -4800,7 +3877,7 @@
           {
             "a": "part105_angshuan_right",
             "b": "part014_xiaang_3",
-            "volume_fen3": 5.722e-05,
+            "volume_fen3": 0.000114441,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.545455
@@ -4808,13 +3885,13 @@
           {
             "a": "part105_angshuan_right",
             "b": "part014_xiaang_3",
-            "volume_fen3": 1.4149e-05,
+            "volume_fen3": 7.4276e-05,
             "classification": "numeric-epsilon",
             "segment": 0,
             "sample_fraction": 0.636364
           }
         ],
-        "max_overlap_fen3": 0.000849467
+        "max_overlap_fen3": 0.000114441
       },
       "boolean_errors": [],
       "material_overlap_errors": [],
@@ -4824,10 +3901,10 @@
   "totals": {
     "parts": 346,
     "final_pairs": 13378,
-    "motion_segments": 1731,
-    "sampled_interior_states": 17310,
-    "max_final_overlap_fen3": 0.000469333,
-    "max_motion_overlap_fen3": 0.000849467,
+    "motion_segments": 1732,
+    "sampled_interior_states": 17320,
+    "max_final_overlap_fen3": 0.000630859,
+    "max_motion_overlap_fen3": 0.000114972,
     "topology_errors": 0,
     "boolean_errors": 0,
     "material_overlap_errors": 0
